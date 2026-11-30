@@ -12,8 +12,8 @@
   function dayKey(d) { d = d || new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
   function addDays(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
   var WD = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
-  var SN = { math: 'Mathe', en: 'Englisch', de: 'Deutsch', ek: 'Erdkunde', nw: 'NaWi' };
-  var TESTS = [['kaDate', 'die Englisch-Klassenarbeit'], ['mkaDate', 'die Mathe-Klassenarbeit'], ['mhDate', 'die Mathe-HÜ'], ['dkaDate', 'die Deutsch-HÜ'], ['dikDate', 'das Übungsdiktat'], ['ekaDate', 'die Erdkunde-HÜ'], ['nwDate', 'die NaWi-Überprüfung']];
+  var SN = { math: 'Mathe', en: 'Englisch', de: 'Deutsch', ek: 'Erdkunde', nw: 'NaWi', mu: 'Musik' };
+  var TESTS = [['kaDate', 'die Englisch-Klassenarbeit'], ['mkaDate', 'die Mathe-Klassenarbeit'], ['mhDate', 'die Mathe-HÜ'], ['dkaDate', 'die Deutsch-HÜ'], ['dikDate', 'das Übungsdiktat'], ['ekaDate', 'die Erdkunde-HÜ'], ['nwDate', 'die NaWi-Überprüfung'], ['muDate', 'der Musiktest']];
   var MOTTO = [
     'Fehler sind Hinweise, keine Niederlagen. Jeder gefundene Fehler macht dich stärker.',
     'Kleine Schritte jeden Tag bringen dich weiter als ein großer Sprint am Ende.',
@@ -60,7 +60,7 @@
     var last = null;
     for (var i = 1; i <= 6; i++) {
       var d = addDays(now, -i), L = log[dayKey(d)] || {}, tot = 0, subs = [];
-      ['math', 'en', 'de', 'ek', 'nw'].forEach(function (s) { if ((L[s] || 0) >= 60) { tot += L[s]; subs.push(SN[s]); } });
+      ['math', 'en', 'de', 'ek', 'nw', 'mu'].forEach(function (s) { if ((L[s] || 0) >= 60) { tot += L[s]; subs.push(SN[s]); } });
       if (tot >= 60) { last = { d: d, i: i, min: Math.round(tot / 60), subs: subs, star: !!L.plan }; break; }
     }
     if (last) {

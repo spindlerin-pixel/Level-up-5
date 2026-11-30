@@ -1025,6 +1025,48 @@ button.nw-pathb { cursor: pointer; }
 .ek-checks label { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 2px solid var(--line); border-radius: 14px; background: var(--surface); cursor: pointer; line-height: 1.4; }
 .ek-checks label.on { background: var(--good-fill); border-color: #2E9E5B; }
 .ek-checks input { width: 22px; height: 22px; flex-shrink: 0; margin-top: 1px; accent-color: #2E9E5B; }
+/* ===== Musik: Takt-Profi ===== */
+.subj.mu .subj-top { background: #FFE3EE; }
+.subj.mu .subj-go { background: #B0124F; color: #FFFFFF; box-shadow: 0 4px 0 #7E0C38; }
+.subj.mu .subj-top svg, .top .mu-icon { width: 52px; height: 52px; flex-shrink: 0; }
+.ka-wrap .ka.mua { border-color: rgba(255,120,170,0.85); box-shadow: 0 0 0 1px rgba(255,120,170,0.15), 0 0 18px rgba(255,120,170,0.25) inset; }
+.ka-wrap .mua .ka-subj { color: #FFC6DA; }
+.ka-wrap .mua .ka-num { text-shadow: 0 0 14px rgba(255,120,170,0.9), 0 0 2px #fff; }
+.plan-item.mu { --pc: #B0124F; }
+#muView .nw-ring.mu-ring { background: conic-gradient(#B0124F calc(var(--p) * 1%), var(--muted-fill) 0); }
+#muView .nw-bar i { background: #B0124F; }
+#muView .nw-opt { border-color: #F2B3CB; }
+#muView .nw-opt.sel, #muView .mu-gopt.sel { border-color: #B0124F; background: #FFE3EE; box-shadow: 0 0 0 2px #B0124F inset; }
+#muView .nw-path li.now .nw-pathb { border-color: #B0124F; }
+.mu-svg { display: block; width: 100%; height: auto; margin: 0 auto; }
+.mu-svg.mini { width: auto; height: 72px; max-width: 100%; }
+.mu-fig { background: #FFFFFF; border: 2px solid #D3DAE6; border-radius: 14px; padding: 6px; display: grid; gap: 6px; overflow-x: auto; color: #1F2A44; }
+.mu-figrow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; color: #1F2A44; }
+.mu-figrow > span { min-width: 7.5em; display: flex; flex-direction: column; font-size: 0.95rem; line-height: 1.25; color: #1F2A44; }
+.mu-figrow > span small { color: #4A5568; font-size: 0.82rem; }
+.mu-figrow .mu-svg:not(.mini) { width: auto; height: 84px; max-width: 100%; }
+.mu-tapfig .mu-hit { cursor: pointer; }
+.mu-play { justify-self: start; align-self: flex-start; }
+.mu-opts.two { grid-template-columns: 1fr 1fr; }
+.mu-gopts { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; }
+.mu-gopt { font: inherit; background: #FFFFFF; color: #1F2A44; border: 2.5px solid #F2B3CB; border-radius: 14px; padding: 6px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.mu-gopt .mu-svg.mini { width: 100%; height: auto; max-height: 72px; }
+.mu-gopt small { font-size: 0.78rem; line-height: 1.15; text-align: center; color: #1F2A44; }
+.mu-gopt.ok { border-color: var(--good); background: var(--good-fill); }
+.mu-gopt.bad { border-color: var(--bug); background: var(--echt-fill); }
+.mu-gopt:disabled { cursor: default; }
+.mu-kitbtns { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+.mu-kit { display: flex; flex-wrap: wrap; gap: 8px; } .mu-kit span { display: flex; flex-direction: column; align-items: center; background: #FFFFFF; border: 2px solid #D3DAE6; border-radius: 12px; padding: 4px 6px; color: #1F2A44; } .mu-kit small { font-size: 0.75rem; }
+#muView .nw-card > .btn { flex: 0 0 auto; }
+.mu-count { margin: 4px 0 0; font-weight: 800; text-align: center; color: #1F2A44; } .mu-count.ok { color: #1B7A3A; } .mu-count.bad { color: #B3261E; }
+.mu-empty { text-align: center; padding: 18px 6px; margin: 0; }
+.mu-ear { display: grid; gap: 10px; } .mu-earb { align-items: stretch; }
+.mu-merk .nw-tab td:first-child { width: 80px; }
+.mu-rev { border: 2px solid #E6E9F0; border-radius: 14px; padding: 8px 10px; color: var(--ink); background: var(--surface); }
+.mu-rev summary { cursor: pointer; display: flex; justify-content: space-between; gap: 8px; }
+.mu-revq { border-left: 5px solid #E6E9F0; padding: 6px 10px; margin: 8px 0; display: grid; gap: 6px; }
+.mu-revq.ok { border-color: var(--good); } .mu-revq.half { border-color: #C99A00; } .mu-revq.bad { border-color: var(--bug); }
+.mu-revq p { margin: 0; }
 /* ===== Startseite: Tagesplan, Fächer-Karten, Tablet ===== */
 .sec-title { margin: 6px 2px -4px; font-family: var(--font-display); font-weight: 800; font-size: 1.2rem; }
 .plan { display: flex; flex-direction: column; gap: 10px; padding: 16px; background: var(--surface); border-radius: 24px; box-shadow: var(--soft-shadow); border: 3px solid var(--lina, #FFD54A); }
@@ -1221,6 +1263,12 @@ button.nw-pathb { cursor: pointer; }
     <p id="relText"><b>Glaubensbekenntnis: Termin noch offen.</b></p>
   </div>
 
+  <div class="ka mua" id="muBox">
+    <span class="ka-subj">Musik</span>
+    <span class="ka-num" id="muNum">?</span>
+    <p id="muText"><b>Musiktest am Montag, 7. Dezember.</b> Takte erkennen, Fehler finden, Takte schreiben.</p>
+  </div>
+
   <div class="ka eka" id="ekaBox">
     <span class="ka-subj">Erdkunde</span>
     <span class="ka-num" id="ekaNum">?</span>
@@ -1293,6 +1341,14 @@ button.nw-pathb { cursor: pointer; }
       <span class="subj-status"><b id="nwMin">0 Min</b><span id="nwTileState"></span></span>
       <div class="subj-acts"><button type="button" class="subj-go" data-go="nw">NaWi üben</button></div>
     </div>
+    <div class="subj mu" id="muTile">
+      <div class="subj-top">
+        <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27" fill="#FFF4F8" stroke="#1F2A44" stroke-width="2.5"/><path d="M24 44 V18 L46 14 V40" fill="none" stroke="#1F2A44" stroke-width="3.2" stroke-linejoin="round"/><path d="M24 18 L46 14 V20 L24 24 Z" fill="#1F2A44"/><ellipse cx="19.5" cy="44.5" rx="6.5" ry="4.8" transform="rotate(-20 19.5 44.5)" fill="#C2185B" stroke="#1F2A44" stroke-width="2"/><ellipse cx="41.5" cy="40.5" rx="6.5" ry="4.8" transform="rotate(-20 41.5 40.5)" fill="#C2185B" stroke="#1F2A44" stroke-width="2"/></svg>
+        <span><span class="subj-name">Musik</span><br><span class="subj-what">Notenwerte · 4/4-Takt · Fehler finden · Takte schreiben · 3 Probe-Tests</span><span class="subj-ka" id="muKa"></span></span>
+      </div>
+      <span class="subj-status"><b id="muMin">0 Min</b><span id="muTileState"></span></span>
+      <div class="subj-acts"><button type="button" class="subj-go" data-go="mu">Musik üben</button></div>
+    </div>
     <div class="subj rel" id="relTile">
       <div class="subj-top">
         <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 18 Q20 13 32 19 Q44 13 56 18 V54 Q44 49 32 55 Q20 49 8 54 Z" fill="#FFF7EC" stroke="#1F2A44" stroke-width="2.5" stroke-linejoin="round"/><path d="M32 19 V55" stroke="#1F2A44" stroke-width="2.2"/><path d="M19 25 V43 M13 31 H25" stroke="#A8470C" stroke-width="4" stroke-linecap="round"/><path d="M38 27 H50 M38 33 H50 M38 39 H47 M38 45 H50" stroke="#1F2A44" stroke-width="2" stroke-linecap="round"/><path d="M45 8 Q48 3 51 8 Q51 12 48 12 Q45 12 45 8 Z" fill="#FFC928" stroke="#1F2A44" stroke-width="1.6"/></svg>
@@ -1362,6 +1418,9 @@ button.nw-pathb { cursor: pointer; }
       <label class="lv-setting" for="nwDate">Datum der NaWi-Überprüfung:
         <input type="date" id="nwDate">
       </label>
+      <label class="lv-setting" for="muDate">Datum des Musiktests:
+        <input type="date" id="muDate">
+      </label>
       <label class="lv-setting" for="relDate">Datum der Religion-Überprüfung (Glaubensbekenntnis):
         <input type="date" id="relDate">
       </label>
@@ -1381,7 +1440,7 @@ button.nw-pathb { cursor: pointer; }
         <div class="voice-row"><button type="button" class="btn small" id="stufeReset">Alle auf „Normal“ setzen</button></div>
       </div>
       <p class="lv-legend">Gezählt wird nur aktive Zeit: Die Uhr hält an, wenn eine Minute lang nichts angetippt wird oder die App im Hintergrund ist.</p>
-      <div style="overflow-x:auto"><table id="logTable"><thead><tr><th>Tag</th><th>Mathe</th><th>Englisch</th><th>Deutsch</th><th>Erdkunde</th><th>NaWi</th><th>Reli</th></tr></thead><tbody></tbody></table></div>
+      <div style="overflow-x:auto"><table id="logTable"><thead><tr><th>Tag</th><th>Mathe</th><th>Englisch</th><th>Deutsch</th><th>Erdkunde</th><th>NaWi</th><th>Reli</th><th>Musik</th></tr></thead><tbody></tbody></table></div>
     </div>
   </details>
   <p class="note" id="saveNote">Alles wird nur auf diesem Gerät gespeichert. Handy und Tablet verbinden: unter „Für Eltern“.</p>
@@ -1601,6 +1660,18 @@ button.nw-pathb { cursor: pointer; }
       <div class="pr-card" style="--pc:#C9B8FF"><span class="pr-num">3</span><div class="pr-txt"><h3>Probe-HÜ 3<span class="pr-lvl">Generalprobe</span></h3><p>Alles gemischt: Regeln ohne Wortkasten, Erkläre und Beschreibe.</p><p class="pr-status" data-ka-status="n3" hidden></p></div><div class="pr-acts"><button type="button" class="pr-open pr-tab" data-ka="n3">Probe-HÜ schreiben</button></div></div>
     </div>
   </section>
+</div>
+
+<div class="app view-wrap" id="muView" hidden>
+  <div class="backbar"><button type="button" class="btn small" data-go="home">← Start</button><span class="timepill" id="muTime"></span></div>
+  <header class="top">
+    <svg class="mu-icon" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27" fill="#FFF4F8" stroke="#1F2A44" stroke-width="2.5"/><path d="M24 44 V18 L46 14 V40" fill="none" stroke="#1F2A44" stroke-width="3.2" stroke-linejoin="round"/><path d="M24 18 L46 14 V20 L24 24 Z" fill="#1F2A44"/><ellipse cx="19.5" cy="44.5" rx="6.5" ry="4.8" transform="rotate(-20 19.5 44.5)" fill="#C2185B" stroke="#1F2A44" stroke-width="2"/><ellipse cx="41.5" cy="40.5" rx="6.5" ry="4.8" transform="rotate(-20 41.5 40.5)" fill="#C2185B" stroke="#1F2A44" stroke-width="2"/></svg>
+    <div class="brand">
+      <h1>Takt-Profi</h1>
+      <p>Musik · Test am Montag, 7. Dezember · Notenwerte, 4/4-Takt, Zählen, Fehler finden, Takte schreiben</p>
+    </div>
+  </header>
+  <div id="muMain"></div>
 </div>
 
 <div class="app view-wrap" id="relView" hidden>
@@ -4314,7 +4385,7 @@ window.LU5 = (function () {
   /* ================= Zeit & Startseite ================= */
   var LOG_KEY = 'lern-zeiten', SET_KEY = 'lern-einstellungen';
   var view = 'home', lastAct = Date.now(), dirty = 0;
-  function settings() { var s = store(SET_KEY) || {}; if (s.goal !== 20) s.goal = 15; if (!s.ka1103) { if (s.kaDate === undefined || s.kaDate === '2026-11-05') s.kaDate = '2026-11-03'; s.ka1103 = 1; store(SET_KEY, s); } if (s.mkaDate === undefined) s.mkaDate = '2026-11-25'; if (s.ekaDate === undefined) s.ekaDate = '2026-11-06'; if (!s.dik1123) { if (s.dikDate === undefined || s.dikDate === null || s.dikDate === '2026-11-25') s.dikDate = '2026-11-23'; s.dik1123 = 1; store(SET_KEY, s); } if (!s.dka1116) { if (s.dkaDate === undefined || s.dkaDate === null || s.dkaDate === '2026-11-09') s.dkaDate = '2026-11-16'; s.dka1116 = 1; store(SET_KEY, s); } if (s.mhDate === undefined) s.mhDate = '2026-11-11'; return s; }
+  function settings() { var s = store(SET_KEY) || {}; if (s.goal !== 20) s.goal = 15; if (!s.ka1103) { if (s.kaDate === undefined || s.kaDate === '2026-11-05') s.kaDate = '2026-11-03'; s.ka1103 = 1; store(SET_KEY, s); } if (s.mkaDate === undefined) s.mkaDate = '2026-11-25'; if (s.ekaDate === undefined) s.ekaDate = '2026-11-06'; if (!s.dik1123) { if (s.dikDate === undefined || s.dikDate === null || s.dikDate === '2026-11-25') s.dikDate = '2026-11-23'; s.dik1123 = 1; store(SET_KEY, s); } if (!s.dka1116) { if (s.dkaDate === undefined || s.dkaDate === null || s.dkaDate === '2026-11-09') s.dkaDate = '2026-11-16'; s.dka1116 = 1; store(SET_KEY, s); } if (s.mhDate === undefined) s.mhDate = '2026-11-11'; if (s.muDate === undefined) { s.muDate = '2026-12-07'; store(SET_KEY, s); } return s; }
   function log() { return store(LOG_KEY) || {}; }
   function secs(day, subj) { var l = log(); return (l[day] && l[day][subj]) || 0; }
   var logCache = log();
@@ -4339,7 +4410,7 @@ window.LU5 = (function () {
     logCache[k][subj] = (logCache[k][subj] || 0) + 1;
     if (view === 'voc') logCache[k].voc = (logCache[k].voc || 0) + 1;
     var goal = settings().goal * 60, v = logCache[k][subj];
-    if (v === goal) toast(subj === 'math' ? 'Mathe-Ziel geschafft! Super' + kidName(', ') + '!' : subj === 'de' ? 'Deutsch: ' + settings().goal + ' Minuten geschafft! Klasse' + kidName(', ') + '!' : subj === 'ek' ? 'Erdkunde: ' + settings().goal + ' Minuten geschafft! Stark' + kidName(', ') + '!' : subj === 'nw' ? 'NaWi: ' + settings().goal + ' Minuten geschafft! Spitze' + kidName(', ') + '!' : subj === 'rel' ? 'Religion: ' + settings().goal + ' Minuten geschafft! Toll' + kidName(', ') + '!' : 'Englisch-Ziel geschafft! Well done' + kidName(', ') + '!');
+    if (v === goal) toast(subj === 'math' ? 'Mathe-Ziel geschafft! Super' + kidName(', ') + '!' : subj === 'de' ? 'Deutsch: ' + settings().goal + ' Minuten geschafft! Klasse' + kidName(', ') + '!' : subj === 'ek' ? 'Erdkunde: ' + settings().goal + ' Minuten geschafft! Stark' + kidName(', ') + '!' : subj === 'mu' ? 'Musik: ' + settings().goal + ' Minuten geschafft! Bravo' + kidName(', ') + '!' : subj === 'nw' ? 'NaWi: ' + settings().goal + ' Minuten geschafft! Spitze' + kidName(', ') + '!' : subj === 'rel' ? 'Religion: ' + settings().goal + ' Minuten geschafft! Toll' + kidName(', ') + '!' : 'Englisch-Ziel geschafft! Well done' + kidName(', ') + '!');
     if (v === 20 * 60 && goal < 1200) toast('20 Minuten! Du darfst jetzt aufhören.');
     if (++dirty >= 5) { flushLog(); }
     renderTimePills();
@@ -4367,7 +4438,7 @@ window.LU5 = (function () {
   function minText(s) { return Math.floor(s / 60) + ' Min'; }
   function renderTimePills() {
     var k = dayKey(), goal = settings().goal;
-    [['math', 'mathTime'], ['en', 'enTime'], ['en', 'vocTime'], ['de', 'deTime'], ['ek', 'ekTime'], ['nw', 'nwTime'], ['rel', 'relTime']].forEach(function (p) {
+    [['math', 'mathTime'], ['en', 'enTime'], ['en', 'vocTime'], ['de', 'deTime'], ['ek', 'ekTime'], ['nw', 'nwTime'], ['rel', 'relTime'], ['mu', 'muTime']].forEach(function (p) {
       var el = $(p[1]); if (!el) return;
       var s = (logCache[k] && logCache[k][p[0]]) || 0;
       el.innerHTML = CLOCK + '<span>' + Math.floor(s / 60) + ' / ' + goal + ' Min heute</span>';
@@ -4393,6 +4464,16 @@ window.LU5 = (function () {
       else if (days === 1) { $('nwNum').textContent = '1'; $('nwText').innerHTML = '<b>Morgen ist die NaWi-Überprüfung!</b> Heute nur noch das Häppchen und einmal den Merkzettel lesen.'; }
       else if (days === 0) { $('nwNum').textContent = '★'; $('nwText').innerHTML = '<b>Heute ist die NaWi-Überprüfung.</b> Viel Glück' + esc(kidName(', ')) + '! Fachwörter sauber schreiben: Objektträger mit ä.'; }
       else { $('nwNum').textContent = '✓'; $('nwText').innerHTML = '<b>Die NaWi-Überprüfung ist vorbei.</b> Neues Datum unten eintragen.'; }
+    })();
+    $('muDate').value = st.muDate || '';
+    (function () {
+      var box = $('muBox'); if (!box || !st.muDate) return;
+      var d = new Date(st.muDate + 'T00:00:00'), t0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()), days = Math.round((d - t0) / 86400000);
+      var when = d.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' });
+      if (days > 1) { $('muNum').textContent = days; $('muText').innerHTML = '<b>Tage bis zum Musiktest</b> am ' + when + '. Notenwerte, 4/4-Takt, Fehler finden, Takte schreiben.' + (days <= 4 ? ' Jetzt die Probe-Tests schreiben!' : ''); }
+      else if (days === 1) { $('muNum').textContent = '1'; $('muText').innerHTML = '<b>Morgen ist der Musiktest!</b> Heute nur noch das Häppchen und den Merkzettel.'; }
+      else if (days === 0) { $('muNum').textContent = '★'; $('muText').innerHTML = '<b>Heute ist der Musiktest.</b> Viel Glück' + esc(kidName(', ')) + '! Unter jeden Takt 1 + 2 + 3 + 4 + schreiben und nachzählen.'; }
+      else { $('muNum').textContent = '✓'; $('muText').innerHTML = '<b>Der Musiktest ist vorbei.</b> Neues Datum unten eintragen.'; }
     })();
     $('relDate').value = st.relDate || '';
     (function () {
@@ -4465,7 +4546,7 @@ window.LU5 = (function () {
     // Countdown: Vorbei oder ohne Datum ausblenden, das Nächste zuerst
     (function () {
       var t0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()), any = false;
-      [['kaBox', st.kaDate], ['mhBox', st.mhDate], ['mkaBox', st.mkaDate], ['ekaBox', st.ekaDate], ['dkaBox', st.dkaDate], ['dikBox', st.dikDate], ['nwBox', st.nwDate], ['relBox', st.relDate]].forEach(function (b) {
+      [['kaBox', st.kaDate], ['mhBox', st.mhDate], ['mkaBox', st.mkaDate], ['ekaBox', st.ekaDate], ['dkaBox', st.dkaDate], ['dikBox', st.dikDate], ['nwBox', st.nwDate], ['relBox', st.relDate], ['muBox', st.muDate]].forEach(function (b) {
         var el = $(b[0]); if (!el) return;
         var dd = b[1] ? Math.round((new Date(b[1] + 'T00:00:00') - t0) / 86400000) : -1;
         if (b[0] === 'nwBox' && !b[1]) dd = 999;
@@ -4495,7 +4576,7 @@ window.LU5 = (function () {
     var rows = '';
     for (var n = 0; n < 14; n++) {
       var d3 = new Date(now.getFullYear(), now.getMonth(), now.getDate() - n), k3 = dayKey(d3);
-      rows += '<tr><td>' + WD[d3.getDay()] + ', ' + d3.getDate() + '.' + (d3.getMonth() + 1) + '.</td><td>' + minText(secs(k3, 'math')) + '</td><td>' + minText(secs(k3, 'en')) + '</td><td>' + minText(secs(k3, 'de')) + '</td><td>' + minText(secs(k3, 'ek')) + '</td><td>' + minText(secs(k3, 'nw')) + '</td><td>' + minText(secs(k3, 'rel')) + '</td></tr>';
+      rows += '<tr><td>' + WD[d3.getDay()] + ', ' + d3.getDate() + '.' + (d3.getMonth() + 1) + '.</td><td>' + minText(secs(k3, 'math')) + '</td><td>' + minText(secs(k3, 'en')) + '</td><td>' + minText(secs(k3, 'de')) + '</td><td>' + minText(secs(k3, 'ek')) + '</td><td>' + minText(secs(k3, 'nw')) + '</td><td>' + minText(secs(k3, 'rel')) + '</td><td>' + minText(secs(k3, 'mu')) + '</td></tr>';
     }
     $('logTable').querySelector('tbody').innerHTML = rows;
     if (window.LU5Voc) window.LU5Voc.home();
@@ -4507,6 +4588,8 @@ window.LU5 = (function () {
     if ($('nwMin')) $('nwMin').textContent = minText(secs(k, 'nw')) + ' heute';
     if ($('relMin')) $('relMin').textContent = minText(secs(k, 'rel')) + ' heute';
     if (window.LU5Nw) window.LU5Nw.home();
+    if ($('muMin')) $('muMin').textContent = minText(secs(k, 'mu')) + ' heute';
+    if (window.LU5Mu) window.LU5Mu.home();
     renderPlan();
   }
 
@@ -4520,8 +4603,8 @@ window.LU5 = (function () {
     math: { pre: 'a', n: 4, lv: ['Warm-up', 'Normal', 'Normal+', 'Generalprobe'], min: 45, max: 1, from: 8 },
     en: { pre: 'e', n: 6, lv: ['Warm-up', 'Normal', 'Normal', 'Profi', 'Generalprobe', 'Schwerpunkte'], min: 45, max: 1, from: 3 }
   };
-  var SUBJ_NAME = { rel: 'Religion', nw: 'NaWi', dik: 'Deutsch', mh: 'Mathe', de: 'Deutsch', ek: 'Erdkunde', en: 'Englisch', math: 'Mathe', voc: 'Englisch' };
-  var TEST_NAME = { rel: 'Religion-Überprüfung', nw: 'NaWi-Überprüfung', dik: 'Übungsdiktat', mh: 'Mathe-HÜ', de: 'Deutsch-HÜ', ek: 'Erdkunde-HÜ', en: 'Englisch-Klassenarbeit', math: 'Mathe-Klassenarbeit' };
+  var SUBJ_NAME = { mu: 'Musik', rel: 'Religion', nw: 'NaWi', dik: 'Deutsch', mh: 'Mathe', de: 'Deutsch', ek: 'Erdkunde', en: 'Englisch', math: 'Mathe', voc: 'Englisch' };
+  var TEST_NAME = { mu: 'Musiktest', rel: 'Religion-Überprüfung', nw: 'NaWi-Überprüfung', dik: 'Übungsdiktat', mh: 'Mathe-HÜ', de: 'Deutsch-HÜ', ek: 'Erdkunde-HÜ', en: 'Englisch-Klassenarbeit', math: 'Mathe-Klassenarbeit' };
   var planActs = [];
   function kaRes() { try { var d = JSON.parse(localStorage.getItem('ka-tablet') || 'null'); return (d && d.res) || {}; } catch (e) { return {}; } }
   function daysTo(ds, now) { if (!ds) return null; var d = new Date(ds + 'T00:00:00'), t0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()); return Math.round((d - t0) / 86400000); }
@@ -4557,7 +4640,7 @@ window.LU5 = (function () {
   function renderPlan() {
     var box = $('planList'); if (!box) return;
     var now = new Date(), k = dayKey(now), st = settings(), L = logCache[k] || {};
-    var T = [['de', st.dkaDate], ['dik', st.dikDate], ['ek', st.ekaDate], ['nw', st.nwDate], ['rel', st.relDate], ['mh', st.mhDate], ['math', st.mkaDate], ['en', st.kaDate]].map(function (t) { return { s: t[0], d: daysTo(t[1], now), date: t[1] }; });
+    var T = [['de', st.dkaDate], ['dik', st.dikDate], ['ek', st.ekaDate], ['nw', st.nwDate], ['rel', st.relDate], ['mu', st.muDate], ['mh', st.mhDate], ['math', st.mkaDate], ['en', st.kaDate]].map(function (t) { return { s: t[0], d: daysTo(t[1], now), date: t[1] }; });
     var up = T.filter(function (t) { return t.d !== null && t.d >= 1; }).sort(function (a, b) { return a.d - b.d; });
     var todayT = T.filter(function (t) { return t.d === 0; });
     var focus = up[0] || null, D = {}; T.forEach(function (t) { D[t.s] = t.d; });
@@ -4566,14 +4649,22 @@ window.LU5 = (function () {
     var busy = focus && focus.d <= 3;
     /* Fächer in der Reihenfolge der nächsten Termine */
     var order = up.map(function (t) { return t.s; });
-    ['en', 'rel', 'math', 'de', 'dik', 'ek', 'mh', 'nw'].forEach(function (s) { if (order.indexOf(s) < 0) order.push(s); });
+    ['en', 'rel', 'math', 'de', 'dik', 'ek', 'mh', 'nw', 'mu'].forEach(function (s) { if (order.indexOf(s) < 0) order.push(s); });
     order.forEach(function (s) {
       var n0 = items.length; planSubj(s);
       items.slice(n0).forEach(function (x) { x.ts = s; });
     });
     function planSubj(s) {
       var d = D[s];
-      if (s === 'rel') {
+      if (s === 'mu') {
+        /* Musik: erst die Etappen (Tempo nach Testtermin), dann Häppchen, ab 4 Tagen vorher Probe-Tests */
+        if (window.LU5Mu && (d === null || d >= 1)) {
+          LU5Mu.planItems(d).forEach(function (x) {
+            var a = x.a;
+            items.push({ subj: 'mu', title: x.title, sub: x.sub, min: x.min, done: x.done, btn: x.btn, keep: near('mu') && d <= 7, act: function () { go('mu'); LU5Mu.run(a); } });
+          });
+        }
+      } else if (s === 'rel') {
         /* Religion: Glaubensbekenntnis – eine Etappe pro Tag, dann Generalprobe (Ziel: sitzt nach 4–5 Tagen), danach kurz fit halten */
         if (window.LU5Rel && (d === null || d >= 1)) {
           var rp = LU5Rel.plan();
@@ -4768,7 +4859,7 @@ window.LU5 = (function () {
     $('planBonus').innerHTML = bh; $('planBonus').hidden = !bh;
     if (all && !L.plan) { L.plan = 1; logCache[k] = L; flushLog(); toast('⭐ Tagesplan geschafft! Super' + kidName(', ') + '!'); renderWeek(); }
     /* Fächer-Karten: Termin-Hinweis und Reihenfolge */
-    var cards = { math: 'subjMath', en: 'subjEn', de: 'deTile', ek: 'ekTile', nw: 'nwTile', rel: 'relTile' }, chips = { math: 'mathKa', en: 'enKa', de: 'deKa', ek: 'ekKa', nw: 'nwKa', rel: 'relKa' };
+    var cards = { math: 'subjMath', en: 'subjEn', de: 'deTile', ek: 'ekTile', nw: 'nwTile', rel: 'relTile', mu: 'muTile' }, chips = { math: 'mathKa', en: 'enKa', de: 'deKa', ek: 'ekKa', nw: 'nwKa', rel: 'relKa', mu: 'muKa' };
     order.forEach(function (s, i) {
       if (s === 'mh' && !near('mh')) return;
       if (s === 'math' && near('mh')) return;
@@ -4820,6 +4911,7 @@ window.LU5 = (function () {
   $('dikDate').addEventListener('change', function () { var s = settings(); s.dikDate = this.value || null; store(SET_KEY, s); renderHome(); });
   $('dkaDate').addEventListener('change', function () { var s = settings(); s.dkaDate = this.value || null; store(SET_KEY, s); renderHome(); });
   $('relDate').addEventListener('change', function () { var s = settings(); s.relDate = this.value || null; store(SET_KEY, s); renderHome(); });
+  $('muDate').addEventListener('change', function () { var s = settings(); s.muDate = this.value || null; store(SET_KEY, s); renderHome(); });
   $('nwDate').addEventListener('change', function () { var s = settings(); s.nwDate = this.value || null; store(SET_KEY, s); renderHome(); });
   $('ekaDate').addEventListener('change', function () { var s = settings(); s.ekaDate = this.value || null; store(SET_KEY, s); renderHome(); });
   $('mhDate').addEventListener('change', function () { var s = settings(); s.mhDate = this.value || null; store(SET_KEY, s); renderHome(); });
@@ -4840,6 +4932,8 @@ window.LU5 = (function () {
     if (v === 'ek' && window.LU5Ek) window.LU5Ek.open();
     $('nwView').hidden = v !== 'nw';
     $('relView').hidden = v !== 'rel';
+    $('muView').hidden = v !== 'mu';
+    if (v === 'mu' && window.LU5Mu) window.LU5Mu.open();
     if (v === 'rel' && window.LU5Rel) window.LU5Rel.open();
     if (v === 'nw' && window.LU5Nw) window.LU5Nw.open();
     if (v === 'nw' && window.LU5Ka) window.LU5Ka.cards();
@@ -7910,6 +8004,7 @@ window.LU5 = (function () {
 <script src="klassenarbeiten/ka-tablet.js?v=7"></script>
 <script src="klassenarbeiten/nw.js?v=3"></script>
 <script src="klassenarbeiten/rel.js?v=1"></script>
+<script src="klassenarbeiten/mu.js?v=1"></script>
 <script src="klassenarbeiten/morgen.js?v=1"></script>
 <script>
 (function () {
