@@ -4765,7 +4765,8 @@ window.LU5 = (function () {
         var vs = L.voc || 0, wkE = now.getDay() === 0 || now.getDay() === 6;
         var calmE = !up.some(function (t) { return t.d >= 0 && t.d <= 4 && t.s !== 'voc'; });
         var vp = LU5Voc.plan({ testIn: near('voc') ? d : null, weekend: wkE, calm: calmE });
-        var vMin = near('voc') ? (wkE ? 20 : 15) : (wkE || calmE ? 15 : 10);
+        /* Vor dem Vokabeltest: solange neue Wörter dazukommen (bis 6 Tage vorher) und am Wochenende 20 Min, danach 15 Min festigen */
+        var vMin = near('voc') ? (wkE || d >= 6 ? 20 : 15) : (wkE || calmE ? 15 : 10);
         var vIt = minItem('voc', vp.title, vp.sub, vMin, vs, function () { go('voc'); if (vp.go) vp.go(); });
         if (vp.done) { vIt.done = true; vIt.btn = 'Nochmal'; }
         vIt.keep = true;
@@ -4788,7 +4789,9 @@ window.LU5 = (function () {
     var wkend = now.getDay() === 0 || now.getDay() === 6;
     var budget = load < 1 ? 20 : load < 3 ? 30 : load < 6 ? 35 : 45;
     if (wkend && load >= 1) budget += 10;
-    var restDay = now.getDay() === 3;
+    /* Mittwoch: normalerweise Schule bis 15:30 – Ausnahmen (kein Nachmittagsunterricht) zählen als normaler Lerntag */
+    var NO_REST = ['2026-12-02', '2026-12-09'];
+    var restDay = now.getDay() === 3 && NO_REST.indexOf(k) === -1;
     var why = load < 1 ? 'Ruhiger Tag: kurz und knackig reicht.' : wkend && load >= 3 ? 'Wochenende vor den Arbeiten: heute etwas mehr.' : load >= 6 ? 'Viele Arbeiten stehen an: heute etwas mehr.' : '';
     /* Was nicht mehr in die Zeit passt, wird Bonus – die Vokabeln und das Wichtigste bleiben immer */
     var keep = [], used = 0, extra = [];
