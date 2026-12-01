@@ -1201,6 +1201,33 @@ button.nw-pathb { cursor: pointer; }
 .fx-toast.out { opacity: 0; transition: opacity 0.5s; }
 @keyframes fxIn { from { transform: translate(-50%, -20px); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .mfx-tw, .fx3 .plan, .fx3 .rank { animation: none; } .fx-comet, .fx-conf, .fx-spark { display: none; } }
+
+/* ===== Tagesplan: ein Eintrag pro Fach mit Teilschritten ===== */
+.plan-parts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.plan-part { appearance: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px 5px 5px; border-radius: 999px; border: 2px solid var(--pc); background: var(--surface); color: var(--ink); font: 600 0.88rem var(--font-body); line-height: 1.2; text-align: left; }
+.plan-part i { font-style: normal; flex-shrink: 0; width: 22px; height: 22px; border-radius: 50%; background: var(--pc); color: #FFFFFF; display: inline-flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 800; }
+.plan-part.ok { border-color: #2E9E5B; color: var(--ink-soft); text-decoration: line-through; }
+.plan-part.ok i { background: #2E9E5B; }
+/* ===== Englisch: London-Look – Royal Blue mit rot-weißem Streifen wie beim Union Jack ===== */
+:root { --post: #1F4FB8; --post-dark: #153A8C; --post-fill: #E1E9FB; --post-ink: #FFFFFF; --uk-red: #D22B3A; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --post: #82A8FF; --post-dark: #4F74CF; --post-fill: #1B2A4E; --post-ink: #0A1430; --uk-red: #FF6B76; } }
+:root[data-theme="dark"] { --post: #82A8FF; --post-dark: #4F74CF; --post-fill: #1B2A4E; --post-ink: #0A1430; --uk-red: #FF6B76; }
+.plan-item.en { --pc: var(--post); border-left: 0; padding-left: 22px; position: relative; overflow: hidden; }
+.plan-item.en::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 10px; background: linear-gradient(90deg, var(--post) 0 3px, #FFFFFF 3px 4px, var(--uk-red) 4px 7px, #FFFFFF 7px 8px, var(--post) 8px 10px); }
+.plan-item.en .plan-part i { background: var(--post); }
+.plan-item.en .plan-part:nth-child(2n) { border-color: var(--uk-red); }
+.plan-item.en .plan-part:nth-child(2n) i { background: var(--uk-red); }
+.plan-item.en .plan-part.ok, .plan-item.en .plan-part.ok i { border-color: #2E9E5B; } .plan-item.en .plan-part.ok i { background: #2E9E5B; }
+.subj.en .subj-top { background: var(--post-fill) linear-gradient(135deg, transparent 0 46%, rgba(210,43,58,0.10) 46% 54%, transparent 54% 100%); }
+.ka-wrap #kaBox, .ka-wrap .ka.voca { border-color: rgba(130,168,255,0.9); box-shadow: 0 0 0 1px rgba(130,168,255,0.15), 0 0 18px rgba(130,168,255,0.28) inset, inset 5px 0 0 rgba(255,107,118,0.85); }
+.ka-wrap #kaBox .ka-subj, .ka-wrap .voca .ka-subj { color: #BFD2FF; }
+.ka-wrap #kaBox .ka-num, .ka-wrap .voca .ka-num { text-shadow: 0 0 14px rgba(130,168,255,0.95), 0 0 2px #fff; }
+.plan-item.en .plan-go { color: var(--post-ink); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .plan-part i { color: #0A1430; } }
+:root[data-theme="dark"] .plan-part i { color: #0A1430; }
+/* ===== NaWi: Labor-Violett mit Mikroskop-Punkten ===== */
+.plan-item.nw { border-left: 0; padding-left: 22px; position: relative; overflow: hidden; }
+.plan-item.nw::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 10px; background: #6A3FC9 radial-gradient(circle at 5px 6px, rgba(255,255,255,0.75) 0 1.6px, transparent 2px) 0 0 / 10px 12px; }
 </style>
 
 <div class="app view-wrap" id="homeView">
@@ -4801,6 +4828,31 @@ window.LU5 = (function () {
     });
     items = keep;
     if (extraFit) extra.push(extraFit);
+    /* Pro Fach nur EINE Kachel: mehrere Aufgaben eines Fachs werden zu einem Eintrag mit Teilschritten zusammengefasst.
+       Höchstens 4 Kacheln – was darüber hinausgeht und keinen Termin in den nächsten 7 Tagen hat, wird Bonus. */
+    (function () {
+      var G = { voc: 'en', en: 'en', mh: 'math', math: 'math', dik: 'de', de: 'de' }, NAME = { en: 'Englisch', math: 'Mathe', de: 'Deutsch', ek: 'Erdkunde', nw: 'NaWi', rel: 'Religion', mu: 'Musik' };
+      var groups = [], byG = {};
+      items.forEach(function (x) { var g = G[x.subj] || x.subj; if (!byG[g]) { byG[g] = []; groups.push(g); } byG[g].push(x); });
+      items = groups.map(function (g) {
+        var a = byG[g]; if (a.length === 1) return a[0];
+        var open = a.filter(function (x) { return !x.done; }), first = open[0] || a[0];
+        var m = { subj: g, merged: true, ts: a[0].ts, title: NAME[g] || a[0].title.split(':')[0], parts: a,
+          sub: open.length ? 'Heute ' + a.length + ' Teile · ca. ' + open.reduce(function (s, x) { return s + x.min; }, 0) + ' Min' : 'Alles geschafft ✓',
+          min: open.reduce(function (s, x) { return s + x.min; }, 0), done: !open.length, keep: a.some(function (x) { return x.keep; }), lock: a.some(function (x) { return x.lock || x.subj === 'voc'; }),
+          btn: open.length ? (a.length - open.length ? 'Weiter' : 'Los') : 'Nochmal', act: first.act };
+        var b = a.filter(function (x) { return x.bump; })[0]; if (b) m.bump = function () { b.bump(); m.min += 10; };
+        return m;
+      });
+      if (items.length > 4) {
+        var stay = [], cnt = 0;
+        items.forEach(function (x, i) {
+          var soon = x.ts && D[x.ts] !== null && D[x.ts] >= 1 && D[x.ts] <= 7;
+          if (i === 0 || x.done || soon || x.subj === 'en' || cnt < 4) { stay.push(x); cnt++; } else extra.push(x);
+        });
+        items = stay;
+      }
+    })();
     /* Mittwoch: Schule bis 15:30 und Hausaufgaben – kein zusätzliches Lernen, alles nur als Bonus */
     if (restDay) { extra = items.filter(function (x) { return !x.done; }).concat(extra); items = items.filter(function (x) { return x.done; }); }
     /* Tausch-Joker: einmal am Tag eine Aufgabe gegen eine andere tauschen.
@@ -4863,7 +4915,7 @@ window.LU5 = (function () {
     var optList = [];
     box.innerHTML = items.map(function (x, i) {
       var sw = canSwap && !locked(x, i) ? '<button type="button" class="plan-swap" data-swap="' + i + '" aria-label="' + esc(x.title) + ' tauschen" aria-expanded="' + (swapOpen === x.title) + '">⇄</button>' : '';
-      var h = '<li class="plan-item ' + x.subj + (x.done ? ' done' : '') + (x.swapped ? ' swapped' : '') + '"><span class="plan-check" aria-hidden="true">' + (x.done ? '✓' : '') + '</span><span class="plan-txt"><b>' + esc(x.title) + (x.swapped ? ' <em class="plan-tag">getauscht</em>' : '') + '</b><small>' + esc(x.sub) + '</small></span>' + sw + '<button type="button" class="plan-go" data-plan="' + i + '">' + x.btn + '</button></li>';
+      var h = '<li class="plan-item ' + x.subj + (x.done ? ' done' : '') + (x.swapped ? ' swapped' : '') + '"><span class="plan-check" aria-hidden="true">' + (x.done ? '✓' : '') + '</span><span class="plan-txt"><b>' + esc(x.title) + (x.swapped ? ' <em class="plan-tag">getauscht</em>' : '') + '</b><small>' + esc(x.sub) + '</small>' + (x.parts ? '<span class="plan-parts">' + x.parts.map(function (p, pi) { return '<button type="button" class="plan-part' + (p.done ? ' ok' : '') + '" data-ppart="' + i + ':' + pi + '"><i aria-hidden="true">' + (p.done ? '✓' : pi + 1) + '</i>' + esc(p.title.replace(/^[^:]+: /, '')) + '</button>'; }).join('') + '</span>' : '') + '</span>' + sw + '<button type="button" class="plan-go" data-plan="' + i + '">' + x.btn + '</button></li>';
       if (canSwap && swapOpen === x.title) {
         var os = swapOpts(x);
         h += '<li class="plan-swapbox"><p>Statt <b>' + esc(x.title) + '</b> lieber …</p>' + (os.length ? os.map(function (o) { optList.push({ from: x, o: o }); return '<button type="button" class="plan-opt" data-swapto="' + (optList.length - 1) + '"><b>' + esc(o.label) + '</b><small>' + esc(o.sub || '') + '</small></button>'; }).join('') : '<p>Heute gibt es nichts zum Tauschen.</p>') + '<button type="button" class="linkbtn" data-swapclose="1">Doch nicht tauschen</button></li>';
@@ -4909,6 +4961,11 @@ window.LU5 = (function () {
     }
     store('plan-swap', rec); swapOpen = null; renderPlan();
     toast('🔄 Getauscht! „' + c.from.title + '“ ist heute Bonus.');
+  });
+  document.addEventListener('click', function (e) {
+    var pp = e.target.closest && e.target.closest('[data-ppart]'); if (!pp) return;
+    var ij = pp.getAttribute('data-ppart').split(':'), it = swapItemsRef[Number(ij[0])], part = it && it.parts && it.parts[Number(ij[1])];
+    if (part && part.act) part.act();
   });
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-plan]'); if (!b) return;
