@@ -1233,6 +1233,12 @@ button.nw-pathb { cursor: pointer; }
     <p id="kaText"><b>Englisch-Klassenarbeit am Dienstag, 3. November.</b> Trag unten bei „Für Eltern“ das Datum ein, dann zählt die App die Tage.</p>
   </div>
 
+  <div class="ka voca" id="vocBox">
+    <span class="ka-subj">Englisch-Vokabeln</span>
+    <span class="ka-num" id="vocNum">?</span>
+    <p id="vocText"><b>Vokabeltest am Donnerstag, 10. Dezember.</b> S. 240–244 inkl. School subjects.</p>
+  </div>
+
   <div class="ka mka" id="mhBox">
     <span class="ka-subj">Mathe-HÜ</span>
     <span class="ka-num" id="mhNum">?</span>
@@ -1405,6 +1411,9 @@ button.nw-pathb { cursor: pointer; }
       </div>
       <label class="lv-setting" for="kaDate">Datum der Englisch-Klassenarbeit:
         <input type="date" id="kaDate">
+      </label>
+      <label class="lv-setting" for="vocDate">Datum des Englisch-Vokabeltests:
+        <input type="date" id="vocDate">
       </label>
       <label class="lv-setting" for="mhDate">Datum der Mathe-HÜ:
         <input type="date" id="mhDate">
@@ -4385,7 +4394,7 @@ window.LU5 = (function () {
   /* ================= Zeit & Startseite ================= */
   var LOG_KEY = 'lern-zeiten', SET_KEY = 'lern-einstellungen';
   var view = 'home', lastAct = Date.now(), dirty = 0;
-  function settings() { var s = store(SET_KEY) || {}; if (s.goal !== 20) s.goal = 15; if (!s.ka1103) { if (s.kaDate === undefined || s.kaDate === '2026-11-05') s.kaDate = '2026-11-03'; s.ka1103 = 1; store(SET_KEY, s); } if (s.mkaDate === undefined) s.mkaDate = '2026-11-25'; if (s.ekaDate === undefined) s.ekaDate = '2026-11-06'; if (!s.dik1123) { if (s.dikDate === undefined || s.dikDate === null || s.dikDate === '2026-11-25') s.dikDate = '2026-11-23'; s.dik1123 = 1; store(SET_KEY, s); } if (!s.dka1116) { if (s.dkaDate === undefined || s.dkaDate === null || s.dkaDate === '2026-11-09') s.dkaDate = '2026-11-16'; s.dka1116 = 1; store(SET_KEY, s); } if (s.mhDate === undefined) s.mhDate = '2026-11-11'; if (s.muDate === undefined) { s.muDate = '2026-12-07'; store(SET_KEY, s); } return s; }
+  function settings() { var s = store(SET_KEY) || {}; if (s.goal !== 20) s.goal = 15; if (!s.ka1103) { if (s.kaDate === undefined || s.kaDate === '2026-11-05') s.kaDate = '2026-11-03'; s.ka1103 = 1; store(SET_KEY, s); } if (s.mkaDate === undefined) s.mkaDate = '2026-11-25'; if (s.ekaDate === undefined) s.ekaDate = '2026-11-06'; if (!s.dik1123) { if (s.dikDate === undefined || s.dikDate === null || s.dikDate === '2026-11-25') s.dikDate = '2026-11-23'; s.dik1123 = 1; store(SET_KEY, s); } if (!s.dka1116) { if (s.dkaDate === undefined || s.dkaDate === null || s.dkaDate === '2026-11-09') s.dkaDate = '2026-11-16'; s.dka1116 = 1; store(SET_KEY, s); } if (s.mhDate === undefined) s.mhDate = '2026-11-11'; if (s.muDate === undefined) { s.muDate = '2026-12-07'; store(SET_KEY, s); } if (s.vocDate === undefined) { s.vocDate = '2026-12-10'; store(SET_KEY, s); } return s; }
   function log() { return store(LOG_KEY) || {}; }
   function secs(day, subj) { var l = log(); return (l[day] && l[day][subj]) || 0; }
   var logCache = log();
@@ -4464,6 +4473,17 @@ window.LU5 = (function () {
       else if (days === 1) { $('nwNum').textContent = '1'; $('nwText').innerHTML = '<b>Morgen ist die NaWi-Überprüfung!</b> Heute nur noch das Häppchen und einmal den Merkzettel lesen.'; }
       else if (days === 0) { $('nwNum').textContent = '★'; $('nwText').innerHTML = '<b>Heute ist die NaWi-Überprüfung.</b> Viel Glück' + esc(kidName(', ')) + '! Fachwörter sauber schreiben: Objektträger mit ä.'; }
       else { $('nwNum').textContent = '✓'; $('nwText').innerHTML = '<b>Die NaWi-Überprüfung ist vorbei.</b> Neues Datum unten eintragen.'; }
+    })();
+    $('vocDate').value = st.vocDate || '';
+    (function () {
+      var box = $('vocBox'); if (!box || !st.vocDate) return;
+      var d = new Date(st.vocDate + 'T00:00:00'), t0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()), days = Math.round((d - t0) / 86400000);
+      var when = d.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' });
+      var p = window.LU5Voc && LU5Voc.week ? LU5Voc.week().p : null;
+      if (days > 1) { $('vocNum').textContent = days; $('vocText').innerHTML = '<b>Tage bis zum Vokabeltest</b> am ' + when + '. S. 240–244 inkl. School subjects' + (p !== null ? ' · ' + p + ' % klappen schon' : '') + '.' + (days <= 3 ? ' Jetzt die Generalprobe schreiben!' : ''); }
+      else if (days === 1) { $('vocNum').textContent = '1'; $('vocText').innerHTML = '<b>Morgen ist der Vokabeltest!</b> Heute höchstens eine kurze Generalprobe – du kannst das.'; }
+      else if (days === 0) { $('vocNum').textContent = '★'; $('vocText').innerHTML = '<b>Heute ist der Vokabeltest.</b> Good luck' + esc(kidName(', ')) + '! Auf die Rechtschreibung achten.'; }
+      else { $('vocNum').textContent = '✓'; $('vocText').innerHTML = '<b>Der Vokabeltest ist vorbei.</b> Neues Datum unten eintragen.'; }
     })();
     $('muDate').value = st.muDate || '';
     (function () {
@@ -4546,7 +4566,7 @@ window.LU5 = (function () {
     // Countdown: Vorbei oder ohne Datum ausblenden, das Nächste zuerst
     (function () {
       var t0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()), any = false;
-      [['kaBox', st.kaDate], ['mhBox', st.mhDate], ['mkaBox', st.mkaDate], ['ekaBox', st.ekaDate], ['dkaBox', st.dkaDate], ['dikBox', st.dikDate], ['nwBox', st.nwDate], ['relBox', st.relDate], ['muBox', st.muDate]].forEach(function (b) {
+      [['kaBox', st.kaDate], ['mhBox', st.mhDate], ['mkaBox', st.mkaDate], ['ekaBox', st.ekaDate], ['dkaBox', st.dkaDate], ['dikBox', st.dikDate], ['nwBox', st.nwDate], ['relBox', st.relDate], ['muBox', st.muDate], ['vocBox', st.vocDate]].forEach(function (b) {
         var el = $(b[0]); if (!el) return;
         var dd = b[1] ? Math.round((new Date(b[1] + 'T00:00:00') - t0) / 86400000) : -1;
         if (b[0] === 'nwBox' && !b[1]) dd = 999;
@@ -4604,7 +4624,7 @@ window.LU5 = (function () {
     en: { pre: 'e', n: 6, lv: ['Warm-up', 'Normal', 'Normal', 'Profi', 'Generalprobe', 'Schwerpunkte'], min: 45, max: 1, from: 3 }
   };
   var SUBJ_NAME = { mu: 'Musik', rel: 'Religion', nw: 'NaWi', dik: 'Deutsch', mh: 'Mathe', de: 'Deutsch', ek: 'Erdkunde', en: 'Englisch', math: 'Mathe', voc: 'Englisch' };
-  var TEST_NAME = { mu: 'Musiktest', rel: 'Religion-Überprüfung', nw: 'NaWi-Überprüfung', dik: 'Übungsdiktat', mh: 'Mathe-HÜ', de: 'Deutsch-HÜ', ek: 'Erdkunde-HÜ', en: 'Englisch-Klassenarbeit', math: 'Mathe-Klassenarbeit' };
+  var TEST_NAME = { voc: 'Englisch-Vokabeltest', mu: 'Musiktest', rel: 'Religion-Überprüfung', nw: 'NaWi-Überprüfung', dik: 'Übungsdiktat', mh: 'Mathe-HÜ', de: 'Deutsch-HÜ', ek: 'Erdkunde-HÜ', en: 'Englisch-Klassenarbeit', math: 'Mathe-Klassenarbeit' };
   var planActs = [];
   function kaRes() { try { var d = JSON.parse(localStorage.getItem('ka-tablet') || 'null'); return (d && d.res) || {}; } catch (e) { return {}; } }
   function daysTo(ds, now) { if (!ds) return null; var d = new Date(ds + 'T00:00:00'), t0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()); return Math.round((d - t0) / 86400000); }
@@ -4640,7 +4660,7 @@ window.LU5 = (function () {
   function renderPlan() {
     var box = $('planList'); if (!box) return;
     var now = new Date(), k = dayKey(now), st = settings(), L = logCache[k] || {};
-    var T = [['de', st.dkaDate], ['dik', st.dikDate], ['ek', st.ekaDate], ['nw', st.nwDate], ['rel', st.relDate], ['mu', st.muDate], ['mh', st.mhDate], ['math', st.mkaDate], ['en', st.kaDate]].map(function (t) { return { s: t[0], d: daysTo(t[1], now), date: t[1] }; });
+    var T = [['de', st.dkaDate], ['dik', st.dikDate], ['ek', st.ekaDate], ['nw', st.nwDate], ['rel', st.relDate], ['mu', st.muDate], ['voc', st.vocDate], ['mh', st.mhDate], ['math', st.mkaDate], ['en', st.kaDate]].map(function (t) { return { s: t[0], d: daysTo(t[1], now), date: t[1] }; });
     var up = T.filter(function (t) { return t.d !== null && t.d >= 1; }).sort(function (a, b) { return a.d - b.d; });
     var todayT = T.filter(function (t) { return t.d === 0; });
     var focus = up[0] || null, D = {}; T.forEach(function (t) { D[t.s] = t.d; });
@@ -4649,7 +4669,9 @@ window.LU5 = (function () {
     var busy = focus && focus.d <= 3;
     /* Fächer in der Reihenfolge der nächsten Termine */
     var order = up.map(function (t) { return t.s; });
-    ['en', 'rel', 'math', 'de', 'dik', 'ek', 'mh', 'nw', 'mu'].forEach(function (s) { if (order.indexOf(s) < 0) order.push(s); });
+    ['voc', 'en', 'rel', 'math', 'de', 'dik', 'ek', 'mh', 'nw', 'mu'].forEach(function (s) { if (order.indexOf(s) < 0) order.push(s); });
+    /* Englisch: Vokabeln direkt vor der Grammatik, damit Englisch zusammensteht */
+    if (order.indexOf('voc') > order.indexOf('en')) { order.splice(order.indexOf('voc'), 1); order.splice(order.indexOf('en'), 0, 'voc'); }
     order.forEach(function (s) {
       var n0 = items.length; planSubj(s);
       items.slice(n0).forEach(function (x) { x.ts = s; });
@@ -4736,24 +4758,19 @@ window.LU5 = (function () {
             bonus.push(['Klassenarbeit-Mix', 'math']);
           } else items.push(minItem('math', 'Mathe: Klassenarbeit-Mix', d <= 7 ? 'Jetzt jeden Tag, die Arbeit kommt bald' : 'Schon mal anfangen, ganz entspannt', mm, L.math || 0, function () { go('math'); }));
         } else bonus.push(['Mathe', 'math']);
-      } else if (s === 'en') {
-        /* Vokabeln: jeden Tag, die neue Liste hat Vorrang */
-        var dueN = window.LU5Voc && LU5Voc.due ? LU5Voc.due() : null, vs = L.voc || 0;
-        var vIt = minItem('voc', 'Englisch: Vokabel-Check', dueN ? dueN + ' Wörter heute dran' : 'Neue Wörter schreiben', 10, vs, function () { go('voc'); });
-        if (dueN === 0 && vs > 0) { vIt.done = true; vIt.btn = 'Weiter'; }
+      } else if (s === 'voc') {
+        /* Englisch-Vokabeln: EIN Eintrag pro Tag. Darin nacheinander: fällige Wörter → (kurz vor dem Test) Generalprobe → Wackelwörter festigen → ruhige Tage: alte Wörter.
+           Vor dem Vokabeltest zählen nur die Test-Seiten. Morgens 15 Min, am Wochenende 20 Min. */
+        if (!window.LU5Voc) return;
+        var vs = L.voc || 0, wkE = now.getDay() === 0 || now.getDay() === 6;
+        var calmE = !up.some(function (t) { return t.d >= 0 && t.d <= 4 && t.s !== 'voc'; });
+        var vp = LU5Voc.plan({ testIn: near('voc') ? d : null, weekend: wkE, calm: calmE });
+        var vMin = near('voc') ? (wkE ? 20 : 15) : (wkE || calmE ? 15 : 10);
+        var vIt = minItem('voc', vp.title, vp.sub, vMin, vs, function () { go('voc'); if (vp.go) vp.go(); });
+        if (vp.done) { vIt.done = true; vIt.btn = 'Nochmal'; }
+        vIt.keep = true;
         items.push(vIt);
-        /* Mehr Vokabeln, wenn es ruhig ist: Die Wochenliste soll nach einer Woche sitzen, danach bleibt Luft für alte Listen.
-           Ruhiger Tag (keine Arbeit/HÜ in den nächsten 4 Tagen): +5 Min. Wochenende: Wochenliste 2 Runden festigen. */
-        if (window.LU5Voc && LU5Voc.week) {
-          var wkE = now.getDay() === 0 || now.getDay() === 6, calmE = !up.some(function (t) { return t.d >= 0 && t.d <= 4; }), wk = LU5Voc.week();
-          if (wk.weak > 0 && (wkE || calmE)) {
-            var need = wkE ? 2 : 1, did = LU5Voc.extraDone('weak'), wDone = did >= need;
-            items.push({ subj: 'voc', title: 'Englisch: Wochenliste festigen', sub: wk.p + ' % klappen schon · ' + wk.weak + ' Wörter noch üben · ' + (need > 1 ? 'Runde ' + Math.min(did + 1, need) + ' von ' + need + ' · ' : '') + 'ca. 5 Min' + (wkE ? ' · Ziel: 100 % bis Montag' : ''), min: 5 * need, done: wDone, keep: true, btn: wDone ? 'Nochmal' : 'Los', act: function () { go('voc'); LU5Voc.extra('weak'); } });
-          } else if (wkE || calmE) {
-            var oDone = LU5Voc.extraDone('old') > 0;
-            items.push({ subj: 'voc', title: 'Englisch: Alte Wörter wiederholen', sub: 'Wochenliste sitzt ✓ · 12 Wörter aus früheren Listen · ca. 5 Min', min: 5, done: oDone, keep: true, btn: oDone ? 'Nochmal' : 'Los', act: function () { go('voc'); LU5Voc.extra('old'); } });
-          }
-        }
+      } else if (s === 'en') {
         /* Grammatik-Fit: Mo–Fr 5 Minuten Wiederholung der Klassenarbeits-Themen. Vor einer Arbeit am nächsten Tag nur als Bonus. */
         if (window.LU5Fit && !near('en')) {
           var fit = LU5Fit.today(), wd = now.getDay(), tomorrow = up.some(function (t) { return t.d === 1; });
@@ -4761,7 +4778,7 @@ window.LU5 = (function () {
           if (fit.done || (!tomorrow && !mathProbe && (wd >= 1 && wd <= 5 || !up.some(function (t) { return t.d >= 0 && t.d <= 4; })))) items.push(fIt); else extraFit = fIt;
         }
         if (near('en') && d <= PROBES.en.from) items = items.concat(probeItems('en', d, k));
-        else if (near('en') && d <= 14) items.push(minItem('en', 'Englisch üben', 'Grammatik und Sätze', 10, Math.max(0, (L.en || 0) - vs), function () { go('en'); }));
+        else if (near('en') && d <= 14) items.push(minItem('en', 'Englisch üben', 'Grammatik und Sätze', 10, Math.max(0, (L.en || 0) - (L.voc || 0)), function () { go('en'); }));
       }
     }
     if (!near('de')) bonus.push(['Deutsch', 'de']);
@@ -4912,6 +4929,7 @@ window.LU5 = (function () {
   $('dkaDate').addEventListener('change', function () { var s = settings(); s.dkaDate = this.value || null; store(SET_KEY, s); renderHome(); });
   $('relDate').addEventListener('change', function () { var s = settings(); s.relDate = this.value || null; store(SET_KEY, s); renderHome(); });
   $('muDate').addEventListener('change', function () { var s = settings(); s.muDate = this.value || null; store(SET_KEY, s); renderHome(); });
+  $('vocDate').addEventListener('change', function () { var s = settings(); s.vocDate = this.value || null; store(SET_KEY, s); location.reload(); });
   $('nwDate').addEventListener('change', function () { var s = settings(); s.nwDate = this.value || null; store(SET_KEY, s); renderHome(); });
   $('ekaDate').addEventListener('change', function () { var s = settings(); s.ekaDate = this.value || null; store(SET_KEY, s); renderHome(); });
   $('mhDate').addEventListener('change', function () { var s = settings(); s.mhDate = this.value || null; store(SET_KEY, s); renderHome(); });
@@ -6501,8 +6519,14 @@ window.LU5 = (function () {
    NEUE LISTE: unten in LISTS ergänzen und WEEKS auf ihre id(s) setzen (mehrere Wochenlisten möglich). */
 (function () {
   'use strict';
-  var CARRY = ['u1c2', 'u1c3']; /* Wochenlisten von letzter Woche, die noch nicht sitzen: bleiben mit drin */
-  var WEEKS = ['u2w1'].concat(CARRY), WEEK = WEEKS[0]; /* Liste vom 26.11.2026, sitzt bis Do 3.12. */
+  var CARRY = []; /* Wochenlisten von letzter Woche, die noch nicht sitzen: bleiben mit drin */
+  /* Vokabeltest am Do 10.12.2026: S. 240–244 inkl. School subjects. Bis dahin zählen NUR diese Seiten. */
+  var WEEKS = ['u2w1', 'u2w2'].concat(CARRY), WEEK = WEEKS[0];
+  function dayIdx(ds) { var p = String(ds).split('-'); return Math.round(Date.UTC(+p[0], +p[1] - 1, +p[2]) / 864e5); }
+  function testDate() { try { var x = JSON.parse(localStorage.getItem('lern-einstellungen') || 'null'); if (x && x.vocDate !== undefined) return x.vocDate; } catch (e) {} return '2026-12-10'; }
+  var TD = testDate() ? dayIdx(testDate()) : null;
+  function testMode() { return TD !== null && today() < TD; }
+  function testIn() { return TD === null ? null : TD - today(); }
   function isWeek(lid) { return WEEKS.indexOf(lid) !== -1; }
   var LISTS = [
     { id: 'wel', unit: 'Welcome', short: 'Welcome', name: 'Welcome', pages: 'S. 225–230', words: [
@@ -6697,11 +6721,33 @@ window.LU5 = (function () {
       'out of …|aus … (heraus/hinaus)|out of', 'sit down|sich hinsetzen', 'find sth. out|etwas herausfinden|find something out;find out',
       'clever|klug, schlau', 'man|der Mann', 'men|die Männer (Plural von man)', 'woman|die Frau', 'women|die Frauen (Plural von woman)',
       'routine|die Routine', 'exact|genau', 'evening|der Abend'
+    ] },
+    { id: 'u2w2', unit: 'Unit 2', short: 'S. 243–244 · Part A (Ende) & Part B', name: 'S. 243–244 · Unit 2 Part A (Ende) & Part B', pages: 'S. 243–244', words: [
+      'midnight|Mitternacht', 'midday|der Mittag, mittags', 'quarter past ten|Viertel nach zehn (10:15 / 22:15)',
+      'quarter to eleven|Viertel vor elf (10:45 / 22:45)', 'typical (of)|typisch (für)|typical;typical of', 'long|lang',
+      'read sth. out|etwas vorlesen|read something out;read out', 'Miss|übliche Anrede für Lehrerinnen', 'wear|tragen (Kleidung)',
+      'special|besondere(r, s)', 'most subjects|die meisten Fächer', 'often|oft', 'eat|essen; fressen',
+      'food|das Essen; Lebensmittel; das Futter', 'also|auch (steht vor dem Verb: I also play …)', 'leave|verlassen; zurücklassen',
+      'end|enden; beenden (to …)', 'be over|vorbei sein, zu Ende sein', 'afternoon|der Nachmittag',
+      'in the morning|morgens, am Morgen', 'in the afternoon|nachmittags, am Nachmittag', 'in the evening|abends, am Abend',
+      'on Monday|am Montag', 'on Monday morning|am Montagmorgen', 'on Monday afternoon|am Montagnachmittag', 'on Monday evening|am Montagabend',
+      'homework|die Hausaufgabe(n) – im Englischen kein Plural!', 'between|zwischen', 'without|ohne', 'try|(aus)probieren; versuchen',
+      'page|die Seite', 'context|der (Text-, Satz-)Zusammenhang, der Kontext',
+      'Excuse me.|Entschuldigung. / Entschuldigen Sie. (wenn man jemanden anspricht)|Excuse me',
+      'Sorry.|Entschuldigung. / Verzeihung. (wenn man sich entschuldigt)|Sorry;I\'m sorry;I am sorry',
+      'next week|nächste Woche', 'these …|diese …, die … (hier) – Plural von this|these',
+      'classmate|der Mitschüler / die Mitschülerin, Klassenkamerad/in', 'a kind of …|eine Art (von) …|a kind of;kind of',
+      'fact|die Tatsache, der Fakt', 'clear|klar, deutlich', 'guess|raten, erraten', 'different (from)|verschieden; anders (als)|different;different from',
+      'second|zweite(r, s)', 'apple|der Apfel', 'café|das Café|cafe', 'shout|schreien, rufen', 'put your hand up|sich melden|put up your hand',
+      'Which sentence?|Welcher Satz?|Which sentence', 'he doesn\'t have a café|er hat kein Café|he does not have a café;he doesn\'t have a cafe;he does not have a cafe',
+      'get up|aufstehen', 'hurt|verletzen', 'them|sie; ihnen (Can you see ___? Let\'s talk to ___.)',
+      'activity|die Aktivität', 'activities|die Aktivitäten (Plural von activity)', 'percent|das Prozent (%)|per cent',
+      'full|voll', 'part|der Teil'
     ] }
   ];
 
   var KEY = 'en-vokabeln', ROUND = 12, INT = [0, 1, 3, 7, 14, 30, 60], NEW_DAY = 24; /* höchstens so viele neue Wörter pro Tag – große Wochenlisten verteilen sich auf mehrere Tage */
-  var PROPER = /^(I|I'm|Mr|Mrs|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|Germany|England|English|French|German|Brighton|Alice|Lily's|Simon|Lee|ICT|PE)$/;
+  var PROPER = /^(I|I'm|Mr|Mrs|Miss|Excuse|Which|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|Germany|England|English|French|German|Brighton|Alice|Lily's|Simon|Lee|ICT|PE)$/;
   var STOP = { der: 1, die: 1, das: 1, ein: 1, eine: 1, dich: 1, euch: 1, sie: 1, mit: 1, und: 1, oder: 1, auf: 1, von: 1, sich: 1, bei: 1, den: 1, dem: 1, plural: 1 };
   var SPK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"></path><path d="M16 8.5a4.5 4.5 0 0 1 0 7M18.5 6a8 8 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>';
 
@@ -6762,13 +6808,21 @@ window.LU5 = (function () {
     } else {
       s.l = Math.min(s.l, 1); s.d = t + 1;
     }
+    /* Bis zum Vokabeltest: jedes Test-Wort kommt spätestens nach 3 Tagen wieder – so ist jedes Wort in den letzten Tagen noch einmal dran */
+    if (testMode() && isWeek(WORDS[id].list) && s.d > t + 3) s.d = t + 3;
     s.ok = kind === 'clean' ? 1 : 0;
     s.n++; s.last = t;
     db.w[id] = s; save();
   }
 
   /* Runde zusammenstellen */
-  function freshLeft() { var t = today(), n = 0; Object.keys(db.w).forEach(function (k) { if (db.w[k].f === t) n++; }); return Math.max(0, NEW_DAY - n); }
+  /* Vor dem Vokabeltest: alle neuen Wörter spätestens 6 Tage vorher einmal kennengelernt, danach nur noch festigen */
+  function newPerDay() {
+    if (!testMode()) return NEW_DAY;
+    var t = today(), left = idsOf(WEEKS).filter(function (id) { var s = st(id); return !s || s.f === t; }).length;
+    return Math.max(NEW_DAY, Math.ceil(left / Math.max(1, TD - 6 - t + 1)));
+  }
+  function freshLeft() { var t = today(), n = 0; Object.keys(db.w).forEach(function (k) { if (db.w[k].f === t) n++; }); return Math.max(0, newPerDay() - n); }
   function dueList(lid) {
     var ids = BYLIST[lid].filter(isDue);
     var seen = ids.filter(function (id) { return st(id); }).sort(function (a, b) { return st(a).d - st(b).d; });
@@ -6778,7 +6832,7 @@ window.LU5 = (function () {
   /* Neue Wochenliste: Auswahl einmalig auf die neue Liste setzen */
   if (db.week !== WEEKS.join(',')) { db.week = WEEKS.join(','); db.sel = WEEKS.slice(); save(); }
   /* Fokus-Phase: erst wenn jedes neue Wort einmal ohne Hilfe richtig war, kommen alte Listen wieder dazu */
-  function focus() { return idsOf(WEEKS).some(function (id) { var s = st(id); return !(s && s.l >= 1); }); }
+  function focus() { if (testMode()) return true; return idsOf(WEEKS).some(function (id) { var s = st(id); return !(s && s.l >= 1); }); }
   function sel() {
     if (focus()) return WEEKS.slice();
     var v = (db.sel || []).filter(function (id) { return BYLIST[id]; });
@@ -6824,7 +6878,12 @@ window.LU5 = (function () {
     add(idsOf(S).sort(function (a, b) { var sa = st(a), sb = st(b); return (sa ? sa.l : -1) - (sb ? sb.l : -1) || (sa ? sa.d : 0) - (sb ? sb.d : 0); }));
     return shuffle(out);
   }
-  function buildPractice() { return shuffle(idsOf(sel())).slice(0, 15); }
+  function buildPractice() {
+    if (!testMode()) return shuffle(idsOf(sel())).slice(0, 15);
+    /* Generalprobe vor dem Test: 20 Wörter, zuerst die wackligen, dazu ein paar sichere – wie im echten Test gemischt */
+    var all = idsOf(WEEKS), weak = shuffle(all.filter(function (id) { return !(st(id) && st(id).l >= 2); })), sure = shuffle(all.filter(function (id) { return st(id) && st(id).l >= 2; }));
+    var w = weak.slice(0, 14); return shuffle(w.concat(sure.slice(0, 20 - w.length)).concat(weak.slice(14)).slice(0, 20));
+  }
 
   /* Prüfen */
   function caseOk(input, model) {
@@ -6869,7 +6928,7 @@ window.LU5 = (function () {
   function selLabel() {
     var S = sel();
     if (S.length === 1) { var L = listOf(S[0]); return isWeek(L.id) ? 'Diese Woche: ' + L.pages + ' (' + BYLIST[L.id].length + ' Wörter)' : L.name; }
-    if (S.length === WEEKS.length && S.every(isWeek)) return 'Diese Woche: ' + listOf(WEEKS[0]).pages + (CARRY.length ? ' + Rest von letzter Woche' : '');
+    if (S.length === WEEKS.length && S.every(isWeek)) return testMode() ? 'Vokabeltest: S. 240–244 (' + idsOf(WEEKS).length + ' Wörter)' : 'Diese Woche: ' + listOf(WEEKS[0]).pages + (CARRY.length ? ' + Rest von letzter Woche' : '');
     var units = {}; S.forEach(function (id) { units[listOf(id).unit] = 1; });
     var u = Object.keys(units);
     if (u.length === 1 && LISTS.filter(function (L) { return L.unit === u[0]; }).length === S.length) return 'Ganze ' + u[0];
@@ -6879,7 +6938,7 @@ window.LU5 = (function () {
     var S = sel(), groups = [];
     LISTS.forEach(function (L) { var g = groups.filter(function (x) { return x.u === L.unit; })[0]; if (!g) { g = { u: L.unit, l: [] }; groups.unshift(g); } g.l.push(L); });
     $('vocPickLabel').textContent = selLabel();
-    $('vocPickList').innerHTML = '<p class="voc-pickhint">' + (focus() ? 'Erst die neuen Wörter! Die anderen Listen kommen wieder dazu, sobald du jedes neue Wort einmal ohne Hilfe richtig geschrieben hast.' : 'Tipp auf eine Liste. Du kannst auch mehrere auswählen.') + '</p>' + groups.map(function (g) {
+    $('vocPickList').innerHTML = '<p class="voc-pickhint">' + (testMode() ? 'Bis zum Vokabeltest übst du nur die Test-Seiten S. 240–244. Danach kommen die anderen Listen wieder dazu.' : focus() ? 'Erst die neuen Wörter! Die anderen Listen kommen wieder dazu, sobald du jedes neue Wort einmal ohne Hilfe richtig geschrieben hast.' : 'Tipp auf eine Liste. Du kannst auch mehrere auswählen.') + '</p>' + groups.map(function (g) {
       var all = g.l.every(function (L) { return S.indexOf(L.id) !== -1; });
       return '<div class="chip-group"><h3>' + esc(g.u) + (g.l.length > 1 ? ' <button type="button" class="voc-unit" data-vunit="' + esc(g.u) + '" aria-pressed="' + all + '">' + (all ? '✓ ganze Unit' : 'ganze Unit') + '</button>' : '') + '</h3><div class="voc-opts">' +
         g.l.slice().reverse().map(function (L) {
@@ -6993,6 +7052,7 @@ window.LU5 = (function () {
   function end() {
     if (run.extra) { var xs = extraState(); xs[run.extra] = (xs[run.extra] || 0) + 1; try { localStorage.setItem('voc-extra', JSON.stringify(xs)); } catch (e) {} }
     if (run.practice) {
+      var xg = extraState(); xg.gp = (xg.gp || 0) + 1; try { localStorage.setItem('voc-extra', JSON.stringify(xg)); } catch (e) {}
       var gr = grade(run.clean / run.total);
       $('vocEnd').innerHTML = '<svg class="lina" viewBox="0 0 110 140" aria-hidden="true"><use href="#pennyArt"></use></svg><h2>Generalprobe geschafft!</h2>' +
         '<p class="voc-grade"><span>' + gr[0] + '</span>' + gr[1] + '</p>' +
@@ -7035,7 +7095,7 @@ window.LU5 = (function () {
   function homeTile() {
     var r = stats(idsOf(WEEKS)), due = dueCount();
     var el = $('vocTile'); if (!el) return;
-    $('vocTileWhat').textContent = 'Diese Woche: 2 neue Listen (S. 238–239)';
+    $('vocTileWhat').textContent = testMode() ? 'Vokabeltest ' + (testIn() === 1 ? 'morgen' : 'in ' + testIn() + ' Tagen') + ': S. 240–244' : 'Diese Woche: S. 240–244';
     $('vocTileBar').querySelector('i').style.width = r.p + '%';
     $('vocTileBar').classList.toggle('done', r.p >= 100);
     $('vocTileNum').textContent = r.p + ' % klappen · insgesamt ' + stats(idsOf(ORDER)).sure + ' Wörter sicher 🏆';
@@ -7061,7 +7121,20 @@ window.LU5 = (function () {
   window.LU5Voc = { open: function () { if (!run) renderOverview(); }, home: homeTile, due: function () { return dueCount(); },
     week: function () { var r = stats(idsOf(WEEKS)); return { p: r.p, n: r.n, weak: weakWeek().length }; },
     extraDone: function (kind) { return extraState()[kind] || 0; },
-    extra: startExtra };
+    extra: startExtra,
+    /* Tagesplan: EIN Englisch-Vokabel-Eintrag mit dem nächsten sinnvollen Schritt */
+    plan: function (o) {
+      o = o || {};
+      var due = dueCount(), r = stats(idsOf(WEEKS)), weak = weakWeek().length, xs = extraState(), ti = testMode() ? testIn() : null;
+      var head = ti !== null ? 'Englisch: Vokabeltest S. 240–244' : 'Englisch: Vokabel-Check';
+      var tail = r.p + ' % klappen schon' + (ti !== null ? ' · Test ' + (ti === 1 ? 'morgen' : 'in ' + ti + ' Tagen') : '');
+      if (due > 0) return { step: 'due', title: head, sub: due + ' Wörter heute dran · ' + tail, go: null };
+      if (ti !== null && ti <= 3 && !(xs.gp > 0)) return { step: 'gp', title: head, sub: 'Generalprobe mit Note · 20 Wörter · ' + tail, go: function () { closePick(); startRun(buildPractice(), true); } };
+      var need = o.weekend ? 2 : 1;
+      if (weak > 0 && (ti !== null || o.weekend || o.calm) && (xs.weak || 0) < need) return { step: 'weak', title: head, sub: 'Festigen: ' + weak + ' Wörter klappen noch nicht · ' + tail, go: function () { startExtra('weak'); } };
+      if (ti === null && weak === 0 && (o.weekend || o.calm) && !(xs.old > 0)) return { step: 'old', title: head, sub: 'Liste sitzt ✓ · alte Wörter wiederholen · ca. 5 Min', go: function () { startExtra('old'); } };
+      return { step: 'done', done: true, title: head, sub: 'Für heute geschafft ✓ · ' + tail, go: null };
+    } };
   homeTile();
 })();
 </script>
