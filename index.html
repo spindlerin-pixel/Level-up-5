@@ -4790,7 +4790,7 @@ window.LU5 = (function () {
     var budget = load < 1 ? 20 : load < 3 ? 30 : load < 6 ? 35 : 45;
     if (wkend && load >= 1) budget += 10;
     /* Mittwoch: normalerweise Schule bis 15:30 – Ausnahmen (kein Nachmittagsunterricht) zählen als normaler Lerntag */
-    var NO_REST = ['2026-12-02', '2026-12-09'];
+    var NO_REST = ['2026-12-02'];
     var restDay = now.getDay() === 3 && NO_REST.indexOf(k) === -1;
     var why = load < 1 ? 'Ruhiger Tag: kurz und knackig reicht.' : wkend && load >= 3 ? 'Wochenende vor den Arbeiten: heute etwas mehr.' : load >= 6 ? 'Viele Arbeiten stehen an: heute etwas mehr.' : '';
     /* Was nicht mehr in die Zeit passt, wird Bonus – die Vokabeln und das Wichtigste bleiben immer */
