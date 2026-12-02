@@ -6025,6 +6025,65 @@ window.LU5 = (function () {
   SKILLS.thereq = { name: 'there is / are, Is there …? Are there any …?', cls: 's-gram' };
   RULES.thereq = '<b>Eins:</b> <span class="ex">There is a park.</span> · Frage: <span class="ex">Is there a park?</span> · nicht: <span class="ex">There isn’t a park.</span><br><b>Mehrere:</b> <span class="ex">There are two parks.</span> · Frage: <span class="ex">Are there any shops?</span> · nicht: <span class="ex">There aren’t any shops.</span><br><b>any</b> steht bei Mehrzahl (und bei milk, water …) in <b>Fragen</b> und <b>Verneinungen</b>. Kurzantwort: <span class="ex">Yes, there is. / No, there aren’t.</span>';
   SIZE.thereq = THQ.length;
+  /* simple present (Hausaufgabe Dez. 2026, Access 1 S. 57 „Late for class“): he/she/it + s, don't/doesn't, Do/Does …? */
+  var PRES = [
+    // [Satz, Antwort, Art, Grundform]  Art: v = Verbform, neg = don't/doesn't, q = Do/Does, sa = Kurzantwort, inf = Grundform nach doesn't/does
+    ['Noah ___ the door. (open)', 'opens', 'v', 'open'], ['The French lesson ___ at 9:55. (finish)', 'finishes', 'v', 'finish'],
+    ['Mr Crawley ___ music in Room 25. (teach)', 'teaches', 'v', 'teach'], ['Sunita ___ her map out of her bag. (get)', 'gets', 'v', 'get'],
+    ['My dad ___ to work by bus. (go)', 'goes', 'v', 'go'], ['My sister ___ the trumpet. (play)', 'plays', 'v', 'play'],
+    ['My brother ___ his homework after school. (do)', 'does', 'v', 'do'], ['Our dog ___ a big garden. (have)', 'has', 'v', 'have'],
+    ['The bird ___ over the house. (fly)', 'flies', 'v', 'fly'], ['Tom ___ TV every evening. (watch)', 'watches', 'v', 'watch'],
+    ['Emma ___ English and French. (study)', 'studies', 'v', 'study'], ['The teacher ___ the students a question. (ask)', 'asks', 'v', 'ask'],
+    ['My mum ___ her car on Saturdays. (wash)', 'washes', 'v', 'wash'], ['Our cat ___ all day. (sleep)', 'sleeps', 'v', 'sleep'],
+    ['She ___ very fast. (run)', 'runs', 'v', 'run'], ['The bus ___ at 7:30. (leave)', 'leaves', 'v', 'leave'],
+    ['My grandma ___ cakes on Sundays. (make)', 'makes', 'v', 'make'], ['He ___ his bike in the garden. (fix)', 'fixes', 'v', 'fix'],
+    ['Mr Crawley ___ and opens the door. (smile)', 'smiles', 'v', 'smile'], ['It ___ a lot in Brighton. (rain)', 'rains', 'v', 'rain'],
+    ['The students ___ their bags. (get)', 'get', 'v', 'get'], ['The three kids ___ into the classroom. (go)', 'go', 'v', 'go'],
+    ['We ___ music on Mondays. (have)', 'have', 'v', 'have'], ['I ___ my friends after school. (meet)', 'meet', 'v', 'meet'],
+    ['My parents ___ coffee in the morning. (drink)', 'drink', 'v', 'drink'], ['You ___ very good English. (speak)', 'speak', 'v', 'speak'],
+    ['Ben and Lily ___ football on Fridays. (play)', 'play', 'v', 'play'], ['They ___ a song for the class. (sing)', 'sing', 'v', 'sing'],
+    ['My brother ___ like fish.', 'doesn\'t', 'neg'], ['I ___ like spiders.', 'don\'t', 'neg'], ['We ___ have school on Saturdays.', 'don\'t', 'neg'],
+    ['Sunita ___ know the answer.', 'doesn\'t', 'neg'], ['The kids ___ watch TV in the morning.', 'don\'t', 'neg'], ['Our cat ___ eat carrots.', 'doesn\'t', 'neg'],
+    ['My parents ___ play computer games.', 'don\'t', 'neg'], ['Mr Crawley ___ get angry.', 'doesn\'t', 'neg'],
+    ['Noah doesn\'t ___ the answer. (know)', 'know', 'inf', 'know'], ['She doesn\'t ___ football. (play)', 'play', 'inf', 'play'],
+    ['Does your sister ___ the piano? (play)', 'play', 'inf', 'play'], ['He doesn\'t ___ to school by bike. (go)', 'go', 'inf', 'go'],
+    ['Does Sunita ___ a map? (have)', 'have', 'inf', 'have'], ['My dog doesn\'t ___ cats. (like)', 'like', 'inf', 'like'],
+    ['___ you like pizza? – Yes, I do.', 'Do', 'q'], ['___ your brother play football? – No, he doesn\'t.', 'Does', 'q'],
+    ['___ they live in Brighton? – Yes, they do.', 'Do', 'q'], ['___ Sunita have a map? – Yes, she does.', 'Does', 'q'],
+    ['___ the lesson start at ten? – No, it doesn\'t.', 'Does', 'q'], ['___ your parents work on Saturdays? – No, they don\'t.', 'Do', 'q'],
+    ['Does Noah like music? – Yes, he ___.', 'does', 'sa'], ['Do you play the trumpet? – No, I ___.', 'don\'t', 'sa'],
+    ['Do the kids sing a song? – Yes, they ___.', 'do', 'sa'], ['Does your cat like milk? – No, it ___.', 'doesn\'t', 'sa']
+  ];
+  function sForm(v) { if (v === 'have') return 'has'; if (v === 'do' || v === 'go') return v + 'es'; if (/(sh|ch|s|x|z)$/.test(v)) return v + 'es'; if (/[^aeiou]y$/.test(v)) return v.slice(0, -1) + 'ies'; return v + 's'; }
+  G.pres = function (i) {
+    var it = PRES[i], a = it[1], kind = it[2], v = it[3], opts, mode, q, hint;
+    if (kind === 'v' || kind === 'inf') {
+      var wrong = [v, sForm(v), v + 's', v + 'ing'];
+      if (v === 'have') wrong.push('haves');
+      if (/y$/.test(v)) wrong.push(v + 's');
+      opts = optsFrom(a, wrong.filter(function (x) { return x !== a; }), 3);
+      mode = choiceOrType(kind === 'inf' ? 0.6 : 0.45);
+      q = mode === 'type' ? 'Schreib die richtige Form des Verbs in Klammern.' : 'Welche Form passt?';
+      hint = kind === 'inf' ? 'Nach <b>doesn’t</b> und <b>does</b> steht das Verb <b>ohne s</b>.' : 'Wer macht es? <b>he / she / it</b> (oder ein Name, ein Tier, ein Ding) → Verb <b>+ s</b>. I / you / we / they → ohne s.';
+    } else if (kind === 'neg') {
+      opts = ['don\'t', 'doesn\'t', 'isn\'t']; mode = choiceOrType(0.65);
+      q = mode === 'type' ? 'Schreib <b>don’t</b> oder <b>doesn’t</b>.' : '<b>don’t</b> oder <b>doesn’t</b>?';
+      hint = 'he / she / it → <b>doesn’t</b> · I / you / we / they → <b>don’t</b>';
+    } else if (kind === 'q') {
+      opts = ['Do', 'Does', 'Is', 'Are']; mode = choiceOrType(0.65);
+      q = mode === 'type' ? 'Schreib <b>Do</b> oder <b>Does</b>.' : 'Wie beginnt die Frage?';
+      hint = 'he / she / it → <b>Does</b> … ? · I / you / we / they → <b>Do</b> … ? Tipp: Die Antwort verrät es.';
+    } else {
+      opts = ['do', 'does', 'don\'t', 'doesn\'t']; mode = 'choice';
+      q = 'Welche Kurzantwort passt?';
+      hint = 'Frage mit Do → do / don’t · Frage mit Does → does / doesn’t';
+    }
+    return { q: q + '<br>§', sent: it[0], mode: mode, options: shuffle(opts), answer: [a], say: it[0].replace('___', a).replace(/ \(.*\)$/, ''), explain: RULES.pres, lesson: 'pres', hints: [hint], hint: hint };
+  };
+  SKILLS.pres = { name: 'simple present: he/she/it + s, don’t/doesn’t, Do/Does', cls: 's-gram' };
+  RULES.pres = '<b>he / she / it → Verb + s:</b> <span class="ex">Noah opens the door.</span> <i>He, she, it – das s muss mit!</i> · I / you / we / they → ohne s: <span class="ex">They sing.</span><br>Sonderfälle: <span class="ex">finishes, watches, goes, does</span> (-es) · <span class="ex">fly → flies</span> · <span class="ex">have → has</span><br><b>nicht:</b> <span class="ex">He doesn’t like fish.</span> / <span class="ex">I don’t like fish.</span> · <b>Frage:</b> <span class="ex">Does she play?</span> / <span class="ex">Do you play?</span> – nach doesn’t/does steht das Verb <b>ohne s</b>.';
+  SIZE.pres = PRES.length;
+  if (ORDER.indexOf('pres') === -1) ORDER.unshift('pres');
   SKILLS.short = { name: 'Kurzformen: I’m, he’s, they’re …', cls: 's-gram' };
   SKILLS.beqf = { name: 'Fragen mit be bilden', cls: 's-gram' };
   SKILLS.tens = { name: 'Zahlen: -teen oder -ty?', cls: 's-words' };
@@ -6032,20 +6091,22 @@ window.LU5 = (function () {
   RULES.beqf = 'Frage mit be: <b>Am / Is / Are</b> kommt nach vorne, dann <b>wer</b>: <span class="ex">Are your mum and dad from the USA?</span> · <span class="ex">Is your sister ten?</span> · <span class="ex">Are you at Varndean?</span> Tipp: Die Antwort verrät die Form – they aren’t → <b>Are</b> …? · she is → <b>Is</b> …?';
   RULES.tens = '<b>13–19 → -teen:</b> thirteen, fourteen, fifteen, sixteen, seventeen, <b>eighteen</b> (nur ein t), nineteen. <b>Zehner → -ty:</b> twenty, thirty, <b>forty</b> (ohne u!), <b>fifty</b>, sixty, seventy, eighty, ninety. Mit Bindestrich: <span class="ex">twenty-seven</span>, <span class="ex">forty-six</span>, <span class="ex">ninety-one</span>.';
   SIZE.short = SHORT.length; SIZE.beqf = BEQF.length; SIZE.tens = TF.length;
-  ['short', 'beqf', 'tens', 'thereq'].forEach(function (x) { if (ORDER.indexOf(x) === -1) ORDER.unshift(x); });
+  ['short', 'beqf', 'tens', 'thereq', 'pres'].forEach(function (x) { if (ORDER.indexOf(x) === -1) ORDER.unshift(x); });
   var lessonFit = lessonHtml;
   lessonHtml = function (k) {
     if (k === 'short') return '<h3>Kurzformen von <i>be</i></h3><table><tr><th>Wer?</th><th>Kurzform</th><th>Beispiel</th></tr><tr><td>ich</td><td><b>I’m</b></td><td>I’m Scout.</td></tr><tr><td>du</td><td><b>you’re</b></td><td>You’re a student.</td></tr><tr><td>Junge, Mann, Dad</td><td><b>he’s</b></td><td>My dad? He’s from Brighton.</td></tr><tr><td>Mädchen, Frau, Mum</td><td><b>she’s</b></td><td>My mum? She’s a teacher.</td></tr><tr><td>Ding, Schule, Tier</td><td><b>it’s</b></td><td>It’s a school for seagulls.</td></tr><tr><td>ich + andere</td><td><b>we’re</b></td><td>Ellie and I? We’re friends.</td></tr><tr><td>mehrere</td><td><b>they’re</b></td><td>They’re all nice.</td></tr></table><p class="trick"><b>Detektiv-Trick:</b> Zeig mit dem Finger auf das Wort, um das es geht (Mum, school, Ellie and I …). Erst dann die Kurzform wählen.</p>';
     if (k === 'beqf') return '<h3>Fragen mit <i>be</i></h3><table><tr><th>Aussage</th><th>Frage</th></tr><tr><td>Your mum and dad <b>are</b> from the USA.</td><td><b>Are your</b> mum and dad from the USA?</td></tr><tr><td>Your sister <b>is</b> ten.</td><td><b>Is your</b> sister ten?</td></tr><tr><td>You <b>are</b> at Varndean.</td><td><b>Are you</b> at Varndean?</td></tr></table><p class="trick"><b>Trick:</b> Lies erst die Antwort. „No, they aren’t“ → mehrere → <b>Are</b> … ? „Yes, she is“ → <b>Is</b> … ?</p>';
     if (k === 'thereq') return '<h3>there is / there are</h3><table><tr><th></th><th>eins</th><th>mehrere</th></tr><tr><td>Aussage</td><td>There <b>is</b> a park.</td><td>There <b>are</b> two parks.</td></tr><tr><td>Frage</td><td><b>Is there</b> a park?</td><td><b>Are there any</b> shops?</td></tr><tr><td>nicht</td><td>There <b>isn’t a</b> park.</td><td>There <b>aren’t any</b> shops.</td></tr><tr><td>Kurzantwort</td><td>Yes, there is. / No, there isn’t.</td><td>Yes, there are. / No, there aren’t.</td></tr></table><p class="trick"><b>any</b> = irgendwelche / keine – nur bei Mehrzahl in Fragen und mit not.</p>';
+    if (k === 'pres') return '<h3>simple present – die einfache Gegenwart</h3><p>Für Dinge, die <b>immer, oft oder regelmäßig</b> passieren. Signalwörter: always, usually, often, sometimes, never, every day, on Mondays.</p><table><tr><th>Wer?</th><th>Aussage</th><th>nicht</th><th>Frage</th></tr><tr><td>I / you / we / they</td><td>They <b>play</b>.</td><td>They <b>don’t</b> play.</td><td><b>Do</b> they play?</td></tr><tr><td>he / she / it</td><td>She <b>plays</b>.</td><td>She <b>doesn’t</b> play.</td><td><b>Does</b> she play?</td></tr></table><table><tr><th>Verb endet auf …</th><th>he / she / it</th></tr><tr><td>meistens</td><td>open → open<b>s</b>, get → get<b>s</b></td></tr><tr><td>-sh, -ch, -s, -x, -o</td><td>finish → finish<b>es</b>, watch → watch<b>es</b>, go → go<b>es</b>, do → do<b>es</b></td></tr><tr><td>Konsonant + y</td><td>fly → fl<b>ies</b>, study → stud<b>ies</b> (aber play → play<b>s</b>)</td></tr><tr><td>Ausnahme</td><td>have → <b>has</b></td></tr></table><p class="trick"><b>He, she, it – das s muss mit!</b> Aber: Das s geht nur <b>einmal</b> mit. Steht schon <b>does / doesn’t</b> da, bleibt das Verb ohne s: <span class="ex">Does she play?</span> <span class="ex">He doesn’t know.</span></p><p class="trick"><b>Detektiv-Trick:</b> Ein Name, ein Tier oder ein Ding (Noah, the lesson, our cat) = he/she/it → s. Mehrere (the students, the kids) = they → kein s.</p>';
     if (k === 'tens') return '<h3>-teen oder -ty?</h3><table><tr><td>13 thirteen</td><td>30 thirty</td></tr><tr><td>14 fourteen</td><td>40 <b>forty</b> (ohne u!)</td></tr><tr><td>15 <b>fifteen</b></td><td>50 <b>fifty</b></td></tr><tr><td>18 <b>eighteen</b></td><td>80 eighty</td></tr><tr><td>19 nineteen</td><td>90 ninety</td></tr></table><p class="trick"><b>Bindestrich:</b> 46 = forty-six · 75 = seventy-five · 91 = ninety-one</p>';
     return lessonFit(k);
   };
-  var FIT = ['short', 'thereq', 'beqf', 'poss', 'tens'];
-  var FIT_NAME = { short: 'Kurzformen: I’m, she’s, they’re', thereq: 'there is / Are there any …?', poss: 'my, your, its, their', beqf: 'Fragen mit be: Are your …?', tens: 'Zahlen: -teen oder -ty?', mix: 'Alles aus der Woche' };
-  /* Mittwoch ist lernfrei. Freitag wechselt wochenweise zwischen my/your und Zahlen. */
-  var FIT_DAY = { 1: 'short', 2: 'thereq', 4: 'beqf' };
-  function fitFocus(d) { d = d || new Date(); var wd = d.getDay(); if (wd === 5) { var wk = Math.floor((d - new Date(d.getFullYear(), 0, 1)) / 604800000); return wk % 2 ? 'tens' : 'poss'; } return FIT_DAY[wd] || 'mix'; }
+  var FIT = ['pres', 'short', 'thereq', 'beqf', 'poss', 'tens'];
+  var FIT_NAME = { pres: 'simple present: he/she/it + s', short: 'Kurzformen: I’m, she’s, they’re', thereq: 'there is / Are there any …?', poss: 'my, your, its, their', beqf: 'Fragen mit be: Are your …?', tens: 'Zahlen: -teen oder -ty?', mix: 'Alles aus der Woche' };
+  /* Mittwoch ist lernfrei. Neu (Dez. 2026): simple present Mo + Do, there is/are Di, Freitag reihum Kurzformen, Fragen mit be, my/your, Zahlen. */
+  var FIT_DAY = { 1: 'pres', 2: 'thereq', 4: 'pres' };
+  var FIT_FRI = ['short', 'beqf', 'poss', 'tens'];
+  function fitFocus(d) { d = d || new Date(); var wd = d.getDay(); if (wd === 5) { var wk = Math.floor((d - new Date(d.getFullYear(), 0, 1)) / 604800000); return FIT_FRI[wk % 4]; } return FIT_DAY[wd] || 'mix'; }
   function fitPct(sk) { var a = enStats()[sk]; return a && a.length ? Math.round(avg(a) * 100) : null; }
   window.LU5Fit = {
     today: function () { var f = fitFocus(); return { focus: f, name: FIT_NAME[f], done: store('en-fit-day') === dayKey() }; },
@@ -6087,7 +6148,7 @@ window.LU5 = (function () {
   function enStats() { return store(EST) || {}; }
   function avg(arr) { if (!arr || !arr.length) return null; return arr.reduce(function (a, b) { return a + b; }, 0) / arr.length; }
   var TOPICS = [
-    ['Grammatik-Fit: Wiederholung nach der Klassenarbeit', [['fit', 'Grammatik-Fit von heute'], ['short', 'I’m, he’s, they’re …'], ['thereq', 'there is / Are there any?'], ['poss', 'my, your, its, their …'], ['beqf', 'Fragen mit be'], ['tens', 'Zahlen: -teen / -ty'], ['hisher', 'he ↔ his']]],
+    ['Grammatik-Fit: Wiederholung nach der Klassenarbeit', [['fit', 'Grammatik-Fit von heute'], ['pres', 'simple present'], ['short', 'I’m, he’s, they’re …'], ['thereq', 'there is / Are there any?'], ['poss', 'my, your, its, their …'], ['beqf', 'Fragen mit be'], ['tens', 'Zahlen: -teen / -ty'], ['hisher', 'he ↔ his']]],
     ['Klassenarbeit 1 (3. November)', [['ka', 'KA-Training'], ['themen', 'Tiere, Zahlen, Schulsachen, Familie'], ['voc', 'Heft-Vokabeln'], ['hisher', 'he/she ↔ his/her/their'], ['qw', 'Fragewörter'], ['plur', 'Plural'], ['heft', 'Typische Fehler'], ['famsent', 'Familien-Sätze bauen'], ['family', 'Mein Familientext'], ['probe', 'Probe-Klassenarbeit']]],
     ['Welcome', [['welmix', 'Welcome-Mix'], ['be', 'am / is / are'], ['beneg', 'positiv ↔ negativ'], ['beq', 'Fragen & Kurzantworten'], ['pron', 'I, you, he …'], ['likes', 'Things I like'], ['wwords', 'Tage, Farben, Zahlen'], ['match', 'Paare finden'], ['fix', 'Fehler-Detektiv'], ['order', 'Hör-Puzzle: Sätze bauen'], ['wel', 'Welcome-Sätze']]],
     ['Allgemein', [['mix', 'Alles gemischt'], ['probe', 'Probe-Klassenarbeit'], ['write', 'Schreiben & Sprechen']]],
