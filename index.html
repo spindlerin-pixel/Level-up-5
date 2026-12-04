@@ -4422,7 +4422,7 @@ window.LU5 = (function () {
   /* ================= Zeit & Startseite ================= */
   var LOG_KEY = 'lern-zeiten', SET_KEY = 'lern-einstellungen';
   var view = 'home', lastAct = Date.now(), dirty = 0;
-  function settings() { var s = store(SET_KEY) || {}; if (s.goal !== 20) s.goal = 15; if (!s.ka1103) { if (s.kaDate === undefined || s.kaDate === '2026-11-05') s.kaDate = '2026-11-03'; s.ka1103 = 1; store(SET_KEY, s); } if (s.mkaDate === undefined) s.mkaDate = '2026-11-25'; if (s.ekaDate === undefined) s.ekaDate = '2026-11-06'; if (!s.dik1123) { if (s.dikDate === undefined || s.dikDate === null || s.dikDate === '2026-11-25') s.dikDate = '2026-11-23'; s.dik1123 = 1; store(SET_KEY, s); } if (!s.dka1116) { if (s.dkaDate === undefined || s.dkaDate === null || s.dkaDate === '2026-11-09') s.dkaDate = '2026-11-16'; s.dka1116 = 1; store(SET_KEY, s); } if (s.mhDate === undefined) s.mhDate = '2026-11-11'; if (s.muDate === undefined) { s.muDate = '2026-12-07'; store(SET_KEY, s); } if (s.vocDate === undefined) { s.vocDate = '2026-12-10'; store(SET_KEY, s); } if (!s.nw1211) { if (!s.nwDate) s.nwDate = '2026-12-11'; s.nw1211 = 1; store(SET_KEY, s); } return s; }
+  function settings() { var s = store(SET_KEY) || {}; if (s.goal !== 20) s.goal = 15; if (!s.ka1103) { if (s.kaDate === undefined || s.kaDate === '2026-11-05') s.kaDate = '2026-11-03'; s.ka1103 = 1; store(SET_KEY, s); } if (s.mkaDate === undefined) s.mkaDate = '2026-11-25'; if (s.ekaDate === undefined) s.ekaDate = '2026-11-06'; if (!s.dik1123) { if (s.dikDate === undefined || s.dikDate === null || s.dikDate === '2026-11-25') s.dikDate = '2026-11-23'; s.dik1123 = 1; store(SET_KEY, s); } if (!s.dka1116) { if (s.dkaDate === undefined || s.dkaDate === null || s.dkaDate === '2026-11-09') s.dkaDate = '2026-11-16'; s.dka1116 = 1; store(SET_KEY, s); } if (s.mhDate === undefined) s.mhDate = '2026-11-11'; if (s.muDate === undefined) { s.muDate = '2026-12-07'; store(SET_KEY, s); } if (s.vocDate === undefined) { s.vocDate = '2026-12-10'; store(SET_KEY, s); } if (!s.mu1207) { s.muDate = '2026-12-07'; s.mu1207 = 1; store(SET_KEY, s); } if (!s.nw1211) { if (!s.nwDate) s.nwDate = '2026-12-11'; s.nw1211 = 1; store(SET_KEY, s); } return s; }
   function log() { return store(LOG_KEY) || {}; }
   function secs(day, subj) { var l = log(); return (l[day] && l[day][subj]) || 0; }
   var logCache = log();
@@ -8198,9 +8198,9 @@ window.LU5 = (function () {
 <script src="klassenarbeiten/mka-daten.js?v=2"></script>
 <script src="klassenarbeiten/nw-daten.js?v=2"></script>
 <script src="klassenarbeiten/ka-tablet.js?v=7"></script>
-<script src="klassenarbeiten/nw.js?v=4"></script>
+<script src="klassenarbeiten/nw.js?v=5"></script>
 <script src="klassenarbeiten/rel.js?v=1"></script>
-<script src="klassenarbeiten/mu.js?v=1"></script>
+<script src="klassenarbeiten/mu.js?v=2"></script>
 <script src="klassenarbeiten/morgen.js?v=1"></script>
 <script>
 (function () {

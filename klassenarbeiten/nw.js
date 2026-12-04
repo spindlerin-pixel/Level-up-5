@@ -647,7 +647,7 @@
       var S = st(), ln = learnedN(S), L = LESSONS[ln], k = dayKey();
       if (!L) return null;
       var todayN = LESSONS.filter(function (x) { return S.L[x.id] === k; }).length;
-      needToday = testIn ? Math.min(3, Math.max(1, Math.ceil((LESSONS.length - ln + todayN) / Math.max(1, testIn - 3)))) : 1;
+      needToday = testIn ? Math.min(3, Math.max(1, Math.ceil((LESSONS.length - ln + todayN) / Math.max(1, testIn - 2)))) : 1;
       if (needToday > 1) {
         if (todayN >= needToday) return { title: 'NaWi: ' + todayN + ' Etappen gelernt ✓', sub: ln + ' von ' + LESSONS.length + ' Etappen · morgen: „' + L.name + '“', done: true, btn: 'Ansehen' };
         return { title: 'NaWi: Neu lernen – ' + L.name, sub: 'Heute ' + needToday + ' Etappen, damit bis zur Überprüfung alles gelernt ist · ' + todayN + ' / ' + needToday + ' geschafft · ca. ' + needToday * 5 + ' Min', done: false, btn: 'Los' };

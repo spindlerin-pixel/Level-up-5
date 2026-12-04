@@ -784,8 +784,8 @@
     }
     /* Häppchen, sobald es etwas von früher zu wiederholen gibt */
     if (ln - lt > 0 || ln >= tot && ln > 0) out.push({ title: 'Musik: Takt-Häppchen', sub: '10 kurze Aufgaben · ca. 5 Min · klappt schon ' + pct(S) + ' %', min: 5, done: S.hd === k, btn: S.hd === k ? 'Nochmal' : 'Los', a: 'hap' });
-    /* Probe-Tests: erst wenn alles gelernt ist, ab 4 Tagen vorher, höchstens 2 am Tag */
-    if (ln >= tot && d != null && d >= 1 && d <= 4) {
+    /* Probe-Tests: wenn alles gelernt ist ab 4 Tagen vorher – spätestens 2 Tage vorher aber auf jeden Fall, auch wenn noch Etappen offen sind. Höchstens 2 am Tag. */
+    if ((ln >= tot || (d != null && d <= 2)) && d != null && d >= 1 && d <= 4) {
       function wrote(n, cmp) { return probeRes(S, n).some(function (x) { var dk = dayKey(new Date(x.d)); return cmp === '<' ? dk < k : dk === k; }); }
       var open = [1, 2, 3].filter(function (n) { return !wrote(n, '<'); }), doneT = open.filter(function (n) { return wrote(n, '='); });
       var target = Math.min(2, Math.ceil(open.length / Math.max(1, d)));
@@ -805,7 +805,7 @@
     run: function (a) {
       if (a === 'learn') { if (learnedN() < LESSONS.length) startLesson(learnedN(), false); else home(); }
       else if (a === 'hap') startRound(pickHap(st(), 10), 'Tages-Häppchen', true);
-      else if (/^p[123]$/.test(a)) { if (learnedN() >= LESSONS.length) startProbe(+a.slice(1)); else home(); }
+      else if (/^p[123]$/.test(a)) startProbe(+a.slice(1));
       else home();
     },
     pct: function () { return pct(); },
