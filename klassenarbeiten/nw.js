@@ -638,16 +638,27 @@
     var p = pct(), today = store('nw-hap-day') === dayKey() || lernedToday(), ln = learnedN();
     el.textContent = (ln < LESSONS.length ? 'Etappe ' + ln + '/' + LESSONS.length + ' · ' : '') + 'Klappt schon: ' + p + ' %' + (today ? ' · heute ✓' : '');
   }
+  var needToday = 1;
   window.LU5Nw = {
     open: function () { if (mode !== 'round' && mode !== 'text' && mode !== 'lab' && mode !== 'cards' && mode !== 'lesson') home(); },
     /* Tagesplan: solange es neue Etappen gibt, steht dort „Neu lernen“ (eine Etappe pro Tag), danach das Häppchen */
-    plan: function () {
-      var ln = learnedN(), L = LESSONS[ln];
+    /* testIn = Tage bis zur Überprüfung: Damit alle Etappen gelernt sind, bevor die Probe-HÜs beginnen (3 Tage vorher), gibt es dann auch 2–3 Etappen am Tag. */
+    plan: function (testIn) {
+      var S = st(), ln = learnedN(S), L = LESSONS[ln], k = dayKey();
       if (!L) return null;
+      var todayN = LESSONS.filter(function (x) { return S.L[x.id] === k; }).length;
+      needToday = testIn ? Math.min(3, Math.max(1, Math.ceil((LESSONS.length - ln + todayN) / Math.max(1, testIn - 3)))) : 1;
+      if (needToday > 1) {
+        if (todayN >= needToday) return { title: 'NaWi: ' + todayN + ' Etappen gelernt ✓', sub: ln + ' von ' + LESSONS.length + ' Etappen · morgen: „' + L.name + '“', done: true, btn: 'Ansehen' };
+        return { title: 'NaWi: Neu lernen – ' + L.name, sub: 'Heute ' + needToday + ' Etappen, damit bis zur Überprüfung alles gelernt ist · ' + todayN + ' / ' + needToday + ' geschafft · ca. ' + needToday * 5 + ' Min', done: false, btn: 'Los' };
+      }
       if (lernedToday()) return { title: 'NaWi: Etappe gelernt ✓', sub: ln + ' von ' + LESSONS.length + ' Etappen · morgen: „' + LESSONS[ln].name + '“', done: true, btn: 'Ansehen' };
       return { title: 'NaWi: Neu lernen – ' + L.name, sub: 'Etappe ' + L.nr + ' von ' + LESSONS.length + ' · erst lesen, dann kurze Fragen · ca. 5 Min', done: false, btn: 'Los' };
     },
-    learn: function () { if (lernedToday() || learnedN() >= LESSONS.length) home(); else startLesson(learnedN(), false); },
+    learn: function () {
+      var S = st(), k = dayKey(), todayN = LESSONS.filter(function (x) { return S.L[x.id] === k; }).length;
+      if (learnedN(S) >= LESSONS.length || todayN >= needToday) home(); else startLesson(learnedN(S), false);
+    },
     learned: function () { return learnedN(); },
     home: homeTile,
     hap: function () { startRound(pickHappchen(st(), 10), 'Tages-Häppchen', true); },
