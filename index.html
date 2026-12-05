@@ -758,6 +758,11 @@ body { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: m
 .voc-tools { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; }
 .voc-prog { display: flex; align-items: center; gap: 10px; font-family: var(--font-display); font-weight: 600; font-variant-numeric: tabular-nums; }
 .voc-prog .goalbar { flex: 1; }
+.voc-sent { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: 1.35rem; line-height: 1.35; color: var(--ink); text-wrap: pretty; }
+.voc-sent .voc-gap { display: inline-block; min-width: 3.5em; border-bottom: 3px solid var(--ink); color: transparent; }
+.voc-sent .voc-gapfill { color: var(--ink); background: var(--good-fill); border-radius: 6px; padding: 0 4px; }
+.voc-sent-de { margin: 4px 0 0; font-size: 1rem; color: var(--ink-soft); }
+.voc-words .voc-gapfill { color: var(--ink); background: var(--good-fill); border-radius: 4px; padding: 0 3px; }
 .voc-de { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: 1.6rem; line-height: 1.2; text-wrap: balance; }
 .voc-form { display: flex; gap: 8px; flex-wrap: wrap; }
 .voc-form input { flex: 1 1 200px; min-width: 0; min-height: 52px; font-family: var(--font-body); font-size: 1.3rem; font-weight: 700; padding: 8px 12px; border: 2.5px solid var(--line); border-radius: 14px; background: var(--paper); color: var(--ink); }
@@ -4508,7 +4513,7 @@ window.LU5 = (function () {
       var d = new Date(st.vocDate + 'T00:00:00'), t0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()), days = Math.round((d - t0) / 86400000);
       var when = d.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' });
       var p = window.LU5Voc && LU5Voc.week ? LU5Voc.week().p : null;
-      if (days > 1) { $('vocNum').textContent = days; $('vocText').innerHTML = '<b>Tage bis zum Vokabeltest</b> am ' + when + '. S. 240–244 inkl. School subjects' + (p !== null ? ' · ' + p + ' % klappen schon' : '') + '.' + (days <= 3 ? ' Jetzt die Generalprobe schreiben!' : ''); }
+      if (days > 1) { $('vocNum').textContent = days; $('vocText').innerHTML = '<b>Tage bis zum Vokabeltest</b> am ' + when + '. S. 240–244 inkl. School subjects und Beispielsätze' + (p !== null ? ' · ' + p + ' % klappen schon' : '') + '.' + (days <= 3 ? ' Jetzt die Generalprobe schreiben!' : ''); }
       else if (days === 1) { $('vocNum').textContent = '1'; $('vocText').innerHTML = '<b>Morgen ist der Vokabeltest!</b> Heute höchstens eine kurze Generalprobe – du kannst das.'; }
       else if (days === 0) { $('vocNum').textContent = '★'; $('vocText').innerHTML = '<b>Heute ist der Vokabeltest.</b> Good luck' + esc(kidName(', ')) + '! Auf die Rechtschreibung achten.'; }
       else { $('vocNum').textContent = '✓'; $('vocText').innerHTML = '<b>Der Vokabeltest ist vorbei.</b> Neues Datum unten eintragen.'; }
@@ -6644,7 +6649,7 @@ window.LU5 = (function () {
   'use strict';
   var CARRY = []; /* Wochenlisten von letzter Woche, die noch nicht sitzen: bleiben mit drin */
   /* Vokabeltest am Do 10.12.2026: S. 240–244 inkl. School subjects. Bis dahin zählen NUR diese Seiten. */
-  var WEEKS = ['u2w1', 'u2w2'].concat(CARRY), WEEK = WEEKS[0];
+  var WEEKS = ['u2w1', 'u2w2', 'u2s'].concat(CARRY), WEEK = WEEKS[0];
   function dayIdx(ds) { var p = String(ds).split('-'); return Math.round(Date.UTC(+p[0], +p[1] - 1, +p[2]) / 864e5); }
   function testDate() { try { var x = JSON.parse(localStorage.getItem('lern-einstellungen') || 'null'); if (x && x.vocDate !== undefined) return x.vocDate; } catch (e) {} return '2026-12-10'; }
   var TD = testDate() ? dayIdx(testDate()) : null;
@@ -6866,6 +6871,69 @@ window.LU5 = (function () {
       'get up|aufstehen', 'hurt|verletzen', 'them|sie; ihnen (Can you see ___? Let\'s talk to ___.)',
       'activity|die Aktivität', 'activities|die Aktivitäten (Plural von activity)', 'percent|das Prozent (%)|per cent',
       'full|voll', 'part|der Teil'
+    ] },
+    /* 3. Spalte (Beispielsätze, Gegenteile, Hinweise) aus dem Buch S. 240–244 – als Lückensätze. Format: Satz mit ___ | Lösung | deutscher Tipp | weitere richtige Lösungen */
+    { id: 'u2s', unit: 'Unit 2', sent: true, short: 'S. 240–244 · Beispielsätze (3. Spalte)', name: 'S. 240–244 · Beispielsätze (3. Spalte)', pages: 'S. 240–244', words: [
+      'Gegenteil: (to) answer ◄► (to) ___|ask|fragen',
+      'Are you ___? Can we go?|ready|bereit, fertig',
+      '___ me about your family.|Tell|erzählen',
+      'Thanks for the book. Can I ___ it with me?|take|mitnehmen',
+      '___ the chairs into the dining room, please.|Take|(hin)bringen – von mir weg',
+      'Buddy likes to run ___ the park.|around|um … (herum)',
+      'Don\'t ___ sit there. Come and help me.|just|(einfach) nur, bloß',
+      'I ___ dance. (Ich will tanzen.)|want to|tun wollen – Achtung: will heißt NICHT wollen!',
+      'I like you ___ you\'re funny.|because|weil',
+      'Gegenteil: early ◄► ___|late|spät',
+      'How ___ is Brighton from London?|far|weit (entfernt)',
+      '___ me the ball, Max. (zu mir her)|Bring|(mit-, her)bringen',
+      'And now ___ it to Dad. (von mir weg)|take|(weg-, hin)bringen',
+      'Let\'s play another game ___ you go.|before|bevor',
+      'Scout is ___ the pier. (Nicht: in the near of!)|near|in der Nähe von',
+      'You know Alice Shaw? ___?|What\'s she like|Wie ist sie (so)?|What is she like',
+      'Let\'s go to the park and meet Lily ___.|there|dort',
+      'Gegenteil: there ◄► ___|here|hier',
+      'Look at this ___ of Britain.|map|die Landkarte',
+      'How big ___ the school grounds? (grounds ist ein Pluralwort!)|are|Wie groß ist das Schulgelände?',
+      'Can you help me, or are you ___?|in a hurry|es eilig haben',
+      '(to) be ___ = Glück haben – (to) be happy = glücklich sein|lucky|Glück haben',
+      '___ me, please.|Wait for|warten auf',
+      'I meet my friends ___.|at break|in der Pause',
+      'I like all sport, but my favourite ___ are football and rugby.|sports|Sportarten (Plural)',
+      'We ___ on the sports field.|do sport|Sport treiben',
+      'The science ___ is near the canteen.|block|der Block (Gebäude)',
+      'one man – two, three, four ___|men|Männer',
+      'one woman – two, three, four ___|women|Frauen',
+      'That\'s so ___ Philip – he\'s always nice.|typical of|typisch für',
+      'At Varndean, a lesson is 50 minutes ___.|long|lang',
+      'Please ___ your answer to the class.|read out|vorlesen',
+      'Can you help me, ___?|Miss|Anrede für die Lehrerin',
+      '___ children like hamsters. (Die meisten Kinder …)|Most|die meisten',
+      'We ___ do sport on Saturdays.|often|oft',
+      'My dog ___ at 6 pm.|eats|frisst (he/she/it → -s!)',
+      'I play football, and I ___ play basketball. (= … basketball too.)|also|auch – steht vor dem Verb',
+      'Dad ___ the house at 8 am every day.|leaves|verlässt (he/she/it → -s!)',
+      'Don\'t ___ your books on the desk when you go home.|leave|zurücklassen, liegen lassen',
+      'They\'re happy. The test ___.|is over|ist vorbei',
+      'Where ___ your homework? (Wo sind deine Hausaufgaben?)|is|homework hat keinen Plural!',
+      'Gegenteil: without ◄► ___|with|mit',
+      '___ a sandwich. They\'re really good.|Try|probieren',
+      'He always ___ to help his sister.|tries|versucht (he/she/it → tries!)',
+      'What ___ are we on? (Auf welcher Seite sind wir?)|page|die Seite',
+      'What page are we ___? (Auf welcher Seite sind wir?)|on|auf – im Englischen „on“!',
+      '___, what\'s the time, please?|Excuse me|Entschuldigung (jemanden ansprechen)',
+      '___, is this the road to Brighton?|Excuse me|Entschuldigung (um Auskunft bitten)',
+      'You\'re late, Lily. – ___, Miss.|I\'m sorry|Entschuldigung (sich entschuldigen)|I am sorry',
+      'Can you come at 3 pm? – ___, I can\'t.|Sorry|Entschuldigung (sich entschuldigen)',
+      'Singular: this book – Plural: ___ books|these|diese (Plural)',
+      'I like all ___ music except jazz.|kinds of|Arten von',
+      'Here are some ___ about Brighton.|facts|Tatsachen, Fakten',
+      'Can you ___ how old I am?|guess|raten',
+      '"Learning for life" is ___ other subjects.|different from|anders als',
+      '___ if you know the answer.|Put your hand up|Melde dich …|Put up your hand',
+      '___ apple can I have?|Which|Welcher …?',
+      'My mother ___ at 6 every morning.|gets up|steht auf (he/she/it → -s!)',
+      'Look, there are the boys. Can you see ___? Let\'s talk to ___.|them|sie / ihnen',
+      'He has a ___ job.|full-time|Vollzeitjob|full time'
     ] }
   ];
 
@@ -6898,6 +6966,12 @@ window.LU5 = (function () {
     BYLIST[L.id] = [];
     L.words.forEach(function (raw) {
       var p = raw.split('|'), en = p[0], de = p[1];
+      if (L.sent) {
+        var gap = p[0], ans = p[1], sid = L.id + ':' + norm(gap).slice(0, 60);
+        if (WORDS[sid]) return;
+        WORDS[sid] = { id: sid, list: L.id, en: ans, de: p[2] || '', acc: [ans].concat(p[3] ? p[3].split(';') : []), tok: [], s: gap, say: gap.replace(/\([^)]*\)/g, '').replace(/Gegenteil: /, '').split('___').join(ans).replace(/◄►/g, ',') };
+        BYLIST[L.id].push(sid); return;
+      }
       var id = L.id + ':' + norm(en) + ':' + norm(de).slice(0, 14);
       if (WORDS[id]) return;
       var acc = [en].concat(p[2] ? p[2].split(';') : []);
@@ -6943,7 +7017,8 @@ window.LU5 = (function () {
   function newPerDay() {
     if (!testMode()) return NEW_DAY;
     var t = today(), left = idsOf(WEEKS).filter(function (id) { var s = st(id); return !s || s.f === t; }).length;
-    return Math.max(NEW_DAY, Math.ceil(left / Math.max(1, TD - 6 - t + 1)));
+    var days = TD - 6 - t + 1; if (days < 1) days = Math.max(1, TD - 2 - t); /* kurz vorm Test neu dazugekommen (z. B. Beispielsätze): bis 2 Tage vorher verteilen */
+    return Math.max(NEW_DAY, Math.ceil(left / days));
   }
   function freshLeft() { var t = today(), n = 0; Object.keys(db.w).forEach(function (k) { if (db.w[k].f === t) n++; }); return Math.max(0, newPerDay() - n); }
   function dueList(lid) {
@@ -7004,8 +7079,9 @@ window.LU5 = (function () {
   function buildPractice() {
     if (!testMode()) return shuffle(idsOf(sel())).slice(0, 15);
     /* Generalprobe vor dem Test: 20 Wörter, zuerst die wackligen, dazu ein paar sichere – wie im echten Test gemischt */
-    var all = idsOf(WEEKS), weak = shuffle(all.filter(function (id) { return !(st(id) && st(id).l >= 2); })), sure = shuffle(all.filter(function (id) { return st(id) && st(id).l >= 2; }));
-    var w = weak.slice(0, 14); return shuffle(w.concat(sure.slice(0, 20 - w.length)).concat(weak.slice(14)).slice(0, 20));
+    function pickN(all, n, nw) { var weak = shuffle(all.filter(function (id) { return !(st(id) && st(id).l >= 2); })), sure = shuffle(all.filter(function (id) { return st(id) && st(id).l >= 2; })); var w = weak.slice(0, nw); return w.concat(sure.slice(0, n - w.length)).concat(weak.slice(nw)).slice(0, n); }
+    var all = idsOf(WEEKS), sents = all.filter(function (id) { return WORDS[id].s; }), words = all.filter(function (id) { return !WORDS[id].s; });
+    return shuffle(pickN(words, 15, 11).concat(pickN(sents, 5, 4)));
   }
 
   /* Prüfen */
@@ -7033,7 +7109,7 @@ window.LU5 = (function () {
       else if (x.length >= 3 && m.length > x.length && m.slice(-x.length - 1) === ' ' + x) best = best || { r: 'part' };
     }
     /* anderes richtiges Wort mit ähnlicher Bedeutung? */
-    for (var id in WORDS) {
+    if (!w.s) for (var id in WORDS) {
       var o = WORDS[id]; if (o === w || norm(o.en) === norm(w.en)) continue;
       var hit = o.acc.some(function (a) { return norm(a) === stripArt(inp, a); });
       if (hit && o.tok.some(function (t) { return w.tok.indexOf(t) !== -1; })) return { r: 'other', other: o.en };
@@ -7051,7 +7127,7 @@ window.LU5 = (function () {
   function selLabel() {
     var S = sel();
     if (S.length === 1) { var L = listOf(S[0]); return isWeek(L.id) ? 'Diese Woche: ' + L.pages + ' (' + BYLIST[L.id].length + ' Wörter)' : L.name; }
-    if (S.length === WEEKS.length && S.every(isWeek)) return testMode() ? 'Vokabeltest: S. 240–244 (' + idsOf(WEEKS).length + ' Wörter)' : 'Diese Woche: ' + listOf(WEEKS[0]).pages + (CARRY.length ? ' + Rest von letzter Woche' : '');
+    if (S.length === WEEKS.length && S.every(isWeek)) return testMode() ? 'Vokabeltest: S. 240–244 (' + idsOf(WEEKS).filter(function (id) { return !WORDS[id].s; }).length + ' Wörter + ' + idsOf(WEEKS).filter(function (id) { return WORDS[id].s; }).length + ' Beispielsätze)' : 'Diese Woche: ' + listOf(WEEKS[0]).pages + (CARRY.length ? ' + Rest von letzter Woche' : '');
     var units = {}; S.forEach(function (id) { units[listOf(id).unit] = 1; });
     var u = Object.keys(units);
     if (u.length === 1 && LISTS.filter(function (L) { return L.unit === u[0]; }).length === S.length) return 'Ganze ' + u[0];
@@ -7061,13 +7137,13 @@ window.LU5 = (function () {
     var S = sel(), groups = [];
     LISTS.forEach(function (L) { var g = groups.filter(function (x) { return x.u === L.unit; })[0]; if (!g) { g = { u: L.unit, l: [] }; groups.unshift(g); } g.l.push(L); });
     $('vocPickLabel').textContent = selLabel();
-    $('vocPickList').innerHTML = '<p class="voc-pickhint">' + (testMode() ? 'Bis zum Vokabeltest übst du nur die Test-Seiten S. 240–244. Danach kommen die anderen Listen wieder dazu.' : focus() ? 'Erst die neuen Wörter! Die anderen Listen kommen wieder dazu, sobald du jedes neue Wort einmal ohne Hilfe richtig geschrieben hast.' : 'Tipp auf eine Liste. Du kannst auch mehrere auswählen.') + '</p>' + groups.map(function (g) {
+    $('vocPickList').innerHTML = '<p class="voc-pickhint">' + (testMode() ? 'Bis zum Vokabeltest übst du nur die Test-Seiten S. 240–244 – Wörter und die Beispielsätze aus der 3. Spalte. Danach kommen die anderen Listen wieder dazu.' : focus() ? 'Erst die neuen Wörter! Die anderen Listen kommen wieder dazu, sobald du jedes neue Wort einmal ohne Hilfe richtig geschrieben hast.' : 'Tipp auf eine Liste. Du kannst auch mehrere auswählen.') + '</p>' + groups.map(function (g) {
       var all = g.l.every(function (L) { return S.indexOf(L.id) !== -1; });
       return '<div class="chip-group"><h3>' + esc(g.u) + (g.l.length > 1 ? ' <button type="button" class="voc-unit" data-vunit="' + esc(g.u) + '" aria-pressed="' + all + '">' + (all ? '✓ ganze Unit' : 'ganze Unit') + '</button>' : '') + '</h3><div class="voc-opts">' +
         g.l.slice().reverse().map(function (L) {
           var p = klappt([L.id]), on = S.indexOf(L.id) !== -1;
           return '<button type="button" class="vopt" data-vlist="' + L.id + '" aria-pressed="' + on + '"><span class="vopt-top"><span class="vopt-box" aria-hidden="true">' + (on ? '✓' : '') + '</span><span class="vopt-name">' + esc(L.short) + (isWeek(L.id) ? ' <span class="vopt-star">' + (CARRY.indexOf(L.id) !== -1 ? 'noch von letzter Woche' : 'diese Woche') + '</span>' : '') + '</span><span class="vopt-pct">' + p + ' %</span></span>' +
-            '<span class="goalbar voc-bar' + (p >= 100 ? ' done' : '') + '"><i style="width:' + p + '%"></i></span><span class="vopt-pages">' + esc(L.pages) + ' · ' + BYLIST[L.id].length + ' Wörter</span></button>';
+            '<span class="goalbar voc-bar' + (p >= 100 ? ' done' : '') + '"><i style="width:' + p + '%"></i></span><span class="vopt-pages">' + esc(L.pages) + ' · ' + BYLIST[L.id].length + (L.sent ? ' Sätze' : ' Wörter') + '</span></button>';
         }).join('') + '</div></div>';
     }).join('') + '<button type="button" class="btn primary" id="vocPickDone">Fertig</button>';
   }
@@ -7089,7 +7165,7 @@ window.LU5 = (function () {
       var L = listOf(lid);
       h += '<details class="levels voc-list"><summary><span class="lv-title">Wörter ansehen &amp; anhören</span><span class="lv-sum">' + esc(L.name) + '</span></summary><div class="lv-body"><ul class="voc-words">' +
         BYLIST[L.id].map(function (id) { var w = WORDS[id], s = st(id), cls = !s ? 'new' : s.l >= 2 ? 'green' : okNow(id) ? 'ok' : 'learn';
-          return '<li><i class="vdot ' + cls + '" title="' + (cls === 'green' ? 'sitzt sicher' : cls === 'ok' ? 'klappt schon' : cls === 'learn' ? 'üben wir noch' : 'neu') + '"></i><button type="button" class="say" data-vsay="' + esc(w.en) + '" aria-label="' + esc(w.en) + ' anhören">' + SPK + '</button><span><b>' + esc(w.en) + '</b> <span class="de">' + esc(w.de) + '</span></span></li>'; }).join('') +
+          return '<li><i class="vdot ' + cls + '" title="' + (cls === 'green' ? 'sitzt sicher' : cls === 'ok' ? 'klappt schon' : cls === 'learn' ? 'üben wir noch' : 'neu') + '"></i><button type="button" class="say" data-vsay="' + esc(sayOf(w)) + '" aria-label="' + esc(w.en) + ' anhören">' + SPK + '</button><span>' + (w.s ? gapHtml(w, true) + ' <span class="de">' + esc(w.de) + '</span>' : '<b>' + esc(w.en) + '</b> <span class="de">' + esc(w.de) + '</span>') + '</span></li>'; }).join('') +
         '</ul></div></details>';
     });
     $('vocLists').innerHTML = h;
@@ -7120,14 +7196,17 @@ window.LU5 = (function () {
     if (run.fresh[id] && !s) return '<span class="tag">' + esc(listOf(WORDS[id].list).name) + ' · neues Wort ✨</span>';
     return '<span class="tag">' + esc(listOf(WORDS[id].list).name) + ' · ' + (!s ? 'neu' : s.l >= 2 ? 'Wiederholung' : 'üben') + '</span>';
   }
+  function gapHtml(w, fill) { return esc(w.s).split('___').join(fill ? '<b class="voc-gapfill">' + esc(w.en) + '</b>' : '<span class="voc-gap">_____</span>'); }
+  function promptHtml(w, fill) { return w.s ? '<p class="voc-sent">' + gapHtml(w, fill) + '</p><p class="voc-sent-de">Tipp: ' + esc(w.de) + '</p>' : '<p class="voc-de">' + esc(w.de) + '</p>'; }
+  function sayOf(w) { return w.say || w.en; }
   function renderAsk(msg, cls) {
     var w = WORDS[run.cur];
     $('vocRun').innerHTML = '<div class="voc-prog">' + segs() + '<span>' + (run.done + 1 > run.total ? run.total : run.done + 1) + ' / ' + run.total + '</span></div>' +
       tagFor(run.cur) +
-      '<p class="voc-de">' + esc(w.de) + '</p>' +
-      (run.mode === 'reveal' ? '<div class="voc-show"><button type="button" class="say big" data-vsay="' + esc(w.en) + '" aria-label="Nochmal anhören">' + SPK + '</button><b>' + esc(w.en) + '</b><button type="button" class="btn small" data-vslow="1">Langsam</button></div><p class="voc-help">' + (run.fresh[run.cur] ? '<b>Neues Wort – ganz normal, dass du es noch nicht kennst!</b> ' : '') + 'Schau es dir genau an, hör zu und sprich es laut nach. Dann tipp auf „Jetzt selbst schreiben“.</p><button type="button" class="btn primary" id="vocWrite">Jetzt selbst schreiben</button>'
+      promptHtml(w, run.mode === 'reveal') +
+      (run.mode === 'reveal' ? '<div class="voc-show"><button type="button" class="say big" data-vsay="' + esc(sayOf(w)) + '" aria-label="Nochmal anhören">' + SPK + '</button><b>' + esc(w.en) + '</b><button type="button" class="btn small" data-vslow="1">Langsam</button></div><p class="voc-help">' + (run.fresh[run.cur] ? '<b>Neues Wort – ganz normal, dass du es noch nicht kennst!</b> ' : '') + 'Schau es dir genau an, hör zu und sprich es laut nach. Dann tipp auf „Jetzt selbst schreiben“.</p><button type="button" class="btn primary" id="vocWrite">Jetzt selbst schreiben</button>'
         : (run.hint ? '<p class="voc-pattern" aria-label="Tipp">' + pattern(w.en) + '</p>' : '') +
-        '<form id="vocForm" class="voc-form" autocomplete="off"><input id="vocIn" type="text" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="done" aria-label="Englisches Wort" placeholder="auf Englisch …"><button type="submit" class="btn primary">Prüfen</button></form>' +
+        '<form id="vocForm" class="voc-form" autocomplete="off"><input id="vocIn" type="text" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="done" aria-label="Englisches Wort" placeholder="' + (w.s ? 'Was gehört in die Lücke?' : 'auf Englisch …') + '"><button type="submit" class="btn primary">Prüfen</button></form>' +
         '<p class="voc-fb ' + (cls || '') + '" role="status">' + (msg || '') + '</p>' +
         '<div class="voc-row">' + (run.hint || run.mode === 'retype' ? '' : '<button type="button" class="btn tip small" id="vocHint">Tipp: Anfangsbuchstabe</button>') +
         (run.mode === 'retype' ? '' : '<button type="button" class="btn small" id="vocShow">' + (run.fresh[run.cur] && !run.flags[run.cur].again ? 'Neu für mich – zeig’s mir' : 'Weiß ich nicht – zeig’s mir') + '</button>') + '</div>');
@@ -7138,7 +7217,7 @@ window.LU5 = (function () {
     var hb = $('vocHint'); if (hb) hb.onclick = function () { run.flags[run.cur].near = true; run.hint = true; renderAsk('Der erste Buchstabe ist da. Jeder Strich ist ein Buchstabe. (Der Tipp ist erlaubt – das Wort rutscht dadurch nicht zurück.)', ''); };
     var sb = $('vocShow'); if (sb) sb.onclick = reveal;
   }
-  function reveal() { run.flags[run.cur].help = true; run.mode = 'reveal'; run.hint = false; renderAsk(); sayNow(WORDS[run.cur].en); }
+  function reveal() { run.flags[run.cur].help = true; run.mode = 'reveal'; run.hint = false; renderAsk(); sayNow(sayOf(WORDS[run.cur])); }
   function check(val) {
     var w = WORDS[run.cur], j = judge(w, val), f = run.flags[run.cur];
     if (j.r === 'empty') { renderAsk('Schreib zuerst etwas – oder tipp auf „Weiß ich nicht“.', ''); return; }
@@ -7164,9 +7243,9 @@ window.LU5 = (function () {
     run.hint = false;
     var txt = kind === 'clean' || f.again && !requeue ? pick(['Super!', 'Richtig!', 'Well done!', 'Klasse!', 'Genau!']) : 'Richtig! Das Wort kommt gleich nochmal.';
     $('vocRun').innerHTML = '<div class="voc-prog">' + segs() + '<span>' + Math.min(run.done, run.total) + ' / ' + run.total + '</span></div>' +
-      '<p class="voc-de">' + esc(w.de) + '</p><div class="voc-show ok pop"><button type="button" class="say big" data-vsay="' + esc(w.en) + '" aria-label="Anhören">' + SPK + '</button><b>' + esc(w.en) + '</b></div>' +
+      promptHtml(w, true) + '<div class="voc-show ok pop"><button type="button" class="say big" data-vsay="' + esc(sayOf(w)) + '" aria-label="Anhören">' + SPK + '</button><b>' + esc(w.en) + '</b></div>' +
       '<p class="voc-fb good" role="status">' + txt + ' Sprich es einmal laut nach.</p><button type="button" class="btn primary" id="vocNext">Weiter</button>';
-    speak(w.en);
+    speak(sayOf(w));
     var nb = $('vocNext'); nb.onclick = next; setTimeout(function () { try { nb.focus(); } catch (e) {} }, 30);
   }
   function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
@@ -7202,7 +7281,7 @@ window.LU5 = (function () {
   document.addEventListener('click', function (e) {
     if (!view() || view().hidden) return;
     var b = e.target.closest('[data-vsay]'); if (b) { sayNow(b.getAttribute('data-vsay')); return; }
-    if (e.target.closest('[data-vslow]') && run) { sayNow(WORDS[run.cur].en, true); return; }
+    if (e.target.closest('[data-vslow]') && run) { sayNow(sayOf(WORDS[run.cur]), true); return; }
     var o = e.target.closest('[data-vlist]');
     if (o) { var S = sel().slice(), id = o.getAttribute('data-vlist'), i = S.indexOf(id); if (i === -1) S.push(id); else if (S.length > 1) S.splice(i, 1); setSel(S); renderOverview(); $('vocPickList').hidden = false; return; }
     var u = e.target.closest('[data-vunit]');
