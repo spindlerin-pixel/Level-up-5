@@ -58,6 +58,19 @@ function today() { return new Date(Date.now() + 3600_000).toISOString().slice(0,
 const esc = (s: unknown) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c] as string));
 
 type Log = { days: Record<string, number>; q: { t: number; text: string; img: boolean }[] };
+/* Automatisch freigeschaltet: Geräte, die schon mit dem Familien-Code dieser App verbunden sind */
+async function autoOk(id: string): Promise<boolean> {
+  if (!/^[a-z0-9-]{8,60}$/.test(id)) return false;
+  try {
+    const d: any = await getStore({ name: "lu5-sync", consistency: "strong" }).get(id, { type: "json" });
+    const n = String(d?.keys?.["lern-name"]?.v || "");
+    return /giul|julian/i.test(n);
+  } catch { return false; }
+}
+async function whoOf(code: string): Promise<string | undefined> {
+  if (code.startsWith("auto:")) return (await autoOk(code.slice(5))) ? "kind" : undefined;
+  return KIDS[await sha(code)];
+}
 async function getLog(who: string): Promise<Log> {
   const d = (await store().get("log-" + who, { type: "json" })) as Log | null;
   return d && d.days ? d : { days: {}, q: [] };
@@ -90,7 +103,7 @@ export default async (req: Request) => {
       if (!who) return new Response("Link ungültig", { status: 403 });
       return new Response(elternHtml(await getLog(who)), { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
     }
-    const who = KIDS[await sha(url.searchParams.get("code") || "")];
+    const who = await whoOf(url.searchParams.get("code") || "");
     if (!who) return Response.json({ ok: false }, { status: 403 });
     const log = await getLog(who);
     return Response.json({ ok: true, left: Math.max(0, PER_DAY - (log.days[today()] || 0)) }, { headers: { "cache-control": "no-store" } });
@@ -99,7 +112,7 @@ export default async (req: Request) => {
 
   let body: any;
   try { body = await req.json(); } catch { return Response.json({ error: "bad json" }, { status: 400 }); }
-  const who = KIDS[await sha(String(body?.code || ""))];
+  const who = await whoOf(String(body?.code || ""));
   if (!who) return Response.json({ error: "locked" }, { status: 403 });
 
   const day = today();
