@@ -103,7 +103,40 @@
     ['mc12', 'Was muss stimmen, damit das Bild auf dem Schirm scharf ist?', ['Der Abstand zwischen Gegenstand, Linse und Schirm', 'Die Farbe der Linse', 'Die Größe des Schirms'], ''],
     ['mc13', 'Wie entsteht das Bild im Mikroskop?', ['Das Objektiv erzeugt ein vergrößertes Bild, das Okular vergrößert es noch weiter.', 'Nur das Okular vergrößert.', 'Die Lampe vergrößert das Bild.'], ''],
     ['mc14', 'Was tust du, wenn du eine Stelle genauer betrachten willst?', ['In die Mitte des Sichtfeldes schieben, dann den Objektivrevolver zur nächsten Vergrößerung drehen', 'Sofort das größte Objektiv nehmen', 'Den Objektträger herausnehmen'], ''],
-    ['mc15', 'Warum kontrollierst du beim Objektivwechsel von der Seite?', ['Damit das Objektiv nicht das Deckglas berührt', 'Damit es heller wird', 'Damit das Bild bunt wird'], '']
+    ['mc15', 'Warum kontrollierst du beim Objektivwechsel von der Seite?', ['Damit das Objektiv nicht das Deckglas berührt', 'Damit es heller wird', 'Damit das Bild bunt wird'], ''],
+    /* Situations-Fragen (9.12.2026): Wissen anwenden statt Lückentext auswendig */
+    ['sc1', 'Du schaust durchs Okular, aber alles ist schwarz. Was hast du wahrscheinlich vergessen?', ['Das Licht einzuschalten', 'Den Feintrieb zu drehen', 'Das größte Objektiv einzustellen', 'Den Tubus zu drehen'], 'Ohne Beleuchtung kommt kein Licht durch die Öffnung im Objekttisch.'],
+    ['sc2', 'Du erkennst schon etwas, aber das Bild ist noch etwas unscharf. Womit stellst du es jetzt genau scharf?', ['Mit dem Feintrieb', 'Mit dem Grobtrieb', 'Mit dem Objektivrevolver', 'Mit der Blende'], 'Erst grob (Grobtrieb), dann genau (Feintrieb).'],
+    ['sc3', 'Du willst ein Haar 100-fach vergrößert sehen. Das Okular vergrößert 10-fach. Welches Objektiv brauchst du?', ['10-fach', '90-fach', '100-fach', '4-fach'], '10 × 10 = 100. Okular mal Objektiv!'],
+    ['sc4', 'Lena dreht den Objekttisch nach oben, während sie durchs Okular schaut. Warum ist das gefährlich?', ['Das Objektiv kann den Objektträger berühren und das Glas bricht.', 'Das Bild wird zu hell.', 'Gar nicht, so macht man es richtig.'], 'Nach oben nur, während man von der Seite schaut. Beim Durchschauen nur nach unten drehen, also vom Objektiv weg.'],
+    ['sc5', 'Das Bild ist viel zu hell und man erkennt kaum etwas, es hat keinen Kontrast. Was verstellst du?', ['Blende und Kondensor', 'Den Grobtrieb', 'Das Okular', 'Den Tubus'], 'Kondensor und Blende regeln Helligkeit und Kontrast.'],
+    ['sc6', 'Tom trägt das Mikroskop am Tubus durchs Klassenzimmer. Was sagst du ihm?', ['Fass es am Stativ an, es ist schwer.', 'Das ist richtig so.', 'Trag es am Objekttisch.'], 'Das Stativ ist der Handgriff zum Tragen.'],
+    ['sc7', 'Vor einer Sammellinse steht ein Pfeil, der nach oben zeigt. Wie sieht sein Bild auf dem Schirm aus?', ['Der Pfeil zeigt nach unten und ist seitenverkehrt.', 'Der Pfeil zeigt nach oben, genau wie vorher.', 'Man sieht gar kein Bild.'], 'Das Bild einer Sammellinse steht auf dem Kopf und ist seitenverkehrt.'],
+    ['sc8', 'Das Okular vergrößert 10-fach. Du siehst das Objekt 400-fach. Welches Objektiv ist eingestellt?', ['40-fach', '390-fach', '4-fach', '400-fach'], '10 × 40 = 400.'],
+    ['sc9', 'Du hast etwas Spannendes am Rand des Bildes entdeckt und willst es größer sehen. Was machst du zuerst?', ['Die Stelle in die Mitte schieben', 'Sofort das größte Objektiv eindrehen', 'Das Licht ausschalten'], 'Erst in die Mitte, dann mit dem Objektivrevolver die nächste Vergrößerung.'],
+    ['sc10', 'Du bist fertig mit Mikroskopieren. Welches Objektiv stellst du ein, bevor du es wegräumst?', ['Das kleinste', 'Das größte', 'Egal welches'], 'Kleinstes Objektiv am Anfang und am Ende.']
+  ];
+  /* Erklär-Fragen (9.12.2026): in eigenen Worten antworten. Die App sucht nach den wichtigen Stichwörtern.
+     [id, Frage, [[Stichpunkt, RegExp], …], wie viele Stichpunkte nötig, Musterantwort] */
+  var QA = [
+    ['qa1', 'Warum trägt man das Mikroskop am Stativ?', [['Mikroskop ist schwer', /schwer/], ['Stativ gibt festen Halt / ist der Handgriff', /halt|stabil|fest|griff|verbind|sicher/]], 1, 'Weil das Mikroskop schwer ist. Das Stativ verbindet alle Teile und gibt festen Halt, es ist der Handgriff.'],
+    ['qa2', 'Was ist der Unterschied zwischen Okular und Objektiv?', [['Okular: da schaut man hinein (am Auge)', /auge|hinein|rein|durchschau|oben/], ['Objektiv: sitzt nah am Objekt (unten)', /objekt\b|objekts|präparat|unten|nah|objektträger|objekttisch/]], 2, 'Durch das Okular schaut man hinein, es ist oben am Auge. Das Objektiv sitzt unten, nah am Objekt.'],
+    ['qa3', 'Erkläre den Unterschied zwischen Grobtrieb und Feintrieb.', [['Grobtrieb: grob / zuerst scharf stellen', /grob|zuerst|erst|schnell|viel/], ['Feintrieb: genau scharf stellen (ganz wenig bewegen)', /genau|wenig|exakt|präzis|klein|fein/]], 2, 'Mit dem Grobtrieb stellt man zuerst grob scharf. Mit dem Feintrieb bewegt man den Tisch nur ganz wenig und stellt genau scharf.'],
+    ['qa4', 'Wozu sind Kondensor und Blende da?', [['regeln die Helligkeit', /hell|licht|dunkel/], ['damit das Bild kontrastreich wird', /kontrast|deutlich|erkenn/]], 1, 'Kondensor und Blende regeln zusammen die Helligkeit, damit das Bild kontrastreich wird.'],
+    ['qa5', 'Das Bild ist zu dunkel. Was kannst du tun?', [['Licht / Beleuchtungsregler heller stellen oder Blende verstellen', /beleuchtungsregler|regler|heller|lampe|licht|blende|kondensor/]], 1, 'Mit dem Beleuchtungsregler die Lampe heller stellen (oder Blende/Kondensor verstellen).'],
+    ['qa6', 'Wie berechnest du die Gesamtvergrößerung? Gib ein Beispiel.', [['Okular und Objektiv', /okular|objektiv/], ['mal nehmen (multiplizieren)', /mal|multipl|×|·|\*|\bx\b/]], 2, 'Okularvergrößerung mal Objektivvergrößerung. Beispiel: 10 × 40 = 400-fach.'],
+    ['qa7', 'Warum braucht man ein Mikroskop, wenn es doch Lupen gibt?', [['vergrößert viel stärker', /stärker|mehr|viel größer|höher|weiter/], ['man erkennt Dinge, die man mit Auge oder Lupe nicht sieht', /nicht (sehen|erkennen|sieht)|auge|struktur|winzig|klein/]], 1, 'Ein Mikroskop vergrößert viel stärker als eine Lupe. So erkennt man Strukturen, die man mit dem Auge oder der Lupe nicht sieht.'],
+    ['qa8', 'Wie entsteht im Mikroskop das vergrößerte Bild?', [['Das Objektiv erzeugt ein vergrößertes Bild', /objektiv/], ['Das Okular vergrößert es noch weiter', /okular/]], 2, 'Das Objektiv (mit mehreren Sammellinsen) erzeugt ein vergrößertes Bild. Das Okular vergrößert dieses Bild wie eine Lupe noch weiter.'],
+    ['qa9', 'Warum darf das Objektiv den Objektträger nicht berühren?', [['Glas kann brechen / kaputtgehen', /bruch|brech|bricht|kaputt|zerbr|kratz|beschädig/]], 1, 'Sonst können der Objektträger oder das Objektiv kaputtgehen: Glasbruchgefahr!'],
+    ['qa10', 'Beim Durchschauen dreht man den Objekttisch nur nach unten, also vom Objektiv weg. Warum?', [['sonst stößt das Objektiv an den Objektträger', /berühr|stoß|stöß|anstoß|drück|zusammen|knall|treff/], ['Glas kann brechen', /bruch|brech|bricht|kaputt|zerbr/]], 1, 'Weil man beim Durchschauen nicht sieht, wie nah das Objektiv ist. Nach oben könnte es an den Objektträger stoßen und das Glas bricht.'],
+    ['qa11', 'Du willst eine Stelle genauer ansehen. Was machst du?', [['Stelle in die Mitte schieben', /mitte/], ['Objektivrevolver zur nächsten Vergrößerung drehen', /revolver|nächst|größer|stärker|wechsel|dreh/]], 2, 'Die Stelle in die Mitte des Sichtfeldes schieben, dann den Objektivrevolver zur nächsten Vergrößerung drehen (dabei von der Seite schauen).'],
+    ['qa12', 'Was machst du, wenn du mit dem Mikroskopieren fertig bist? Nenne drei Dinge.', [['Licht aus', /licht|lampe/], ['Objektträger reinigen', /reinig|sauber|putz|abwisch/], ['kleinste Vergrößerung einstellen', /kleinst/], ['am Stativ zurücktragen', /stativ|trag|schrank|zurück|wegräum|weg ?stell/]], 3, 'Licht aus, Objektträger reinigen, kleinste Vergrößerung einstellen und das Mikroskop am Stativ zurück in den Schrank tragen.'],
+    ['qa13', 'Was ist eine Linse?', [['durchsichtiges Glas', /durchsichtig|glas/], ['bricht (lenkt) Lichtstrahlen', /bricht|brech|umlenk|lenkt|ablenk/]], 2, 'Eine Linse ist ein durchsichtiges Glas, das Lichtstrahlen bricht, also umlenkt.'],
+    ['qa14', 'Was passiert mit den Lichtstrahlen hinter einer Sammellinse?', [['sie laufen zusammen', /zusammen|treffen|trifft|sammel|bündel|kreuz/], ['im Brennpunkt', /brennpunkt/]], 2, 'Sie laufen hinter der Linse zusammen und treffen sich im Brennpunkt.'],
+    ['qa15', 'Warum heißt die Sammellinse „Sammellinse“?', [['sie sammelt die Lichtstrahlen (laufen zusammen)', /sammel|zusammen|treffen|bündel/]], 1, 'Weil sie die Lichtstrahlen sammelt: Sie laufen hinter der Linse im Brennpunkt zusammen.'],
+    ['qa16', 'Wie sieht das Bild einer Sammellinse aus?', [['seitenverkehrt', /seitenverkehrt|seiten verkehrt|seitenvertauscht|links.*rechts|spiegel/], ['steht auf dem Kopf', /kopf|umgedreht|oben.*unten|unten.*oben/]], 2, 'Das Bild ist seitenverkehrt und steht auf dem Kopf.'],
+    ['qa17', 'Du schiebst einen Gegenstand näher an die Sammellinse. Was passiert mit dem Bild?', [['es wird größer (vergrößert)', /größer|groesser|vergrößer|vergroesser/]], 1, 'Das Bild wird größer. Je näher der Gegenstand an der Linse ist, desto stärker wird er vergrößert.'],
+    ['qa18', 'Wovon hängt ab, ob das Bild auf dem Schirm scharf ist?', [['vom Abstand', /abstand|entfernung|weit|nah/]], 1, 'Vom Abstand zwischen Gegenstand, Linse und Schirm. Er muss stimmen.']
   ];
   var ORD = [
     { id: 'ord1', name: 'Kärtchen-Reihenfolge (KV 48)', steps: [
@@ -169,42 +202,42 @@
     '<text x="315" y="155" font-size="11" fill="#1F2A44" text-anchor="middle" font-family="Trebuchet MS, Verdana, sans-serif">Schirm</text></svg>';
   var LESSONS = [
     { id: 'e1', name: 'Bauteile oben', sub: 'Okular, Tubus, Objektivrevolver, Objektiv, Stativ',
-      parts: ['okular', 'tubus', 'revolver', 'objektiv', 'stativ'], ids: ['tf2', 'tf15'], cards: [
+      parts: ['okular', 'tubus', 'revolver', 'objektiv', 'stativ'], ids: ['tf2', 'tf15', 'qa1', 'qa2'], cards: [
       { t: 'Okular und Tubus', hi: [1, 2], x: '<b>1 · Okular:</b> Hier schaust du hinein. Es ist eine auswechselbare Linse und vergrößert wie eine Lupe.<br><b>2 · Tubus:</b> das Rohr, das das Okular hält.', tip: 'Eselsbrücke: <b>Ok</b>ular kommt von „oculus“, das ist Latein für <b>Auge</b>. Da ist dein Auge. Tubus schreibt man ohne r.' },
       { t: 'Objektivrevolver und Objektiv', hi: [6, 7], x: '<b>7 · Objektiv:</b> sitzt unten, ganz nah am Objekt. Es enthält weitere Vergrößerungslinsen.<br><b>6 · Objektivrevolver:</b> ist drehbar und trägt mehrere Objektive mit unterschiedlicher Vergrößerung.', tip: 'Ob<b>jekt</b>iv ist nah am Ob<b>jekt</b>, Okular nah am Auge.' },
       { t: 'Stativ', hi: [3], x: '<b>3 · Stativ:</b> verbindet alle Teile des Mikroskops miteinander und gibt festen Halt. Am Stativ trägst du das Mikroskop, es ist der <b>Handgriff</b> beim Transport.' }
     ]},
     { id: 'e2', name: 'Tisch und Triebe', sub: 'Objektträger, Objekttisch, Grobtrieb, Feintrieb',
-      parts: ['traeger', 'tisch', 'grob', 'fein'], ids: ['tf6', 'mc6'], cards: [
+      parts: ['traeger', 'tisch', 'grob', 'fein'], ids: ['tf6', 'mc6', 'sc2', 'qa3'], cards: [
       { t: 'Objekttisch und Objektträger', hi: [8, 9], x: '<b>9 · Objekttisch:</b> Darauf liegt der Objektträger. In der Mitte ist eine Öffnung für das Licht.<br><b>8 · Objektträger:</b> ein Glasplättchen mit dem Präparat. Er wird über die Öffnung des Objekttisches gelegt.', tip: 'Objekt<b>trä</b>ger mit ä, denn er <b>trä</b>gt das Präparat.' },
       { t: 'Grobtrieb und Feintrieb', hi: [4, 5], x: 'Die beiden Räder bewegen den Objekttisch auf und ab. So wird das Bild scharf.<br><b>4 · Grobtrieb</b> (großes Rad): grob scharf stellen.<br><b>5 · Feintrieb</b> (kleines Rad): ganz wenig bewegen, also genau scharf stellen.', tip: 'Erst <b>grob</b>, dann <b>fein</b>.' }
     ]},
     { id: 'e3', name: 'Licht und Helligkeit', sub: 'Beleuchtung, Beleuchtungsregler, Kondensor, Blende',
-      parts: ['licht', 'regler', 'kondensor', 'blende'], ids: ['tf14'], texts: ['T1'], cards: [
+      parts: ['licht', 'regler', 'kondensor', 'blende'], ids: ['tf14', 'sc5', 'qa4', 'qa5'], texts: ['T1'], cards: [
       { t: 'Beleuchtung und Beleuchtungsregler', hi: [12, 13], x: '<b>13 · Beleuchtung:</b> beleuchtet das Objekt von unten, mit einer Lampe oder einem beweglichen Spiegel.<br><b>12 · Beleuchtungsregler:</b> stellt die Helligkeit der Lampe ein.' },
       { t: 'Kondensor und Blende', hi: [10, 11], x: 'Sie sitzen unter dem Objekttisch.<br><b>10 · Kondensor</b> und <b>11 · Blende</b> regeln zusammen die Helligkeit, damit das Bild <b>kontrastreich</b> wird.', tip: 'Kon<b>d</b>ensor mit d.' },
       { t: 'Geschafft: alle 13 Bauteile', names: true, x: 'Schau dir das ganze Mikroskop noch einmal an. Ab jetzt kannst du auch „Mikroskop beschriften“ und den ersten Lückentext üben.' }
     ]},
     { id: 'e4', name: 'Vergrößerung', sub: 'Wozu ein Mikroskop? Wie entsteht das Bild? Rechnen',
-      ids: ['tf1', 'tf8', 'tf9', 'tf19', 'tf20', 'mc1', 'mc2', 'mc3', 'mc4', 'mc13', 'vg', 'k:v1', 'k:v2'], texts: ['T2'], cards: [
+      ids: ['tf1', 'tf8', 'tf9', 'tf19', 'tf20', 'mc1', 'mc2', 'mc3', 'mc4', 'mc13', 'vg', 'k:v1', 'k:v2', 'sc3', 'sc8', 'qa6', 'qa7', 'qa8'], texts: ['T2'], cards: [
       { t: 'Wozu ein Mikroskop?', x: 'Mit einem <b>Mikroskop</b> kannst du kleine Dinge viel stärker vergrößern als mit einer <b>Lupe</b>. Du erkennst damit Strukturen, die du mit dem bloßen Auge oder mit der Lupe nicht sehen kannst.' },
       { t: 'So entsteht das Bild', hi: [7, 1], x: '1. Das <b>Objektiv</b> enthält mehrere <b>Sammellinsen</b>. Sie erzeugen ein vergrößertes Bild.<br>2. Das <b>Okular</b> vergrößert dieses Bild wie eine Lupe noch weiter.' },
       { t: 'Vergrößerung berechnen', x: '<b>Okular × Objektiv</b>, also <b>mal</b> rechnen.<br>Okular 10-fach, Objektiv 40-fach: 10 × 40 = <b>400-fach</b>.<br>Okular 10-fach mit Objektiven 4-, 10- und 40-fach: 40-, 100- und 400-fach.', tip: 'Achtung, nicht plus! 10 × 10 = 100-fach, nicht 20.' }
     ]},
     { id: 'e5', name: 'Regeln beim Mikroskopieren', sub: 'Tragen, Aufbauen, Scharfstellen, Beenden',
-      ids: ['tf3', 'tf4', 'tf5', 'tf7', 'tf16', 'mc5', 'mc7', 'mc14', 'mc15', 'ord1', 'ord2', 'k:r1', 'k:r2', 'k:r3', 'k:r4', 'k:r5'], texts: ['T3'], cards: [
+      ids: ['tf3', 'tf4', 'tf5', 'tf7', 'tf16', 'mc5', 'mc7', 'mc14', 'mc15', 'ord1', 'ord2', 'k:r1', 'k:r2', 'k:r3', 'k:r4', 'k:r5', 'sc1', 'sc4', 'sc6', 'sc9', 'sc10', 'qa9', 'qa10', 'qa11', 'qa12'], texts: ['T3'], cards: [
       { t: '1. Tragen und Aufbauen', x: '<b>Tragen:</b> Am <b>Stativ</b> fest anfassen. Ein Mikroskop ist schwer!<br><b>Aufbauen:</b> Das <b>kleinste</b> Objektiv nach unten einstellen und den Tubus Richtung Stativ drehen. Dann das <b>Licht</b> einschalten.<br><b>Vorbereitung:</b> Den <b>Objektträger</b> am Objekttisch in die Halterung einspannen.' },
       { t: '2. Scharf stellen', hi: [4, 5], x: 'Den Objekttisch mit dem <b>Grobtrieb</b> nach oben drehen. Das Objektiv darf den Objektträger dabei <b>nicht berühren</b> (Glasbruchgefahr!).<br>Dann durchs <b>Okular</b> schauen und mit dem Grobtrieb langsam nach <b>unten</b> drehen, also vom Objektiv weg, bis du etwas siehst.<br>Mit dem <b>Feintrieb</b> stellst du genau scharf.', tip: 'Beim Durchschauen immer nur vom Objektiv <b>weg</b> drehen.' },
       { t: '3. Genauer hinschauen', hi: [6], x: 'Die Stelle, die du genauer sehen willst, schiebst du in die <b>Mitte</b> des Sichtfeldes. Dann drehst du den <b>Objektivrevolver</b> zur nächsten Vergrößerung.<br>Kontrolliere dabei von der <b>Seite</b>, dass das Objektiv nicht das Deckglas berührt.' },
       { t: '4. Arbeit beenden', x: 'Licht <b>aus</b>, Objektträger reinigen, wieder die <b>kleinste</b> Vergrößerung einstellen und das Mikroskop am <b>Stativ</b> zurück in den Schrank tragen.', tip: 'Kleinstes Objektiv am Anfang <b>und</b> am Ende.' }
     ]},
     { id: 'e6', name: 'Linsen', sub: 'Linse, Sammellinse, Brennpunkt',
-      ids: ['tf10', 'tf11', 'tf17', 'tf18', 'mc8', 'mc9', 'mc10', 'k:l1', 'k:l2', 'k:l6'], cards: [
+      ids: ['tf10', 'tf11', 'tf17', 'tf18', 'mc8', 'mc9', 'mc10', 'k:l1', 'k:l2', 'k:l6', 'qa13', 'qa14', 'qa15'], cards: [
       { t: 'Was ist eine Linse?', x: 'Eine <b>Linse</b> ist ein <b>durchsichtiges</b> Glas, das Lichtstrahlen <b>bricht</b>, also umlenkt. Mit Linsen kann man <b>Bilder</b> erzeugen.' },
       { t: 'Die Sammellinse', svg: LENS_SVG, x: 'Eine <b>Sammellinse</b> (anderer Name: <b>Konvexlinse</b>) <b>sammelt</b> die Lichtstrahlen. Sie laufen hinter der Linse zusammen. Der Punkt, an dem sie sich treffen, heißt <b>Brennpunkt</b>.<br>Sammellinsen gibt es zum Beispiel in <b>Lupen</b>, <b>Kameras</b> und im Objektiv des Mikroskops.' }
     ]},
     { id: 'e7', name: 'Das Bild der Sammellinse', sub: 'Abstand, vergrößert/verkleinert, auf dem Kopf',
-      ids: ['tf12', 'tf13', 'mc11', 'mc12', 'k:l3', 'k:l4', 'k:l5'], texts: ['T4'], cards: [
+      ids: ['tf12', 'tf13', 'mc11', 'mc12', 'k:l3', 'k:l4', 'k:l5', 'sc7', 'qa16', 'qa17', 'qa18'], texts: ['T4'], cards: [
       { t: 'Groß oder klein?', x: 'Die Größe des Bildes hängt vom <b>Abstand</b> zwischen Gegenstand und Sammellinse ab.<br>Gegenstand <b>näher</b> an der Linse → <b>vergrößertes</b> Bild.<br>Gegenstand <b>weiter weg</b> → <b>verkleinertes</b> Bild.' },
       { t: 'Das Bild steht Kopf', svg: BILD_SVG, x: 'Das Bild ist immer <b>seitenverkehrt</b> und steht auf dem <b>Kopf</b>.<br>Deutlich und scharf wird es nur, wenn der <b>Abstand</b> zwischen Gegenstand, Linse und <b>Schirm</b> stimmt.' }
     ]}
@@ -227,6 +260,7 @@
   TF.forEach(function (t) { POOL.push({ id: t[0], k: 'tf', t: t }); });
   MC.forEach(function (m) { POOL.push({ id: m[0], k: 'mc', m: m }); });
   ORD.forEach(function (o) { POOL.push({ id: o.id, k: 'ord', o: o }); });
+  QA.forEach(function (q) { POOL.push({ id: q[0], k: 'qa', q: q }); });
   POOL.push({ id: 'vg', k: 'vg' });
   /* Reihenfolge beim ersten Kennenlernen: erst die Bauteile, dann Regeln, dann Linsen */
   function stage(it) {
@@ -289,6 +323,35 @@
     return out;
   }
 
+  /* Fit-Training (große Einheit am Tag vor der Überprüfung): Fehler, neue Erklär- und Situations-Fragen,
+     dann alles, was noch nicht sicher sitzt – Lückentexte zuletzt, damit Verstehen vor Auswendiglernen kommt. */
+  function pickFit(S, n) {
+    var AV = POOL.filter(function (p) { return unlocked(p.id, S); }), out = [];
+    if (!AV.length) return pickHappchen(S, 10);
+    function x(p) { return S.it[p.id]; }
+    function add(list, max) { var c = 0; list.forEach(function (p) { if (c < max && out.length < n && out.indexOf(p) < 0) { out.push(p); c++; } }); }
+    add(shuffle(AV.filter(function (p) { return x(p) && x(p).b === 0 && p.k !== 'gap'; })), 6);
+    add(shuffle(AV.filter(function (p) { return p.k === 'qa' && !(x(p) && x(p).b >= 2); })), 7);
+    add(shuffle(AV.filter(function (p) { return /^sc/.test(p.id) && !(x(p) && x(p).b >= 2); })), 4);
+    add(shuffle(AV.filter(function (p) { return p.k === 'lab' && !(x(p) && x(p).b >= 2); })), 2);
+    add(shuffle(AV.filter(function (p) { return p.k === 'ord' && !(x(p) && x(p).b >= 2); })), 1);
+    add(shuffle(AV.filter(function (p) { return p.k !== 'gap' && p.k !== 'ord' && !(x(p) && x(p).b >= 2); })).sort(function (a, b) { return (x(a) ? x(a).b : -1) - (x(b) ? x(b).b : -1); }), n);
+    add(shuffle(AV.filter(function (p) { return p.k === 'gap' && !(x(p) && x(p).b >= 2); })), n);
+    add(shuffle(AV.filter(function (p) { return p.k !== 'ord'; })), n);
+    out = shuffle(out);
+    for (var i = 1; i < out.length; i++) if (out[i].k === out[i - 1].k) { for (var j = i + 1; j < out.length; j++) if (out[j].k !== out[i - 1].k) { var t = out[i]; out[i] = out[j]; out[j] = t; break; } }
+    return out;
+  }
+  /* Aufwärm-Check am Morgen der Überprüfung: was gestern schon richtig war – zum Mut machen und damit es „sicher“ wird */
+  function pickWarm(S, n) {
+    var AV = POOL.filter(function (p) { return unlocked(p.id, S) && p.k !== 'ord'; }), k = dayKey();
+    var one = shuffle(AV.filter(function (p) { var x = S.it[p.id]; return x && x.b === 1 && x.d !== k; }));
+    one.sort(function (a, b) { return (a.k === 'gap') - (b.k === 'gap'); });
+    var out = one.slice(0, n);
+    if (out.length < n) out = out.concat(shuffle(AV.filter(function (p) { var x = S.it[p.id]; return out.indexOf(p) < 0 && x && x.b >= 2; })).slice(0, n - out.length));
+    return shuffle(out);
+  }
+
   /* ---------------- Wörter vergleichen ---------------- */
   function norm(s) { return String(s || '').replace(/\s+/g, ' ').replace(/[.!?,;:]+$/, '').trim(); }
   function dist(a, b) {
@@ -342,6 +405,8 @@
     h += lockBtn('nw-txt', 'cards', '🗂️ Karteikarten', 0, ln);
     h += lockBtn('nw-txt', 'ord', '🔢 Reihenfolge', 4, ln);
     h += lockBtn('nw-txt', 'vg', '✖️ Vergrößerung rechnen', 3, ln);
+    h += lockBtn('nw-txt', 'qa', '💬 Erklär-Fragen', 0, ln);
+    h += lockBtn('nw-txt', 'fit', '💪 Fit-Training (20 Aufgaben)', 0, ln);
     h += '</div><p class="voc-eyebrow">Lückentexte</p><div class="nw-grid">';
     TEXTS.forEach(function (T) { var c = S.c[T.id], need = LMAP['T:' + T.id]; h += lockBtn('nw-txt', 'text', '<span>📝 ' + T.name + '</span>' + (need < ln ? '<small>' + T.src + (c ? ' · zuletzt ' + c + ' %' : '') + '</small>' : ''), need, ln, ' data-t="' + T.id + '"'); });
     h += '</div><p class="nw-small">Erst mit Wortkasten, dann ohne (wie in der Überprüfung). Achte auf die Rechtschreibung der Fachwörter.' + (all ? '' : ' Die Probe-HÜs unten passen am besten, wenn alle Etappen gelernt sind.') + '</p></section>';
@@ -431,6 +496,8 @@
     } else if (p.k === 'mc') {
       R.opts = shuffle(p.m[2]);
       h += '<p class="nw-q">' + esc(p.m[1]) + '</p>' + optsH(R.opts);
+    } else if (p.k === 'qa') {
+      h += '<p class="nw-q">💬 ' + esc(p.q[1]) + '</p><p class="nw-small">Antworte in deinen eigenen Worten, ein kurzer Satz reicht. Rechtschreibung zählt hier nicht.</p><textarea class="nw-in" id="nwTa" rows="3" autocomplete="off" autocapitalize="sentences" aria-label="Deine Antwort"></textarea><button type="button" class="btn primary" data-nw="check">Prüfen</button>';
     } else if (p.k === 'vg') {
       var v = R.vg || (R.vg = pick(VG));
       h += '<p class="nw-q">Okular <b>' + v[0] + '-fach</b>, Objektiv <b>' + v[1] + '-fach</b>. Wie groß ist die Gesamtvergrößerung?</p><div class="nw-row"><input class="nw-in" id="nwIn" inputmode="numeric" autocomplete="off" aria-label="Gesamtvergrößerung"><span>-fach</span></div><button type="button" class="btn primary" data-nw="check">Prüfen</button>';
@@ -461,6 +528,7 @@
     if (p.k === 'gap') return p.g.ans.split('|')[0];
     if (p.k === 'tf') return p.t[2] ? 'richtig' : 'falsch';
     if (p.k === 'mc') return p.m[2][0];
+    if (p.k === 'qa') return '';
     if (p.k === 'vg') return String(R.vg[0] * R.vg[1]);
     return '';
   }
@@ -475,7 +543,16 @@
   function check(chosen) {
     if (R.answered) return;
     var p = cur(), res;
-    if (p.k === 'lab' || p.k === 'gap') { var v = $('nwIn').value; if (!norm(v)) { $('nwIn').focus(); return; } res = cmp(v, p.k === 'lab' ? p.b[1] : p.g.ans); }
+    if (p.k === 'qa') {
+      var ta = $('nwTa'), raw = ta.value;
+      if (!norm(raw)) { ta.focus(); return; }
+      var g = ' ' + raw.toLowerCase().replace(/ae/g, 'ä').replace(/oe/g, 'ö').replace(/ue/g, 'ü').replace(/ss/g, 'ß').replace(/\s+/g, ' ') + ' ', g2 = ' ' + raw.toLowerCase().replace(/\s+/g, ' ') + ' ';
+      R.qaHit = p.q[2].map(function (kp) { return kp[1].test(g) || kp[1].test(g2); });
+      var hits = R.qaHit.filter(Boolean).length;
+      res = { r: hits >= p.q[3] ? 1 : hits > 0 ? 0.5 : 0, note: '' };
+      ta.readOnly = true; ta.classList.add(res.r >= 1 ? 'ok' : res.r > 0 ? 'half' : 'bad');
+    }
+    else if (p.k === 'lab' || p.k === 'gap') { var v = $('nwIn').value; if (!norm(v)) { $('nwIn').focus(); return; } res = cmp(v, p.k === 'lab' ? p.b[1] : p.g.ans); }
     else if (p.k === 'vg') { var vv = String($('nwIn').value).replace(/[^0-9]/g, ''); if (!vv) { $('nwIn').focus(); return; } res = { r: Number(vv) === R.vg[0] * R.vg[1] ? 1 : 0, note: '' }; }
     else if (p.k === 'ord') res = { r: R.ord.err === 0 ? 1 : R.ord.err <= 1 ? 0.5 : 0, note: R.ord.err ? R.ord.err + (R.ord.err === 1 ? ' Fehler' : ' Fehler') + ' unterwegs' : '' };
     else res = { r: R.opts[chosen] === solution(p) ? 1 : 0, note: '' };
@@ -490,6 +567,11 @@
     var fb = $('nwFb'), sol = solution(p), ex = explain(p);
     var head = res.r >= 1 ? pick(['Richtig! ✓', 'Super! ✓', 'Genau! ✓', 'Stark! ✓']) : res.r > 0 ? 'Fast!' : 'Noch nicht.';
     fb.className = 'nw-fb ' + (res.r >= 1 ? 'ok' : res.r > 0 ? 'half' : 'bad');
+    if (p.k === 'qa') {
+      fb.innerHTML = '<b>' + (res.r >= 1 ? head : res.r > 0 ? 'Fast! Da fehlt noch etwas.' : 'Noch nicht.') + '</b><ul class="nw-kp">' + p.q[2].map(function (kp, i) { return '<li>' + (R.qaHit[i] ? '✅ ' : '⬜ ') + esc(kp[0]) + '</li>'; }).join('') + '</ul>' + (p.q[3] < p.q[2].length ? '<span class="nw-small">Nötig: ' + p.q[3] + ' von ' + p.q[2].length + ' Punkten.</span><br>' : '') + '<span class="nw-small"><b>So könntest du antworten:</b> ' + esc(p.q[4]) + '</span>' + (res.r < 1 && firstTime ? '<br><span class="nw-small">Die Frage kommt am Ende noch einmal.</span>' : peeked && firstTime ? '<br><span class="nw-small">Mit Nachschauen geschafft 👍 Am Ende kommt sie noch einmal.</span>' : '') + '<br><button type="button" class="btn primary" data-nw="next">Weiter</button>';
+      fb.hidden = false; var qb = fb.querySelector('[data-nw="next"]'); if (qb) qb.focus({ preventScroll: true });
+      return;
+    }
     fb.innerHTML = '<b>' + head + '</b>' + (res.note ? ' ' + esc(res.note) + '.' : '') + (res.r < 1 && sol && !res.note ? ' Richtig ist: <b>' + esc(sol) + '</b>.' : '') + (ex && (res.r < 1 || p.k === 'vg') ? '<br><span class="nw-small">' + esc(ex) + '</span>' : '') + (res.r < 1 && firstTime ? '<br><span class="nw-small">Die Aufgabe kommt am Ende noch einmal.</span>' : peeked && firstTime ? '<br><span class="nw-small">Mit Nachschauen geschafft 👍 Am Ende kommt sie noch einmal – dann schaffst du sie ohne.</span>' : '') + '<br><button type="button" class="btn primary" data-nw="next">Weiter</button>';
     fb.hidden = false;
     var nb = fb.querySelector('[data-nw="next"]'); if (nb) nb.focus({ preventScroll: true });
@@ -509,6 +591,8 @@
       return;
     }
     if (R.hap) { store('nw-hap-day', dayKey()); }
+    if (R.fit) store('nw-fit-day', dayKey());
+    if (R.warm) store('nw-warm-day', dayKey());
     Object.keys(R.first).forEach(function (id) { var x = S.it[id]; if (x && x.b >= 2 && R.before[id] < 2) up.push(id); });
     var p = pct(S), h = header(R.name, 'geschafft');
     h += '<section class="card voc-card nw-card nw-end"><p class="nw-big-txt">' + (R.ok === n ? '🌟 Alles beim ersten Mal richtig' + esc(kidName(', ')) + '!' : '✅ ' + R.ok + ' von ' + n + ' beim ersten Mal richtig') + '</p>';
@@ -516,8 +600,12 @@
     h += '<button type="button" class="btn primary" data-nw="home">Fertig</button>' + (R.hap ? '<button type="button" class="btn small" data-nw="hap">Noch ein Häppchen (Bonus)</button>' : '') + '</section>';
     host.innerHTML = h; mode = 'end';
     if (R.hap) toast('🔬 NaWi-Häppchen geschafft! Super' + kidName(', ') + '!');
+    if (R.fit) toast('💪 NaWi-Fit-Training geschafft! Stark' + kidName(', ') + '!');
+    if (R.warm) toast('🍀 Aufgewärmt – du bist bereit' + kidName(', ') + '!');
     if (window.LU5Plan) window.LU5Plan();
   }
+  function startFit() { startRound(pickFit(st(), 20), 'NaWi-Fit-Training', false); R.fit = true; }
+  function startWarm() { var it = pickWarm(st(), 8); if (!it.length) { startRound(pickHappchen(st(), 8), 'Aufwärm-Check', false); } else startRound(it, 'Aufwärm-Check', false); R.warm = true; }
 
   /* ---------- Lückentext ---------- */
   function startText(id, withBox) {
@@ -619,6 +707,8 @@
     else if (a === 'lprev') { if (R.ci > 0) { R.ci--; drawLesson(); } }
     else if (a === 'peek') peek();
     else if (a === 'hap') startRound(pickHappchen(st(), 10), 'Tages-Häppchen', true);
+    else if (a === 'fit') startFit();
+    else if (a === 'qa') startRound(shuffle(POOL.filter(function (p) { return p.k === 'qa' && unlocked(p.id); })).slice(0, 10), 'Erklär-Fragen', false);
     else if (a === 'check') check();
     else if (a === 'next') next();
     else if (a === 'text') startText(b.getAttribute('data-t'), b.getAttribute('data-box') !== '0');
@@ -663,6 +753,9 @@
     home: homeTile,
     hap: function () { startRound(pickHappchen(st(), 10), 'Tages-Häppchen', true); },
     doneToday: function () { return store('nw-hap-day') === dayKey() || lernedToday(); },
+    fit: startFit, warm: startWarm,
+    fitDone: function () { return store('nw-fit-day') === dayKey(); },
+    warmDone: function () { return store('nw-warm-day') === dayKey(); },
     pct: function () { return pct(); },
     topic: function (t) {
       if (/^gap(T\d)$/.test(t)) startText(t.slice(3), true);

@@ -932,6 +932,9 @@ body { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: m
 .nw-gin { padding: 4px 8px; margin: 2px 2px; max-width: 100%; font-size: 1rem; }
 .nw-in.ok, .nw-gin.ok { border-color: var(--good); background: var(--good-fill); }
 .nw-in.half, .nw-gin.half { border-color: #C99A00; background: var(--tip-fill); }
+textarea.nw-in { resize: vertical; min-height: 84px; line-height: 1.4; }
+.nw-kp { list-style: none; padding: 0; margin: 6px 0; }
+.nw-kp li { margin: 3px 0; }
 .nw-in.bad, .nw-gin.bad { border-color: var(--bug); background: var(--echt-fill); }
 .nw-sol { font-weight: 700; color: var(--good); margin-right: 6px; }
 .nw-row { display: flex; align-items: center; gap: 8px; color: var(--ink); font-weight: 700; } .nw-row .nw-in { max-width: 160px; }
@@ -4733,11 +4736,21 @@ window.LU5 = (function () {
       } else if (s === 'nw') {
         /* NaWi: jeden Tag ein kurzes Häppchen (ca. 5 Min). Mit Termin: ab 14 Tagen vorher dazu 10 Min üben, ab 4 Tagen eine Probe-HÜ.
            Ohne Termin und wenn morgen etwas anderes geschrieben wird, ist das Häppchen nur Bonus. */
+        if (window.LU5Nw && d === 0 && LU5Nw.warm && new Date().getHours() < 14) {
+          /* Morgen der Überprüfung: kurzer Aufwärm-Check mit dem, was gestern schon geklappt hat */
+          var wDone = LU5Nw.warmDone();
+          items.push({ subj: 'nw', title: 'NaWi: Aufwärm-Check vor der Überprüfung', sub: '8 kurze Aufgaben, die du gestern schon konntest · ca. 5 Min', min: 5, done: wDone, keep: true, lock: true, btn: wDone ? 'Nochmal' : 'Los', act: function () { go('nw'); LU5Nw.warm(); } });
+        }
         if (window.LU5Nw && (d === null || d >= 1)) {
           var hDone = LU5Nw.doneToday(), tmw = up.some(function (t) { return t.d === 1 && t.s !== 'nw'; });
           /* Erst lernen, dann abfragen: solange es neue Etappen gibt, steht hier „Neu lernen“ (eine pro Tag) */
           var nwL = LU5Nw.plan ? LU5Nw.plan(near('nw') ? d : null) : null;
           if (nwL) items.push({ subj: 'nw', title: nwL.title, sub: nwL.sub, min: 5, done: nwL.done, keep: !tmw || near('nw'), btn: nwL.btn, act: function () { go('nw'); LU5Nw.learn(); } });
+          else if (near('nw') && d === 1 && LU5Nw.fit) {
+            /* Tag vor der Überprüfung: große Einheit statt Häppchen (9.12.2026) */
+            var fDone = LU5Nw.fitDone();
+            items.push({ subj: 'nw', title: 'NaWi: Fit-Training für morgen', sub: '20 Aufgaben: Erklär-Fragen, Situationen, was noch nicht sitzt · ca. 15–20 Min · klappt schon ' + LU5Nw.pct() + ' %', min: 15, done: fDone, keep: true, lock: true, btn: fDone ? 'Nochmal' : 'Los', act: function () { go('nw'); LU5Nw.fit(); } });
+          }
           else items.push({ subj: 'nw', title: 'NaWi: Mikroskop-Häppchen', sub: '10 kurze Aufgaben · ca. 5 Min · klappt schon ' + LU5Nw.pct() + ' %', min: 5, done: hDone, keep: !tmw || near('nw'), btn: hDone ? 'Nochmal' : 'Los', act: function () { go('nw'); LU5Nw.hap(); } });
           if (near('nw') && d <= PROBES.nw.from) items = items.concat(probeItems('nw', d, k));
           else if (near('nw') && d <= 14) items.push(minItem('nw', 'NaWi üben', 'Lückentexte, Beschriften, Karteikarten', 10, L.nw || 0, function () { go('nw'); }));
