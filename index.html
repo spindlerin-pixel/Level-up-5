@@ -787,6 +787,10 @@ body { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: m
 .as-in { flex: 1; min-width: 0; font: inherit; font-size: 1.05rem; padding: 10px 12px; min-height: 44px; border: 2px solid var(--line); border-radius: 12px; background: var(--paper); color: var(--ink); }
 .as-code { font-size: 1.15rem; letter-spacing: 0.02em; user-select: all; }
 #asMsg { font-weight: 700; } #asMsg.bad { color: var(--echt); }
+.plan-opt-wed { display: block; margin-top: 10px; padding: 10px 12px; border-radius: 14px; background: rgba(120, 110, 230, 0.12); border-left: 6px solid #8E7CF0; color: var(--ink); font-weight: 500; line-height: 1.45; }
+.plan-opt-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.plan-opt-btn { appearance: none; cursor: pointer; text-align: left; padding: 8px 12px; border-radius: 12px; border: 2px solid #8E7CF0; background: var(--surface); color: var(--ink); font: inherit; }
+.plan-opt-btn small { display: block; color: var(--ink-soft); font-size: .85rem; }
 .plan-catch { display: block; margin-top: 8px; padding: 10px 12px; border-radius: 14px; background: rgba(255, 170, 40, 0.16); border-left: 6px solid #F29B38; color: var(--ink); font-weight: 500; line-height: 1.45; }
 .plan-why { display: block; margin-top: 2px; font-weight: 700; }
 .vdot.ok { background: var(--good-fill); border-color: var(--good); }
@@ -4897,6 +4901,17 @@ window.LU5 = (function () {
     })();
     /* Mittwoch: Schule bis 15:30 und Hausaufgaben – kein zusätzliches Lernen, alles nur als Bonus */
     if (restDay) { extra = items.filter(function (x) { return !x.done; }).concat(extra); items = items.filter(function (x) { return x.done; }); }
+    /* Mittwoch vor einem Test (Wunsch 9.12.2026): weiter frei, aber ein freundlicher, rein freiwilliger Vorschlag für den Abend – höchstens ca. 20 Min */
+    var optSug = [];
+    if (restDay) {
+      if (near('voc') && D.voc <= 2 && window.LU5Voc) {
+        var vx = items.concat(extra).filter(function (x) { return x.subj === 'voc' || (x.parts && x.parts.some(function (p) { return p.subj === 'voc'; })); })[0];
+        var vAct = vx ? (vx.parts ? vx.parts.filter(function (p) { return p.subj === 'voc'; })[0].act : vx.act) : function () { go('voc'); };
+        optSug.push({ title: '🇬🇧 Vokabeln für ' + (D.voc === 1 ? 'morgen' : 'übermorgen'), sub: 'ca. 15 Min', act: vAct, opt: true });
+      }
+      if (near('nw') && D.nw <= 2 && window.LU5Nw) optSug.push({ title: '🔬 NaWi-Häppchen', sub: '10 kurze Aufgaben · ca. 5 Min', act: function () { go('nw'); LU5Nw.hap(); }, opt: true });
+      optSug.forEach(function (x) { extra.push(x); });
+    }
     /* Tausch-Joker: einmal am Tag eine Aufgabe gegen eine andere tauschen.
        Nicht tauschbar: die erste (wichtigste) Aufgabe, die Vokabeln und alles für eine Arbeit/HÜ in den nächsten 7 Tagen. */
     var swap = store('plan-swap'); if (!swap || swap.day !== k) swap = null;
@@ -4950,7 +4965,7 @@ window.LU5 = (function () {
     var all = items.length && done === items.length;
     $('planBox').classList.toggle('all', !!all);
     if (restDay && !items.length) { $('planCount').textContent = '🌙'; $('planRing').style.setProperty('--p', 100); $('planRing').querySelector('span').textContent = 'frei'; }
-    $('planSum').innerHTML = restDay && !items.length ? 'Mittwoch: Schule bis 15:30 und Hausaufgaben – heute gibt es kein Zusatz-Lernen. Erhol dich gut!' : all ? '' : items.length + ' Aufgaben · noch etwa ' + mins + ' Minuten. Die erste ist am wichtigsten.' + (why ? ' <span class="plan-why">' + why + '</span>' : '') + (catchMsg.length ? '<span class="plan-catch">🚀 <b>Aufhol-Modus' + esc(kidName(', ')) + ':</b> ' + catchMsg.join(' ') + ' Was nicht so dringend ist, wandert dafür in den Bonus. Du packst das – jede Runde bringt dich näher an die 1!</span>' : '') + (canSwap ? ' <span class="plan-why">🔄 Dein Joker: Eine Aufgabe darfst du heute gegen eine andere tauschen – tippe auf ⇄.</span>' : swapInfo ? ' <span class="plan-why">' + esc(swapInfo) + (swap.undo !== false ? ' <button type="button" class="linkbtn" id="swapUndo">Rückgängig</button>' : '') + '</span>' : '');
+    $('planSum').innerHTML = restDay && !items.length ? 'Mittwoch: Schule bis 15:30 und Hausaufgaben – heute gibt es kein Zusatz-Lernen. Erhol dich gut!' + (optSug.length ? '<span class="plan-opt-wed">🌙 <b>Ganz freiwillig' + esc(kidName(', ')) + ':</b> Wenn du heute Abend noch Lust und Energie hast, wäre das ein schöner Extra-Schub für ' + (optSug.length > 1 ? 'die nächsten Tage' : 'morgen') + ' – muss aber nicht sein!<span class="plan-opt-btns">' + extra.map(function (x, j) { return x.opt ? '<button type="button" class="plan-opt-btn" data-plan="' + (items.length + j) + '"><b>' + esc(x.title) + '</b><small>' + esc(x.sub) + '</small></button>' : ''; }).join('') + '</span></span>' : '') : all ? '' : items.length + ' Aufgaben · noch etwa ' + mins + ' Minuten. Die erste ist am wichtigsten.' + (why ? ' <span class="plan-why">' + why + '</span>' : '') + (catchMsg.length ? '<span class="plan-catch">🚀 <b>Aufhol-Modus' + esc(kidName(', ')) + ':</b> ' + catchMsg.join(' ') + ' Was nicht so dringend ist, wandert dafür in den Bonus. Du packst das – jede Runde bringt dich näher an die 1!</span>' : '') + (canSwap ? ' <span class="plan-why">🔄 Dein Joker: Eine Aufgabe darfst du heute gegen eine andere tauschen – tippe auf ⇄.</span>' : swapInfo ? ' <span class="plan-why">' + esc(swapInfo) + (swap.undo !== false ? ' <button type="button" class="linkbtn" id="swapUndo">Rückgängig</button>' : '') + '</span>' : '');
     $('planSum').hidden = !!all && !restDay;
     planActs = items.map(function (x) { return x.act; });
     extra.forEach(function (x) { planActs.push(x.act); });
@@ -4968,7 +4983,7 @@ window.LU5 = (function () {
     swapItemsRef = items;
     var ub = $('swapUndo'); if (ub) ub.onclick = function () { localStorage.removeItem('plan-swap'); swapOpen = null; renderPlan(); };
     var bh = all ? '<p class="plan-yay">⭐ Tagesplan geschafft' + esc(kidName(', ')) + '! Alles Weitere ist Bonus.</p>' : '';
-    var bl = extra.map(function (x, j) { return '<button type="button" class="linkbtn" data-plan="' + (items.length + j) + '">' + esc(x.title) + '</button>'; }).concat(bonus.map(function (b) { return '<button type="button" class="linkbtn" data-go="' + b[1] + '">' + b[0] + '</button>'; }));
+    var bl = extra.map(function (x, j) { if (x.opt) return ''; return '<button type="button" class="linkbtn" data-plan="' + (items.length + j) + '">' + esc(x.title) + '</button>'; }).filter(Boolean).concat(bonus.map(function (b) { return '<button type="button" class="linkbtn" data-go="' + b[1] + '">' + b[0] + '</button>'; }));
     if (bl.length) bh += '<span>Bonus, wenn du noch Lust hast: ' + bl.join(' · ') + '</span>';
     $('planBonus').innerHTML = bh; $('planBonus').hidden = !bh;
     if (all && !L.plan) { L.plan = 1; logCache[k] = L; flushLog(); toast('⭐ Tagesplan geschafft! Super' + kidName(', ') + '!'); renderWeek(); }
