@@ -595,6 +595,7 @@
     }
     if (R.hap) { store('nw-hap-day', dayKey()); }
     if (R.fit) store('nw-fit-day', dayKey());
+    if (R.fit) { var fc = store('nw-fit-n'); if (!fc || fc.d !== dayKey()) fc = { d: dayKey(), n: 0 }; fc.n++; store('nw-fit-n', fc); }
     if (R.warm) store('nw-warm-day', dayKey());
     Object.keys(R.first).forEach(function (id) { var x = S.it[id]; if (x && x.b >= 2 && R.before[id] < 2) up.push(id); });
     var p = pct(S), h = header(R.name, 'geschafft'), boost = testBoost(), fr = n ? Math.round(R.ok / n * 100) : 0;
@@ -759,6 +760,7 @@
     doneToday: function () { return store('nw-hap-day') === dayKey() || lernedToday(); },
     fit: startFit, warm: startWarm,
     fitDone: function () { return store('nw-fit-day') === dayKey(); },
+    fitCount: function () { var fc = store('nw-fit-n'); return fc && fc.d === dayKey() ? fc.n : (store('nw-fit-day') === dayKey() ? 1 : 0); },
     warmDone: function () { return store('nw-warm-day') === dayKey(); },
     pct: function () { return pct(); },
     topic: function (t) {
