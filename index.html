@@ -4749,7 +4749,7 @@ window.LU5 = (function () {
           else if (near('nw') && d === 1 && LU5Nw.fit) {
             /* Tag vor der Überprüfung: große Einheit statt Häppchen (9.12.2026) */
             var fDone = LU5Nw.fitDone();
-            items.push({ subj: 'nw', title: 'NaWi: Fit-Training für morgen', sub: '20 Aufgaben: Erklär-Fragen, Situationen, was noch nicht sitzt · ca. 15–20 Min · klappt schon ' + LU5Nw.pct() + ' %', min: 15, done: fDone, keep: true, lock: true, btn: fDone ? 'Nochmal' : 'Los', act: function () { go('nw'); LU5Nw.fit(); } });
+            items.push({ subj: 'nw', title: 'NaWi: Fit-Training für morgen', sub: '20 Aufgaben · ca. 15–20 Min · klappt schon ' + LU5Nw.pct() + ' % · Ziel: 90 % 🎯 · bis morgen zählt jede richtige Antwort sofort voll', min: 15, done: fDone, keep: true, lock: true, btn: fDone ? 'Nochmal' : 'Los', act: function () { go('nw'); LU5Nw.fit(); } });
           }
           else items.push({ subj: 'nw', title: 'NaWi: Mikroskop-Häppchen', sub: '10 kurze Aufgaben · ca. 5 Min · klappt schon ' + LU5Nw.pct() + ' %', min: 5, done: hDone, keep: !tmw || near('nw'), btn: hDone ? 'Nochmal' : 'Los', act: function () { go('nw'); LU5Nw.hap(); } });
           if (near('nw') && d <= PROBES.nw.from) items = items.concat(probeItems('nw', d, k));

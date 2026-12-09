@@ -291,7 +291,10 @@
   }
   function safe(x) { return x && x.b >= 2; }
   /* „Klappt schon“: einmal richtig zählt halb, sicher (an zwei Tagen richtig) ganz */
-  function score(x) { return x ? Math.min(x.b || 0, 2) / 2 : 0; }
+  /* Ausnahme bis zur NaWi-Überprüfung (Wunsch 9.12.2026): einmal ohne Hilfe richtig zählt schon voll – motivierender.
+     Nach dem Termin gilt wieder: erst an zwei Tagen richtig = ganz. */
+  function testBoost() { try { var t = (JSON.parse(localStorage.getItem('lern-einstellungen') || '{}') || {}).nwDate; return !!t && dayKey() <= t; } catch (e) { return false; } }
+  function score(x) { if (!x) return 0; if (testBoost()) return (x.b || 0) >= 1 ? 1 : 0; return Math.min(x.b || 0, 2) / 2; }
   function pct(S) { S = S || st(); var n = 0; POOL.forEach(function (p) { n += score(S.it[p.id]); }); return Math.round(n / POOL.length * 100); }
   function areaStats(S) {
     var A = [['Bauteile benennen', function (p) { return lessonOf(p.id) <= 2; }],
@@ -594,10 +597,11 @@
     if (R.fit) store('nw-fit-day', dayKey());
     if (R.warm) store('nw-warm-day', dayKey());
     Object.keys(R.first).forEach(function (id) { var x = S.it[id]; if (x && x.b >= 2 && R.before[id] < 2) up.push(id); });
-    var p = pct(S), h = header(R.name, 'geschafft');
+    var p = pct(S), h = header(R.name, 'geschafft'), boost = testBoost(), fr = n ? Math.round(R.ok / n * 100) : 0;
     h += '<section class="card voc-card nw-card nw-end"><p class="nw-big-txt">' + (R.ok === n ? '🌟 Alles beim ersten Mal richtig' + esc(kidName(', ')) + '!' : '✅ ' + R.ok + ' von ' + n + ' beim ersten Mal richtig') + '</p>';
     h += '<div class="nw-prog"><span class="nw-ring" style="--p:' + p + '"><b>' + p + ' %</b></span><span><b>Klappt schon: ' + p + ' %</b>' + (up.length ? '<br>📈 ' + up.length + (up.length === 1 ? ' Aufgabe ist' : ' Aufgaben sind') + ' heute neu „sicher“ geworden.' : '') + '</span></div>';
-    h += '<button type="button" class="btn primary" data-nw="home">Fertig</button>' + (R.hap ? '<button type="button" class="btn small" data-nw="hap">Noch ein Häppchen (Bonus)</button>' : '') + '</section>';
+    if (boost) h += '<p class="nw-say">' + (p >= 90 ? '🏆 ' + p + ' % – du bist bereit für die Überprüfung! Du weißt, wie das Mikroskop funktioniert, nicht nur die Lücken.' : p >= 75 ? '🚀 ' + p + ' % – fast geschafft! Noch eine Runde, dann bist du bei 90 %.' : '💪 Jede Runde bringt dich nach oben. Was heute falsch war, kommt beim nächsten Mal wieder – und dann klappt es.') + (R.fit || R.warm ? ' Beim ersten Versuch richtig: ' + fr + ' %.' : '') + '</p>';
+    h += '<button type="button" class="btn primary" data-nw="home">Fertig</button>' + (R.fit && p < 90 ? '<button type="button" class="btn small" data-nw="fit">Noch eine Runde Fit-Training</button>' : '') + (R.hap ? '<button type="button" class="btn small" data-nw="hap">Noch ein Häppchen (Bonus)</button>' : '') + '</section>';
     host.innerHTML = h; mode = 'end';
     if (R.hap) toast('🔬 NaWi-Häppchen geschafft! Super' + kidName(', ') + '!');
     if (R.fit) toast('💪 NaWi-Fit-Training geschafft! Stark' + kidName(', ') + '!');
