@@ -237,7 +237,7 @@
   var PRAISE = ['Super!', 'Richtig!', 'Klasse!', 'Genau!', 'Stark!', 'Prima!', 'Spitze!'];
   function resolve(ok, half) {
     var q = run.qs[run.i], v = ok ? (half ? 0.5 : 1) : 0;
-    run.score += v; run.resolved = true; rec(q.area, v);
+    run.score += v; run.resolved = true; rec(q.area, v); if (v > 0 && window.LU5Pts) LU5Pts.add(1);
     run.fb = ok ? { c: 'good', t: pick(PRAISE) + (half ? ' Im zweiten Versuch geschafft.' : ''), x: q.ex } : { c: 'bad', t: 'Nicht schlimm!', x: (q.type === 'order' ? 'Richtig ist: ' + q.ans.join(' → ') + '. ' : q.type === 'gap' ? 'Richtig ist: <b>' + esc(q.ans[0]) + '</b>. ' : '') + q.ex };
     renderQ();
   }

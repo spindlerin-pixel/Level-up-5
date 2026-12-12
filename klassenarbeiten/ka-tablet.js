@@ -687,6 +687,7 @@
     db.res[cur.id].push({ d: r.when, p: sc.pts, m: sc.max, g: sc.grade, s: r.secs || 0, tp: topicPts(cur, sc) });
     while (db.res[cur.id].length > 20) db.res[cur.id].shift();
     saveNow();
+    if (window.LU5Pts) LU5Pts.add([15, 10, 6, 3, 2, 2][Math.max(1, Math.min(6, sc.grade)) - 1] || 2, 'Probe mit Note ' + sc.grade);
     mode = 'result';
     renderResult(true);
     window.scrollTo(0, 0);

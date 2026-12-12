@@ -557,7 +557,7 @@
     var g = grade(q);
     R.answered = true;
     var id = it.s.id, firstTime = !it.again, peeked = !!R.peeked[id];
-    if (firstTime) { R.first[id] = g.r; if (peeked && g.r >= 1) seen(id, R.S); else rate(id, g.r, R.S); save(R.S); if (g.r >= 1) R.ok++; }
+    if (firstTime) { R.first[id] = g.r; if (peeked && g.r >= 1) seen(id, R.S); else rate(id, g.r, R.S); save(R.S); if (g.r >= 1) { R.ok++; if (window.LU5Pts) LU5Pts.add(1); } }
     if ((g.r < 1 || peeked) && firstTime) R.items.push({ s: it.s, q: gen(it.s), again: true });
     host.querySelectorAll('[data-muo],[data-mug2],[data-mukit],[data-mu="bundo"],[data-mu="bclear"]').forEach(function (b) { b.disabled = true; });
     host.querySelectorAll('[data-muo]').forEach(function (b) { var i = +b.getAttribute('data-muo'); if (q.opts[i] === q.sol) b.classList.add('ok'); else if (i === q.osel) b.classList.add('bad'); });

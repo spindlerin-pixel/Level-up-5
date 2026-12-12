@@ -562,7 +562,7 @@
     R.answered = true;
     var firstTime = !(p.id in R.first);
     var peeked = !!R.peeked[p.id];
-    if (firstTime) { R.first[p.id] = res.r; if (peeked && res.r >= 1) seen(p.id, R.S); else rate(p.id, res.r, R.S); save(R.S); if (res.r >= 1) R.ok++; }
+    if (firstTime) { R.first[p.id] = res.r; if (peeked && res.r >= 1) seen(p.id, R.S); else rate(p.id, res.r, R.S); save(R.S); if (res.r >= 1) { R.ok++; if (window.LU5Pts) LU5Pts.add(1); } }
     if ((res.r < 1 || peeked) && firstTime) R.items.push(p); /* kommt am Ende der Runde noch einmal */
     document.querySelectorAll('[data-nwo]').forEach(function (b) { b.disabled = true; if (R.opts && R.opts[+b.getAttribute('data-nwo')] === solution(p)) b.classList.add('ok'); else if (+b.getAttribute('data-nwo') === chosen) b.classList.add('bad'); });
     if ($('nwIn')) { $('nwIn').readOnly = true; $('nwIn').classList.add(res.r >= 1 ? 'ok' : res.r > 0 ? 'half' : 'bad'); }

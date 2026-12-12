@@ -118,7 +118,7 @@
   function submit() {
     var f = parseInt($('dkF').value, 10); if (isNaN(f) || f < 0) return;
     var w = ($('dkW').value || '').trim(), n = grade(f), db = load();
-    (db[curId] = db[curId] || []).push({ d: Date.now(), day: dayKey(), f: f, n: n, w: w }); db[curId] = db[curId].slice(-10); save(db);
+    (db[curId] = db[curId] || []).push({ d: Date.now(), day: dayKey(), f: f, n: n, w: w }); db[curId] = db[curId].slice(-10); save(db); if (window.LU5Pts) LU5Pts.add([15, 10, 6, 3, 2, 2][n - 1] || 2, 'Diktat');
     var msg = n <= 2 ? 'Super gemacht! ' : n === 3 ? 'Gut! Mit den Fehlerwörtern wird es noch besser. ' : 'Dranbleiben – jedes Diktat macht dich sicherer. ';
     box.innerHTML = '<p class="voc-grade"><span>' + n + '</span>Note im Übungsdiktat (' + GW[n] + ')</p><p>' + f + ' Fehler.</p><p class="voc-how">' + msg + (w ? '<b>Schreib diese Wörter 3× ins Heft:</b> ' + esc(w) : 'Schreib jedes Fehlerwort 3× richtig ins Heft und sag die Regel dazu.') + '</p><p class="note">Notenschlüssel: 0–1 Fehler = 1 · 2–3 = 2 · 4–6 = 3 · 7–9 = 4 · 10–12 = 5 · ab 13 = 6 (übliche Staffel, die Lehrerin kann anders werten).</p><div class="voc-row"><button type="button" class="btn primary" data-dk-list="1">Zur Übersicht</button></div>';
     if (window.LU5Plan) window.LU5Plan();
@@ -234,7 +234,7 @@
   function tSubmit() {
     tCollect(); clearTimeout(T.timer); try { speechSynthesis.cancel(); } catch (e) {}
     var d = T.d, ev = evaluate(d, T.inputs), db = load();
-    (db[d.id] = db[d.id] || []).push({ d: Date.now(), day: dayKey(), f: ev.f, n: ev.n, w: ev.words.join(', '), app: 1 }); db[d.id] = db[d.id].slice(-10); save(db);
+    (db[d.id] = db[d.id] || []).push({ d: Date.now(), day: dayKey(), f: ev.f, n: ev.n, w: ev.words.join(', '), app: 1 }); db[d.id] = db[d.id].slice(-10); save(db); if (window.LU5Pts) LU5Pts.add([15, 10, 6, 3, 2, 2][ev.n - 1] || 2, 'Diktat');
     addWords(ev.words, d);
     T = null; mode = 'result';
     var h = '<p class="voc-grade"><span>' + ev.n + '</span>Note im Übungsdiktat (' + GW[ev.n] + ')</p>';
