@@ -1273,6 +1273,7 @@ button.nw-pathb { cursor: pointer; }
 .st-list b { text-align: right; }
 .st-old { margin-top: 8px; font-size: .88rem; } .st-old summary { cursor: pointer; color: var(--ink-soft); }
 .st-subj.m { border-color: #1FA69A; } .st-subj.e { border-color: #2A4FD6; } .st-subj.d { border-color: #E0A800; } .st-subj.o { border-color: rgba(128,128,128,.4); }
+.arch-box { order: 999; grid-column: 1 / -1; margin: 4px 0 0; padding: 10px 14px; border-radius: 14px; background: var(--muted-fill); font-size: .9rem; color: var(--ink-soft); }
 .st-legend { margin: 10px 0 0; font-size: .8rem; color: var(--ink-soft); }
 .fleiss { margin: 10px 0 0; padding: 10px 12px; border-radius: 14px; background: #FFF4D6; color: #3A2A00; font-size: .95rem; }
 .fleiss b { color: #3A2A00; }
@@ -1468,6 +1469,7 @@ button.nw-pathb { cursor: pointer; }
       <span class="subj-status"><b id="relMin">0 Min</b><span id="relTileState"></span></span>
       <div class="subj-acts"><button type="button" class="subj-go" data-go="rel">Religion üben</button></div>
     </div>
+    <p class="arch-box" id="archBox" hidden></p>
   </section>
 
   <section class="week" aria-label="Diese Woche">
@@ -1494,6 +1496,7 @@ button.nw-pathb { cursor: pointer; }
           <p>✅ <b>Verbunden.</b> Der Lernstand wird automatisch abgeglichen.</p>
           <p>Verbindungs-Wort für weitere Geräte: <b class="as-code" id="asCode"></b> <button type="button" class="btn small" id="asShare">Teilen</button></p>
           <p class="voc-note" id="asLast"></p>
+          <p>📊 <a id="asReport" href="#" target="_blank" rel="noopener"><b>Wochenbericht öffnen</b></a> – Lernstand, Übungszeit und was noch wackelt. Tipp: Link als Lesezeichen speichern.</p>
           <div class="voice-row"><button type="button" class="btn small" id="asNow">Jetzt abgleichen</button><button type="button" class="btn small" id="asLeave">Verbindung trennen</button></div>
         </div>
         <p id="asMsg" role="status"></p>
@@ -4472,7 +4475,7 @@ window.LU5 = (function () {
       } catch (x) {}
     }, 6000);
     setTimeout(home, 0);
-    return { add: add, home: home, total: function () { return loadPts().total; } };
+    return { add: add, home: home, total: function () { return loadPts().total; }, rank: function () { return RANKS[rankIdx(loadPts().total)].n; } };
   })();
   function render() {
     renderChrome();
@@ -4980,7 +4983,7 @@ window.LU5 = (function () {
     var up = T.filter(function (t) { return t.d !== null && t.d >= 1; }).sort(function (a, b) { return a.d - b.d; });
     var todayT = T.filter(function (t) { return t.d === 0; });
     var focus = up[0] || null, D = {}; T.forEach(function (t) { D[t.s] = t.d; });
-    var items = [], bonus = [], extraFit = null, mathProbe = false;
+    var items = [], bonus = [], mathProbe = false;
     function near(s) { return D[s] !== null && D[s] >= 1; }
     var busy = focus && focus.d <= 3;
     var RT = routineFor(now), calmPeriod = !up.some(function (t) { return t.d <= 14; });
@@ -4997,22 +5000,11 @@ window.LU5 = (function () {
       var d = D[s];
       if (s === 'mu') {
         /* Musik: erst die Etappen (Tempo nach Testtermin), dann Häppchen, ab 4 Tagen vorher Probe-Tests */
-        if (window.LU5Mu && (d === null || d >= 1)) {
+        if (window.LU5Mu && d !== null && d >= 1) { /* ohne Termin archiviert */
           LU5Mu.planItems(d).forEach(function (x) {
             var a = x.a;
             items.push({ subj: 'mu', title: x.title, sub: x.sub, min: x.min, done: x.done, btn: x.btn, keep: near('mu') && d <= 7, act: function () { go('mu'); LU5Mu.run(a); } });
           });
-        }
-      } else if (s === 'rel' && false) {
-        /* Religion ist aus dem Lernplan genommen (Dez. 2026) – Glaubensbekenntnis nicht mehr im Tagesplan */
-        /* Religion: Glaubensbekenntnis – eine Etappe pro Tag, dann Generalprobe (Ziel: sitzt nach 4–5 Tagen), danach kurz fit halten */
-        if (window.LU5Rel && (d === null || d >= 1)) {
-          var rp = LU5Rel.plan();
-          if (rp) {
-          rp.subj = 'rel'; rp.keep = rp.phase !== 'fit' || (near('rel') && d <= 7); rp.lock = rp.keep;
-          rp.act = function () { go('rel'); LU5Rel.go(); };
-          items.push(rp);
-          } else bonus.push(['Religion: Glaubensbekenntnis', 'rel']);
         }
       } else if (s === 'nw') {
         /* NaWi: jeden Tag ein kurzes Häppchen (ca. 5 Min). Mit Termin: ab 14 Tagen vorher dazu 10 Min üben, ab 4 Tagen eine Probe-HÜ.
@@ -5022,7 +5014,7 @@ window.LU5 = (function () {
           var wDone = LU5Nw.warmDone();
           items.push({ subj: 'nw', title: 'NaWi: Aufwärm-Check vor der Überprüfung', sub: '8 kurze Aufgaben, die du gestern schon konntest · ca. 5 Min', min: 5, done: wDone, keep: true, lock: true, btn: wDone ? 'Nochmal' : 'Los', act: function () { go('nw'); LU5Nw.warm(); } });
         }
-        if (window.LU5Nw && (d === null || d >= 1)) {
+        if (window.LU5Nw && d !== null && d >= 1) { /* ohne Termin archiviert (Wunsch 12.12.2026) */
           var hDone = LU5Nw.doneToday(), tmw = up.some(function (t) { return t.d === 1 && t.s !== 'nw'; });
           /* Erst lernen, dann abfragen: solange es neue Etappen gibt, steht hier „Neu lernen“ (eine pro Tag) */
           var nwL = LU5Nw.plan ? LU5Nw.plan(near('nw') ? d : null) : null;
@@ -5047,10 +5039,11 @@ window.LU5 = (function () {
           });
         }
       } else if (s === 'de' && near('de') && d <= 14) {
-        /* Merksätze jeden Tag kurz, ab 5 Tagen vorher dazu eine Probe-HÜ */
-        var mDone = store('de-merk-day') === k;
-        items.push({ subj: 'de', title: 'Deutsch: Merksätze lange Vokale', sub: 'Regel 5 bis 8 wie im Heft · 10 kurze Aufgaben · ca. 5 Min', min: 5, done: mDone, keep: true, btn: mDone ? 'Nochmal' : 'Los', act: function () { go('de'); if (window.LU5De) LU5De.topic('merk'); } });
-        if (d <= PROBES.de.from) items = items.concat(probeItems('de', d, k));
+        /* Nächste Deutsch-Arbeit: Sachtexte (Stand 12.12.2026). Die alten Probe-HÜs zu langen Vokalen passen nicht mehr. */
+        if (window.LU5Sach) {
+          var sp2 = LU5Sach.plan();
+          items.push({ subj: 'de', title: sp2.title, sub: sp2.sub + ' · für die Deutsch-Arbeit', min: sp2.min, done: sp2.done, keep: true, btn: sp2.btn, act: function () { go('de'); sp2.go(); } });
+        }
       } else if (s === 'de' || s === 'ek') {
         if (near(s) && d <= PROBES[s].from) items = items.concat(probeItems(s, d, k));
         else if (near(s) && d <= 14) items.push(minItem(s, SUBJ_NAME[s] + ' üben', s === 'de' ? 'Rechtschreib-Detektiv' : 'Karteikarten und Übungen', 10, L[s] || 0, function () { go(s); }));
@@ -5088,10 +5081,11 @@ window.LU5 = (function () {
         } else if (calmPeriod && (RT.math || !RT.ferien) && window.LU5Math) {
           /* Wochenrhythmus: erst Potenzieren, bis es zu ca. 80 % sitzt – danach der Mathe-Fit-Mix (Potenzen + schriftlich + Vorrang) */
           var mst = LU5Math.stand ? LU5Math.stand() : [], potP = mst.length ? mst[0].p : null, potTopic = potP === null || potP < 80 ? 'pot' : 'mfit';
-          var mShort = !RT.math; /* Deutsch-Tag: Mathe nur als kurze Runde – aber fest im Plan */
+          var mShort = !RT.math; /* Deutsch-Tag: Mathe nur als freiwillige Kurzrunde im Bonus */
           var mIt = minItem('math', RT.ferien ? 'Mathe: kurz aufwärmen für den Schulstart' : (mShort ? 'Mathe-Kurzrunde: ' : 'Mathe: ') + (potTopic === 'pot' ? 'Potenzieren' : 'Potenzen & schriftlich'), (potTopic === 'pot' ? 'Buch S. 72–73 · klappt schon ' + (potP === null ? '0' : potP) + ' %' : 'Gemischt, mit Rechenweg') + (mShort ? ' · eine Runde' : ''), RT.ferien || mShort ? 5 : 10, L.math || 0, function () { go('math'); if (window.LU5Math) LU5Math.topic(potTopic); });
           var mrd = store('m-round-day'); if (mrd && mrd.day === k && /^(pot|mfit|potv|potq|pot10|schrift)$/.test(mrd.topic)) { mIt.done = true; mIt.btn = 'Nochmal'; }
-          mIt.keep = true; items.push(mIt);
+          if (mShort) { mIt.bonusOnly = true; mIt.keep = false; } else mIt.keep = true;
+          items.push(mIt);
         }
       } else if (s === 'voc') {
         /* Englisch-Vokabeln: EIN Eintrag pro Tag. Darin nacheinander: fällige Wörter → (kurz vor dem Test) Generalprobe → Wackelwörter festigen → ruhige Tage: alte Wörter.
@@ -5101,7 +5095,7 @@ window.LU5 = (function () {
         var calmE = !up.some(function (t) { return t.d >= 0 && t.d <= 4 && t.s !== 'voc'; });
         var vp = LU5Voc.plan({ testIn: near('voc') ? d : null, weekend: wkE, calm: calmE });
         /* Vor dem Vokabeltest: solange neue Wörter dazukommen (bis 6 Tage vorher) und am Wochenende 20 Min, danach 15 Min festigen */
-        var vMin = near('voc') ? (wkE || d >= 6 ? 20 : 15) : RT.ferien ? 10 : (wkE || calmE ? 15 : 10);
+        var vMin = near('voc') ? 15 : 10; /* Wunsch 12.12.2026: Tagesplan höchstens ca. 30 Min */
         var vIt = minItem('voc', vp.title, vp.sub, vMin, vs, function () { go('voc'); if (vp.go) vp.go(); });
         if (vp.done) { vIt.done = true; vIt.btn = 'Nochmal'; }
         vIt.keep = true;
@@ -5111,7 +5105,8 @@ window.LU5 = (function () {
            Die App sucht selbst aus, wo es am meisten hakt (niedrigster Lernstand), und nimmt das täglich dran, bis es sitzt. */
         if (window.LU5Fit && !near('en')) {
           var fit = LU5Fit.today();
-          items.push({ subj: 'en', title: 'Englisch: Grammatik-Booster', sub: fit.sub + ' · ' + fit.n + ' Aufgaben · ca. ' + fit.min + ' Min', min: fit.min, done: fit.done, keep: true, lock: true, btn: fit.done ? 'Nochmal' : 'Los', act: function () { if (window.LU5) LU5.startEn('fit'); } });
+          /* fest im Plan – nur in der Woche vor einer Arbeit hat die Vorbereitung Vorrang, dann rutscht der Booster notfalls in den Bonus (max. 30 Min) */
+          items.push({ subj: 'en', title: 'Englisch: Grammatik-Booster', sub: fit.sub + ' · ' + fit.n + ' Aufgaben · ca. ' + fit.min + ' Min', min: fit.min, done: fit.done, keep: true, lock: !up.some(function (t) { return t.d <= 7; }), btn: fit.done ? 'Nochmal' : 'Los', act: function () { if (window.LU5) LU5.startEn('fit'); } });
         }
         if (near('en') && d <= PROBES.en.from) items = items.concat(probeItems('en', d, k));
         else if (near('en') && d <= 14) items.push(minItem('en', 'Englisch üben', 'Grammatik und Sätze', 10, Math.max(0, (L.en || 0) - (L.voc || 0)), function () { go('en'); }));
@@ -5120,8 +5115,11 @@ window.LU5 = (function () {
     /* Deutsch im Wochenrhythmus: Sachtexte (neu aus dem Heft) */
     if (calmPeriod && (RT.de || !RT.ferien) && window.LU5Sach && !(D.de !== null && D.de >= 0) && !(D.dik !== null && D.dik >= 0)) {
       var sp = LU5Sach.plan();
-      items.push({ subj: 'de', ts: 'de', title: sp.title, sub: sp.sub, min: RT.ferien || !RT.de ? 8 : sp.min, done: sp.done, keep: true, btn: sp.btn, act: function () { go('de'); sp.go(); } });
+      items.push({ subj: 'de', ts: 'de', title: sp.title, sub: sp.sub, min: RT.ferien || !RT.de ? 8 : sp.min, done: sp.done, keep: !!RT.de, bonusOnly: !RT.de, btn: sp.btn, act: function () { go('de'); sp.go(); } });
     }
+    /* Ferien: Mathe und (an Grammatik-Tagen) Deutsch als freiwilliger Bonus */
+    if (RT.ferien && !RT.math) bonus.push(['Mathe', 'math']);
+    if (RT.ferien && !RT.de) bonus.push(['Deutsch', 'de']);
     /* ---------- Aufhol-Modus (Wunsch 9.12.2026) ----------
        Bis 5 Tage vor einem Test vergleicht die App den Lernstand mit dem Soll (am Tag vorher 90 %, pro Tag früher 10 % weniger; Vokabeln 95 %).
        Liegt er deutlich darunter, kommen Extra-Runden dazu – fest im Plan und mit Erklärung. Mittwochs (Schule bis 15:30) bleibt es beim Ruhetag. */
@@ -5147,14 +5145,20 @@ window.LU5 = (function () {
     var load = 0;
     up.forEach(function (t) { var w = (t.s === 'math' || t.s === 'en') ? 2 : 1, u = t.d <= 2 ? 3 : t.d <= 4 ? 2 : t.d <= 7 ? 1 : t.d <= 14 ? 0.4 : 0; load += w * u; });
     var wkend = now.getDay() === 0 || now.getDay() === 6;
-    var budget = load < 1 ? (RT.ferien ? 20 : 30) : load < 3 ? 30 : load < 6 ? 35 : 45;
-    if (wkend && load >= 1) budget += 10;
+    /* Wunsch 12.12.2026: Der Tagesplan bleibt bei höchstens ca. 30 Minuten (Ferien ca. 25). Was nicht hineinpasst, wird freiwilliger Bonus. */
+    var budget = RT.ferien && load < 1 ? 25 : 30;
     /* Mittwoch: normalerweise Schule bis 15:30 – Ausnahmen (kein Nachmittagsunterricht) zählen als normaler Lerntag */
     var NO_REST = ['2026-12-02'];
     var restDay = (now.getDay() === 3 && NO_REST.indexOf(k) === -1 && !isFerien(k)) || isFree(k);
-    var why = load < 1 ? (RT.ferien ? '🎄 Ferien-Plan: kurz und gemütlich – Vokabeln und Grammatik jeden Tag, so bleibt alles im Kopf.' : 'Dein Wochenrhythmus: jeden Tag Englisch (Vokabeln + Grammatik), Mathe und Deutsch – alles zählt, nichts ist Bonus. Jede richtige Antwort bringt Robo-Punkte! 🤖') : wkend && load >= 3 ? 'Wochenende vor den Arbeiten: heute etwas mehr.' : load >= 6 ? 'Viele Arbeiten stehen an: heute etwas mehr.' : '';
-    /* Wunsch von Giuli (12.12.2026): Es gibt keinen Bonus mehr – alles, was die App plant, ist fester Teil des Tagesplans. */
-    var extra = [];
+    var why = load < 1 ? (RT.ferien ? '🎄 Ferien-Plan: kurz und gemütlich – Vokabeln und Grammatik jeden Tag, so bleibt alles im Kopf.' : 'Dein Wochenrhythmus: ca. 30 Minuten – jeden Tag Vokabeln und Grammatik, dazu im Wechsel Mathe oder Deutsch. Wer mag, macht noch Bonus-Runden: Jede richtige Antwort bringt Robo-Punkte! 🤖') : wkend && load >= 3 ? 'Wochenende vor den Arbeiten: heute etwas mehr.' : load >= 6 ? 'Viele Arbeiten stehen an: heute etwas mehr.' : '';
+    /* Was nicht in die ca. 30 Minuten passt, wird freiwilliger Bonus. Fest bleiben immer: die wichtigste Aufgabe, Vokabeln, Grammatik-Booster und Aufhol-Runden. */
+    var keepL = [], used = 0, extra = [];
+    items.forEach(function (x, i) {
+      if (x.bonusOnly && !x.done) { extra.push(x); return; }
+      if (x.done || i === 0 || x.subj === 'voc' || x.lock || used + x.min <= budget + 1) { keepL.push(x); if (!x.done) used += x.min; }
+      else extra.push(x);
+    });
+    items = keepL;
     /* Pro Fach nur EINE Kachel: mehrere Aufgaben eines Fachs werden zu einem Eintrag mit Teilschritten zusammengefasst.
        Höchstens 4 Kacheln – was darüber hinausgeht und keinen Termin in den nächsten 7 Tagen hat, wird Bonus. */
     (function () {
@@ -5220,7 +5224,7 @@ window.LU5 = (function () {
           rep = { subj: g, title: GNAME[g] + ': Extra-Runde', sub: 'Selbst gewählt · ' + Math.min(10, Math.floor(have / 60)) + ' / 10 Min', min: 10, done: have >= 600, act: GACT[g] };
           rep.btn = rep.done ? 'Weiter' : 'Los'; items[fi] = rep; ok = true;
         }
-        if (ok) { if (rep) rep.swapped = true; extra.unshift(fromIt); swapInfo = '🔄 Joker eingesetzt: „' + swap.from + '“ ist heute getauscht.'; }
+        if (ok) { if (rep) rep.swapped = true; extra.unshift(fromIt); swapInfo = '🔄 Joker eingesetzt: „' + swap.from + '“ ist heute Bonus.'; }
       }
       if (!ok) swap = null;
     }
@@ -5255,10 +5259,9 @@ window.LU5 = (function () {
     swapChoices = optList;
     swapItemsRef = items;
     var ub = $('swapUndo'); if (ub) ub.onclick = function () { localStorage.removeItem('plan-swap'); swapOpen = null; renderPlan(); };
-    var bh = all ? '<p class="plan-yay">⭐ Tagesplan geschafft' + esc(kidName(', ')) + '! +10 Robo-Punkte Tagesbonus. Freiwillig weiterüben geht in jedem Fach – jede richtige Antwort bringt weitere Punkte.</p>' : '';
-    /* Nur am lernfreien Mittwoch: die Aufgaben stehen als ganz freiwillige Auswahl da */
-    var bl = restDay ? extra.map(function (x, j) { if (x.opt) return ''; return '<button type="button" class="linkbtn" data-plan="' + (items.length + j) + '">' + esc(x.title) + '</button>'; }).filter(Boolean) : [];
-    if (bl.length) bh += '<span>Ganz freiwillig, wenn du Lust hast: ' + bl.join(' · ') + '</span>';
+    var bh = all ? '<p class="plan-yay">⭐ Tagesplan geschafft' + esc(kidName(', ')) + '! +10 Robo-Punkte Tagesbonus. Alles Weitere ist Bonus – jede richtige Antwort bringt weitere Punkte.</p>' : '';
+    var bl = extra.map(function (x, j) { if (x.opt) return ''; return '<button type="button" class="linkbtn" data-plan="' + (items.length + j) + '">' + esc(x.title) + '</button>'; }).filter(Boolean).concat(bonus.map(function (b) { return '<button type="button" class="linkbtn" data-go="' + b[1] + '">' + b[0] + '</button>'; }));
+    if (bl.length) bh += '<span>' + (restDay ? 'Ganz freiwillig, wenn du Lust hast: ' : 'Bonus, wenn du noch Lust hast (kein Muss): ') + bl.join(' · ') + '</span>';
     $('planBonus').innerHTML = bh; $('planBonus').hidden = !bh;
     if (all && !L.plan && window.LU5Voc && window.LU5Fit && window.LU5Sach) { L.plan = 1; logCache[k] = L; flushLog(); renderWeek(); celebrate(); }
     /* Fächer-Karten: Termin-Hinweis und Reihenfolge */
@@ -5291,7 +5294,7 @@ window.LU5 = (function () {
       rec.need = swapItemsRef.reduce(function (a, x) { var xg = x.subj === 'voc' ? 'en' : x.subj === 'mh' ? 'math' : x.subj; return a + (x !== c.from && !x.done && xg === g && x.subj !== 'voc' ? x.min : 0); }, 0);
     }
     store('plan-swap', rec); swapOpen = null; renderPlan();
-    toast('🔄 Getauscht! Statt „' + c.from.title + '“ machst du heute etwas anderes.');
+    toast('🔄 Getauscht! „' + c.from.title + '“ ist heute Bonus.');
   });
   document.addEventListener('click', function (e) {
     var pp = e.target.closest && e.target.closest('[data-ppart]'); if (!pp) return;
@@ -5312,9 +5315,10 @@ window.LU5 = (function () {
   var standActs = {};
   function renderStand() {
     var box = $('standList'); if (!box) return;
-    standActs = {}; var n = 0;
+    standActs = {}; var n = 0, BB = [];
     function act(fn) { var id = 's' + (n++); standActs[id] = fn; return id; }
     function block(cls, name, cur, old, openIt) {
+      BB.push({ n: name, r: cur.map(function (r) { return { n: r.name, p: r.p, s: r.sub ? 1 : 0 }; }), o: old.map(function (r) { return { n: r.name, p: r.p }; }) });
       var sure = cur.filter(function (r) { return !r.sub && r.p !== null && r.p >= 80; }).length, tot = cur.filter(function (r) { return !r.sub; }).length;
       return '<details class="st-subj ' + cls + '"' + (openIt ? ' open' : '') + '><summary><span><b>' + name + '</b><small>' + sure + ' von ' + tot + ' Themen sitzen sicher</small></span><span class="st-pill">' + avgP(cur) + ' %</span></summary><ul class="st-list">' +
         cur.map(function (r) { return standRow(r, r.go ? act(r.go) : null); }).join('') + '</ul>' +
@@ -5342,12 +5346,42 @@ window.LU5 = (function () {
       h += block('d', '🐝 Deutsch', d, dold, true);
     }
     /* Andere Fächer: letzte Themen */
-    var oth = [];
-    if (window.LU5Nw && LU5Nw.pct) oth.push({ name: 'NaWi: Mikroskop, Lupen und Linsen', p: LU5Nw.pct(), go: function () { go('nw'); } });
-    if (window.LU5Mu && LU5Mu.pct) oth.push({ name: 'Musik: Notenwerte und Takte', p: LU5Mu.pct(), go: function () { go('mu'); } });
-    if (window.LU5Ek && LU5Ek.stand) oth.push({ name: 'Erdkunde: Maßstab', p: LU5Ek.stand(), go: function () { go('ek'); } });
-    if (oth.length) h += block('o', '📚 Andere Fächer (letzte Themen)', oth, [], false);
+    var oth = [], stS = settings(), today = dayKey();
+    function soon(key) { return !!(stS[key] && stS[key] >= today); }
+    if (window.LU5Nw && LU5Nw.pct && soon('nwDate')) oth.push({ name: 'NaWi: Mikroskop, Lupen und Linsen', p: LU5Nw.pct(), go: function () { go('nw'); } });
+    if (window.LU5Mu && LU5Mu.pct && soon('muDate')) oth.push({ name: 'Musik: Notenwerte und Takte', p: LU5Mu.pct(), go: function () { go('mu'); } });
+    if (window.LU5Ek && LU5Ek.stand && soon('ekaDate')) oth.push({ name: 'Erdkunde: Maßstab', p: LU5Ek.stand(), go: function () { go('ek'); } });
+    if (oth.length) h += block('o', '📚 Andere Fächer (Test steht an)', oth, [], true);
     box.innerHTML = h;
+    /* Sachfächer nach dem Test archivieren (Wunsch 12.12.2026): Kachel ausblenden, im Archiv bleibt alles erreichbar */
+    var arch = [];
+    [['ekTile', 'ekaDate', 'ek', 'Erdkunde'], ['nwTile', 'nwDate', 'nw', 'NaWi'], ['muTile', 'muDate', 'mu', 'Musik'], ['relTile', 'relDate', 'rel', 'Religion']].forEach(function (x) {
+      var el = $(x[0]); if (!el) return; var on = soon(x[1]); el.hidden = !on; if (!on) arch.push('<button type="button" class="linkbtn" data-go="' + x[2] + '">' + x[3] + '</button>');
+    });
+    var ab = $('archBox'); if (ab) { ab.hidden = !arch.length; ab.innerHTML = '🗄 <b>Archiv</b> (Test schon geschrieben – nicht mehr im Plan): ' + arch.join(' · '); }
+    try { saveBericht(BB); } catch (e) {}
+  }
+  /* ================= Wochenbericht für Eltern (Wunsch 12.12.2026) =================
+     Die App legt eine kurze Zusammenfassung des Lernstands im Speicher ab („lu5-bericht“). Über den Geräte-Abgleich
+     kommt sie auf den Server; unter „Für Eltern“ öffnet ein Link den lesbaren Bericht (/api/bericht?id=Verbindungs-Wort). */
+  var PRE_NAME = { l: 'Deutsch-HÜ', m: 'Mathe-HÜ', g: 'Erdkunde-HÜ', n: 'NaWi-HÜ', a: 'Mathe-Probearbeit', e: 'Englisch-Probearbeit' };
+  function saveBericht(BB) {
+    var now = new Date(), act = [], L = log(), st = settings();
+    for (var i = 13; i >= 0; i--) {
+      var d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i), k = dayKey(d), e = L[k] || {}, c = {};
+      ['math', 'en', 'voc', 'de', 'ek', 'nw', 'mu'].forEach(function (sj) { if (e[sj]) c[sj] = Math.round(e[sj] / 60); });
+      act.push({ d: k, c: c, p: !!e.plan });
+    }
+    var probes = [], R = kaRes(), lim = now.getTime() - 14 * 864e5;
+    Object.keys(R).forEach(function (id) { (R[id] || []).forEach(function (x) { if (x.d >= lim) probes.push({ n: (PRE_NAME[id.charAt(0)] || 'Probe') + ' ' + id.slice(1), d: dayKey(new Date(x.d)), g: x.g, p: x.m ? Math.round(x.p / x.m * 100) : null }); }); });
+    var tests = [['dkaDate', 'de'], ['dikDate', 'dik'], ['ekaDate', 'ek'], ['nwDate', 'nw'], ['muDate', 'mu'], ['vocDate', 'voc'], ['mhDate', 'mh'], ['mkaDate', 'math'], ['kaDate', 'en']]
+      .filter(function (t) { return st[t[0]] && st[t[0]] >= dayKey(now); }).map(function (t) { return { w: TEST_NAME[t[1]], d: st[t[0]] }; }).sort(function (a, b) { return a.d < b.d ? -1 : 1; });
+    var fit = window.LU5Fit ? LU5Fit.today() : null;
+    var snap = { v: 1, name: kidName(''), act: act, stand: BB, probes: probes, tests: tests,
+      gram: fit ? fit.sub : '', pts: window.LU5Pts ? LU5Pts.total() : 0, rank: window.LU5Pts ? LU5Pts.rank() : '', serie: fleissStreak(), tage: fleissTotal() };
+    var js = JSON.stringify(snap);
+    if ((localStorage.getItem('lu5-bericht') || '') === js) return;
+    try { localStorage.setItem('lu5-bericht', js); } catch (e) {}
   }
   document.addEventListener('click', function (e) { var b = e.target.closest('[data-stand]'); if (!b) return; var fn = standActs[b.getAttribute('data-stand')]; if (fn) { fn(); window.scrollTo(0, 0); } });
 
@@ -5687,7 +5721,13 @@ window.LU5 = (function () {
   /* ================= Generatoren ================= */
   function splitItem(s) { var p = s.split('|'); return { s: p[0], a: p[1], rest: p.slice(2) }; }
   function capLike(word, model) { return /^[A-Z]/.test(model) ? cap(word) : word; }
-  function choiceOrType(p) { return Math.random() < p ? 'choice' : 'type'; }
+  /* Wunsch 12.12.2026: Ankreuzen nur zum Kennenlernen – je besser ein Thema klappt, desto öfter muss selbst geschrieben werden. */
+  var CUR_SK = null;
+  function choiceOrType(p) {
+    var a = CUR_SK ? avg(enStats()[CUR_SK]) : null;
+    if (a !== null && a !== undefined) p = a >= 0.8 ? p * 0.15 : a >= 0.5 ? p * 0.4 : p * 0.8;
+    return Math.random() < p ? 'choice' : 'type';
+  }
   function optsFrom(answer, pool, n) { var o = [answer]; shuffle(pool).forEach(function (x) { if (o.length < n && o.indexOf(x) === -1) o.push(x); }); return shuffle(o); }
 
   var G = {};
@@ -6078,7 +6118,8 @@ window.LU5 = (function () {
   var SIZE = { beneg: BENEG.length, beq: BEQ.length, fix: FIX.length, match: MATCH.length, wel: DLG.length, likes: LK_BE.length + LK_NEG.length + LK_DE.length, wwords: 36, obj: OBJ.length, gapd: GAPD.length, chunk: CHUNK.length, be: BE.length, pron: PRON.length, aan: AAN.length, poss: POSS.length, can: CAN_SHORT.length + CAN_VERB.length + CAN_FORM.length, gen: GEN.length, there: THERE.length, order: ORD.length, num: 1, words: WORD_FLAT.length, phr: PHR.length, listen: LQ.length + DICT.length + SPELL.length, read: RQ.length };
   function make(skill, idx) {
     if (idx === undefined || idx === null) idx = rnd(SIZE[skill]);
-    var t = G[skill](idx);
+    CUR_SK = skill; var t;
+    try { t = G[skill](idx); } finally { CUR_SK = null; }
     t.skill = skill; t.ref = skill === 'num' ? null : skill + ':' + idx;
     return t;
   }
@@ -6693,7 +6734,9 @@ window.LU5 = (function () {
     var k = dayKey(), sv = store('en-fit-plan');
     if (sv && sv.day === k && FIT.indexOf(sv.f1) !== -1 && FIT.indexOf(sv.f2) !== -1) return sv;
     var rot = FIT_ROT.indexOf(fitFocus()), pos = function (x) { var i = FIT_ROT.indexOf(x); return i < 0 ? 99 : (i - rot + FIT_ROT.length) % FIT_ROT.length; };
-    var list = FIT.slice().sort(function (a, b) { return fitScore(a) - fitScore(b) || pos(a) - pos(b); });
+    /* Wunsch 12.12.2026: Erst müssen die aktuellen Themen sitzen (80 %), dann kommen ältere dran */
+    var curOpen = FIT_NEW.some(function (x) { var q = fitPct(x); return q === null || q < 80; });
+    var list = FIT.filter(function (x) { return !curOpen || FIT_NEW.indexOf(x) !== -1; }).sort(function (a, b) { return fitScore(a) - fitScore(b) || pos(a) - pos(b); });
     var prev = sv || {}, f1 = list[0], p1 = fitPct(f1);
     if (prev.f1 === f1 && (prev.n1 || 1) >= 2 && p1 !== null && p1 >= 70) f1 = list[1];
     var f2 = list.filter(function (x) { return x !== f1; })[0], pf = fitPct(f1);
@@ -8916,7 +8959,7 @@ window.LU5 = (function () {
   function render() {
     var on = !!S.id(); $('asOff').hidden = on; $('asOn').hidden = !on;
     var n = $('saveNote'); if (n) n.textContent = on ? 'Dein Lernstand wird automatisch zwischen deinen Geräten abgeglichen.' : 'Alles wird nur auf diesem Gerät gespeichert. Handy und Tablet verbinden: unter „Für Eltern“.';
-    if (on) { $('asCode').textContent = S.id(); var l = S.last(); $('asLast').textContent = l ? 'Zuletzt abgeglichen: ' + new Date(l).toLocaleString('de-DE', { weekday: 'short', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }) + ' Uhr' : 'Noch nicht abgeglichen.'; }
+    if (on) { $('asCode').textContent = S.id(); $('asReport').href = '/api/bericht?id=' + encodeURIComponent(S.id()); var l = S.last(); $('asLast').textContent = l ? 'Zuletzt abgeglichen: ' + new Date(l).toLocaleString('de-DE', { weekday: 'short', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }) + ' Uhr' : 'Noch nicht abgeglichen.'; }
   }
   S.onChange(render);
   $('asMake').onclick = function () { msg('Einen Moment …'); S.create().then(function (c) { render(); msg('Fertig! Tippe dieses Wort jetzt auf dem anderen Gerät ein: ' + c); }); };
