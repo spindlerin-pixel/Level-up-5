@@ -4963,7 +4963,7 @@ window.LU5 = (function () {
   /* ---------- Ferien, freie Tage und der feste Wochenrhythmus (ab 12.12.2026) ----------
      Schulwochen (ca. 30 Min): jeden Tag Englisch (Vokabeln Unit 1+2 + Grammatik), dazu im Wechsel
      Mathe (Mo, Do, Sa) oder Deutsch-Sachtexte (Di, Fr, So). Mittwoch frei (Schule bis 15:30).
-     Weihnachtsferien 23.12.–8.1. (ca. 15 Min): Vokabeln + abwechselnd Grammatik oder Sachtexte,
+     Weihnachtsferien 23.12.–8.1. (ca. 30 Min, Wunsch 12.12.2026): Vokabeln + Grammatik + Sachtexte jeden Tag,
      Mathe nur als Bonus – am 7. und 8.1. ein kurzes Mathe-Aufwärmen für den Schulstart.
      Frei: 24., 25., 26., 31.12. und 1.1. */
   var FERIEN = [['2026-12-23', '2027-01-08']], FREE = ['2026-12-24', '2026-12-25', '2026-12-26', '2026-12-31', '2027-01-01'], MATH_WARM = ['2027-01-07', '2027-01-08'];
@@ -5113,13 +5113,12 @@ window.LU5 = (function () {
       }
     }
     /* Deutsch im Wochenrhythmus: Sachtexte (neu aus dem Heft) */
-    if (calmPeriod && (RT.de || !RT.ferien) && window.LU5Sach && !(D.de !== null && D.de >= 0) && !(D.dik !== null && D.dik >= 0)) {
+    if (calmPeriod && window.LU5Sach && !(D.de !== null && D.de >= 0) && !(D.dik !== null && D.dik >= 0)) {
       var sp = LU5Sach.plan();
-      items.push({ subj: 'de', ts: 'de', title: sp.title, sub: sp.sub, min: RT.ferien || !RT.de ? 8 : sp.min, done: sp.done, keep: !!RT.de, bonusOnly: !RT.de, btn: sp.btn, act: function () { go('de'); sp.go(); } });
+      items.push({ subj: 'de', ts: 'de', title: sp.title, sub: sp.sub, min: RT.ferien || !RT.de ? 8 : sp.min, done: sp.done, keep: !!(RT.de || RT.ferien), bonusOnly: !RT.de && !RT.ferien, btn: sp.btn, act: function () { go('de'); sp.go(); } });
     }
     /* Ferien: Mathe und (an Grammatik-Tagen) Deutsch als freiwilliger Bonus */
     if (RT.ferien && !RT.math) bonus.push(['Mathe', 'math']);
-    if (RT.ferien && !RT.de) bonus.push(['Deutsch', 'de']);
     /* ---------- Aufhol-Modus (Wunsch 9.12.2026) ----------
        Bis 5 Tage vor einem Test vergleicht die App den Lernstand mit dem Soll (am Tag vorher 90 %, pro Tag früher 10 % weniger; Vokabeln 95 %).
        Liegt er deutlich darunter, kommen Extra-Runden dazu – fest im Plan und mit Erklärung. Mittwochs (Schule bis 15:30) bleibt es beim Ruhetag. */
@@ -5146,11 +5145,11 @@ window.LU5 = (function () {
     up.forEach(function (t) { var w = (t.s === 'math' || t.s === 'en') ? 2 : 1, u = t.d <= 2 ? 3 : t.d <= 4 ? 2 : t.d <= 7 ? 1 : t.d <= 14 ? 0.4 : 0; load += w * u; });
     var wkend = now.getDay() === 0 || now.getDay() === 6;
     /* Wunsch 12.12.2026: Der Tagesplan bleibt bei höchstens ca. 30 Minuten (Ferien ca. 25). Was nicht hineinpasst, wird freiwilliger Bonus. */
-    var budget = RT.ferien && load < 1 ? 25 : 30;
+    var budget = 30; /* auch in den Ferien ca. 30 Min (Wunsch 12.12.2026) */
     /* Mittwoch: normalerweise Schule bis 15:30 – Ausnahmen (kein Nachmittagsunterricht) zählen als normaler Lerntag */
     var NO_REST = ['2026-12-02'];
     var restDay = (now.getDay() === 3 && NO_REST.indexOf(k) === -1 && !isFerien(k)) || isFree(k);
-    var why = load < 1 ? (RT.ferien ? '🎄 Ferien-Plan: kurz und gemütlich – Vokabeln und Grammatik jeden Tag, so bleibt alles im Kopf.' : 'Dein Wochenrhythmus: ca. 30 Minuten – jeden Tag Vokabeln und Grammatik, dazu im Wechsel Mathe oder Deutsch. Wer mag, macht noch Bonus-Runden: Jede richtige Antwort bringt Robo-Punkte! 🤖') : wkend && load >= 3 ? 'Wochenende vor den Arbeiten: heute etwas mehr.' : load >= 6 ? 'Viele Arbeiten stehen an: heute etwas mehr.' : '';
+    var why = load < 1 ? (RT.ferien ? '🎄 Ferien-Plan: ca. 30 Minuten – Vokabeln, Grammatik und Sachtexte. Danach hast du den ganzen Tag frei!' : 'Dein Wochenrhythmus: ca. 30 Minuten – jeden Tag Vokabeln und Grammatik, dazu im Wechsel Mathe oder Deutsch. Wer mag, macht noch Bonus-Runden: Jede richtige Antwort bringt Robo-Punkte! 🤖') : wkend && load >= 3 ? 'Wochenende vor den Arbeiten: heute etwas mehr.' : load >= 6 ? 'Viele Arbeiten stehen an: heute etwas mehr.' : '';
     /* Was nicht in die ca. 30 Minuten passt, wird freiwilliger Bonus. Fest bleiben immer: die wichtigste Aufgabe, Vokabeln, Grammatik-Booster und Aufhol-Runden. */
     var keepL = [], used = 0, extra = [];
     items.forEach(function (x, i) {
