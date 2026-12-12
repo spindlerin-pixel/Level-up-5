@@ -5124,20 +5124,30 @@ window.LU5 = (function () {
        Liegt er deutlich darunter, kommen Extra-Runden dazu – fest im Plan und mit Erklärung. Mittwochs (Schule bis 15:30) bleibt es beim Ruhetag. */
     var catchMsg = [], restDay0 = (now.getDay() === 3 && ['2026-12-02'].indexOf(k) === -1 && !isFerien(k)) || isFree(k);
     function catchTxt(name, ist, soll, d, n, m) { return '<b>' + name + '</b>: klappt erst zu ' + ist + ' % – ' + (d === 1 ? 'morgen' : 'in ' + d + ' Tagen') + ' ist der Test, da sollten es schon ' + soll + ' % sein. Darum heute ' + (n === 1 ? '1 Extra-Runde' : n + ' Extra-Runden') + ' (ca. ' + m + ' Min mehr).'; }
-    if (!restDay0 && window.LU5Nw && LU5Nw.fitCount && near('nw') && D.nw <= 5) {
-      var nIst = LU5Nw.pct(), nSoll = Math.max(50, 90 - (D.nw - 1) * 10), nGap = nSoll - nIst;
+    /* Wunsch 12.12.2026: Ab der Ankündigung jeden Tag prüfen, ob das Kind im Plan liegt (Soll steigt gleichmäßig bis zum Tag vorher) – nicht erst kurz vorher */
+    if (!restDay0 && window.LU5Nw && LU5Nw.fitCount && near('nw') && D.nw <= 14) {
+      var nIst = LU5Nw.pct(), nSoll = Math.max(30, 90 - (D.nw - 1) * 4), nGap = nSoll - nIst;
       if (nGap >= 8) {
         var nN = nGap >= 25 ? 2 : 1, nBase = D.nw === 1 && LU5Nw.learned() >= 0 && !(LU5Nw.plan && LU5Nw.plan(D.nw)) ? 1 : 0, nHave = Math.max(0, LU5Nw.fitCount() - nBase), nOpen = Math.max(0, nN - nHave);
         items.push({ subj: 'nw', ts: 'nw', title: 'NaWi: Aufhol-Training', sub: '🚀 ' + (nN === 1 ? '1 Extra-Runde' : nN + ' Extra-Runden') + ' Fit-Training mit dem, was noch wackelt · ' + Math.min(nHave, nN) + ' / ' + nN + ' geschafft · ca. ' + nN * 15 + ' Min', min: nOpen * 15, done: !nOpen, keep: true, lock: true, btn: nOpen ? 'Los' : 'Nochmal', act: function () { go('nw'); LU5Nw.fit(); } });
         catchMsg.push(catchTxt('NaWi', nIst, nSoll, D.nw, nN, nN * 15));
       }
     }
-    if (!restDay0 && window.LU5Voc && LU5Voc.week && near('voc') && D.voc <= 3) {
-      var vIst = LU5Voc.week().p, vSoll = Math.max(75, 95 - (D.voc - 1) * 10), vGap = vSoll - vIst;
+    if (!restDay0 && window.LU5Voc && LU5Voc.week && near('voc') && D.voc <= 10) {
+      var vIst = LU5Voc.week().p, vSoll = Math.max(40, 95 - (D.voc - 1) * 6), vGap = vSoll - vIst;
       if (vGap >= 8) {
         var vN = vGap >= 25 ? 2 : 1, vHave = LU5Voc.extraDone('weak') || 0, vOpen = Math.max(0, vN - vHave);
         items.push({ subj: 'voc', ts: 'voc', title: 'Englisch: Aufhol-Runde Wackelwörter', sub: '🚀 Die Wörter, die noch nicht sitzen · ' + Math.min(vHave, vN) + ' / ' + vN + ' Runden · ca. ' + vN * 5 + ' Min', min: vOpen * 5, done: !vOpen, keep: true, lock: true, btn: vOpen ? 'Los' : 'Nochmal', act: function () { go('voc'); LU5Voc.extra('weak'); } });
         catchMsg.push(catchTxt('Vokabeln', vIst, vSoll, D.voc, vN, vN * 5));
+      }
+    }
+    /* Deutsch-Arbeit (Sachtexte): ab der Ankündigung täglich Soll und Ist vergleichen */
+    if (!restDay0 && window.LU5Sach && LU5Sach.pct && near('de') && D.de <= 14) {
+      var sIst = LU5Sach.pct(), sSoll = Math.max(30, 90 - (D.de - 1) * 4);
+      if (sSoll - sIst >= 8) {
+        var sIt = minItem('de', 'Deutsch: Aufhol-Runde Sachtexte', '🚀 Extra-Runde, damit du bis zur Arbeit im Plan bist', 10, Math.max(0, (L.de || 0) - 10 * 60), function () { go('de'); var q = LU5Sach.plan(); if (q.go) q.go(); });
+        sIt.ts = 'de'; sIt.lock = true; sIt.keep = true; items.push(sIt);
+        catchMsg.push(catchTxt('Sachtexte', sIst, sSoll, D.de, 1, 10));
       }
     }
     /* Lernzeit nach Terminlage: je näher und je mehr Arbeiten, desto mehr Zeit; ruhige Tage kürzer, Wochenende vor Arbeiten länger */
@@ -5145,19 +5155,22 @@ window.LU5 = (function () {
     up.forEach(function (t) { var w = (t.s === 'math' || t.s === 'en') ? 2 : 1, u = t.d <= 2 ? 3 : t.d <= 4 ? 2 : t.d <= 7 ? 1 : t.d <= 14 ? 0.4 : 0; load += w * u; });
     var wkend = now.getDay() === 0 || now.getDay() === 6;
     /* Wunsch 12.12.2026: Der Tagesplan bleibt bei höchstens ca. 30 Minuten (Ferien ca. 25). Was nicht hineinpasst, wird freiwilliger Bonus. */
-    var budget = 30; /* auch in den Ferien ca. 30 Min (Wunsch 12.12.2026) */
+    /* Normal ca. 30 Min (auch in den Ferien). Stehen Arbeiten an, darf es mehr werden – je näher und je mehr, desto mehr (Wunsch 12.12.2026) */
+    var budget = load < 1 ? 30 : load < 3 ? 35 : load < 6 ? 40 : 45;
     /* Mittwoch: normalerweise Schule bis 15:30 – Ausnahmen (kein Nachmittagsunterricht) zählen als normaler Lerntag */
     var NO_REST = ['2026-12-02'];
     var restDay = (now.getDay() === 3 && NO_REST.indexOf(k) === -1 && !isFerien(k)) || isFree(k);
-    var why = load < 1 ? (RT.ferien ? '🎄 Ferien-Plan: ca. 30 Minuten – Vokabeln, Grammatik und Sachtexte. Danach hast du den ganzen Tag frei!' : 'Dein Wochenrhythmus: ca. 30 Minuten – jeden Tag Vokabeln und Grammatik, dazu im Wechsel Mathe oder Deutsch. Wer mag, macht noch Bonus-Runden: Jede richtige Antwort bringt Robo-Punkte! 🤖') : wkend && load >= 3 ? 'Wochenende vor den Arbeiten: heute etwas mehr.' : load >= 6 ? 'Viele Arbeiten stehen an: heute etwas mehr.' : '';
+    var why = load >= 1 && !(wkend && load >= 3) && load < 6 ? 'Eine Arbeit steht an: heute etwas mehr, damit du rechtzeitig im Plan bist – ohne Stress kurz vorher.' : load < 1 ? (RT.ferien ? '🎄 Ferien-Plan: ca. 30 Minuten – Vokabeln, Grammatik und Sachtexte. Danach hast du den ganzen Tag frei!' : 'Dein Wochenrhythmus: ca. 30 Minuten – jeden Tag Vokabeln und Grammatik, dazu im Wechsel Mathe oder Deutsch. Wer mag, macht noch Bonus-Runden: Jede richtige Antwort bringt Robo-Punkte! 🤖') : wkend && load >= 3 ? 'Wochenende vor den Arbeiten: heute etwas mehr.' : load >= 6 ? 'Viele Arbeiten stehen an: heute etwas mehr.' : '';
     /* Was nicht in die ca. 30 Minuten passt, wird freiwilliger Bonus. Fest bleiben immer: die wichtigste Aufgabe, Vokabeln, Grammatik-Booster und Aufhol-Runden. */
-    var keepL = [], used = 0, extra = [];
-    items.forEach(function (x, i) {
-      if (x.bonusOnly && !x.done) { extra.push(x); return; }
-      if (x.done || i === 0 || x.subj === 'voc' || x.lock || used + x.min <= budget + 1) { keepL.push(x); if (!x.done) used += x.min; }
-      else extra.push(x);
+    var used = 0, extra = [];
+    function must(x, i) { return x.done || i === 0 || x.subj === 'voc' || x.lock; }
+    items.forEach(function (x, i) { if (!(x.bonusOnly && !x.done) && must(x, i) && !x.done) used += x.min; });
+    items = items.filter(function (x, i) {
+      if (x.bonusOnly && !x.done) { extra.push(x); return false; }
+      if (must(x, i)) return true;
+      if (used + x.min <= budget + 1) { used += x.min; return true; }
+      extra.push(x); return false;
     });
-    items = keepL;
     /* Pro Fach nur EINE Kachel: mehrere Aufgaben eines Fachs werden zu einem Eintrag mit Teilschritten zusammengefasst.
        Höchstens 4 Kacheln – was darüber hinausgeht und keinen Termin in den nächsten 7 Tagen hat, wird Bonus. */
     (function () {
