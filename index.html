@@ -4315,7 +4315,7 @@ window.LU5 = (function () {
     var N = 'Robo', A = [350, 475, 625, 800, 1000], LEG = 250;
     var fx = [
       ['Sternen', 'url(#rkStern)', 'Funkel-Medaille', 'Funkel-Medaille – deine Medaille glitzert jetzt.'],
-      ['Kometen', 'url(#rkKomet)', 'Kometenschweif', 'Kometenschweif – bei jeder Aufgabe, die sofort richtig ist, saust ein Komet über den Bildschirm.'],
+      ['Kometen', 'url(#rkKomet)', 'Doppel-Sternschnuppe', 'Doppel-Sternschnuppe – bei jeder richtigen Antwort sausen jetzt zwei Sternschnuppen über den Bildschirm.'],
       ['Polarlicht', 'url(#rkPolar)', 'Polarlicht', 'Polarlicht – dein Tagesplan leuchtet in Nordlicht-Farben.'],
       ['Galaxie', 'url(#rkGalax)', 'Sternenregen', 'Sternenregen – zum Feiern regnet es jetzt Sterne statt Konfetti.'],
       ['Legenden', 'url(#rkLeg)', 'Krone', 'Krone auf der Medaille – und ab jetzt gibt es Legenden-Stufen ohne Ende, jede mit Feuerwerk.']
@@ -4382,10 +4382,13 @@ window.LU5 = (function () {
     var t = document.createElement('div'); t.className = 'fx-toast'; t.innerHTML = html; t.setAttribute('role', 'status');
     document.body.appendChild(t); setTimeout(function () { t.classList.add('out'); }, 5200); setTimeout(function () { t.remove(); }, 5800);
   }
+  /* Wunsch 12.12.2026 (wie bei Emilia): Bei JEDER richtigen Antwort fliegt eine Sternschnuppe über den Bildschirm.
+     Ab dem Kometen-Robo sind es zwei. */
+  function starShot() { fxComet(); if (fxLevel() >= 2) setTimeout(fxComet, 220); }
   var _award = award;
   award = function (result, roundEnd) {
     var r = _award.apply(this, arguments);
-    try { if (!roundEnd && result === 'right' && fxLevel() >= 2) fxComet(); } catch (e) {}
+    try { if (!roundEnd && result === 'right') starShot(); } catch (e) {}
     return r;
   };
   var SEEN = 'massstab-rang-gesehen';
@@ -4436,6 +4439,7 @@ window.LU5 = (function () {
       store(PTS_KEY, p);
       var after = rankIdx(p.total);
       pop(n, why);
+      if (!why) { try { starShot(); } catch (e) {} }
       if (after > before) {
         try { localStorage.setItem(SEEN, String(after)); } catch (e) {}
         var r = RANKS[after];
