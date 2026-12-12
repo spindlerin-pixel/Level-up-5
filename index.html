@@ -1242,6 +1242,42 @@ button.nw-pathb { cursor: pointer; }
 /* ===== NaWi: Labor-Violett mit Mikroskop-Punkten ===== */
 .plan-item.nw { border-left: 0; padding-left: 22px; position: relative; overflow: hidden; }
 .plan-item.nw::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 10px; background: #6A3FC9 radial-gradient(circle at 5px 6px, rgba(255,255,255,0.75) 0 1.6px, transparent 2px) 0 0 / 10px 12px; }
+
+/* ===== Lernstand-Übersicht und Fleiß-Serie (Dez. 2026) ===== */
+.stand { margin: 18px 0; padding: 16px; border-radius: 20px; background: var(--surface); color: var(--ink); border: 2.5px solid var(--line, #1F2A44); box-shadow: 3px 3px 0 rgba(0,0,0,.10); }
+.stand h2 { margin: 0 0 4px; font-size: 1.25rem; }
+.stand .st-sub { margin: 0 0 10px; color: var(--ink-soft); font-size: .92rem; }
+.st-subj { border-radius: 14px; padding: 10px 12px; margin: 10px 0 0; border: 2px solid rgba(128,128,128,.25); }
+.st-subj > summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; }
+.st-subj > summary::-webkit-details-marker { display: none; }
+.st-subj > summary b { font-size: 1.05rem; }
+.st-subj > summary small { display: block; font-weight: 500; color: var(--ink-soft); font-size: .82rem; }
+.st-pill { font-weight: 800; padding: 4px 10px; border-radius: 999px; background: rgba(128,128,128,.15); }
+.st-list { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 7px; }
+.st-list li { display: grid; grid-template-columns: minmax(0,1fr) 72px 44px; gap: 8px; align-items: center; font-size: .9rem; }
+.st-list li.st-sub2 { font-size: .84rem; color: var(--ink-soft); padding-left: 10px; }
+.st-list button { font: inherit; text-align: left; background: none; border: 0; padding: 0; color: inherit; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }
+.st-bar { height: 9px; border-radius: 9px; background: rgba(128,128,128,.22); overflow: hidden; }
+.st-bar i { display: block; height: 100%; border-radius: 9px; background: #2E9E5B; }
+.st-bar.mid i { background: #E0A800; } .st-bar.low i { background: #E06A3A; }
+.st-list b { text-align: right; }
+.st-old { margin-top: 8px; font-size: .88rem; } .st-old summary { cursor: pointer; color: var(--ink-soft); }
+.st-subj.m { border-color: #1FA69A; } .st-subj.e { border-color: #2A4FD6; } .st-subj.d { border-color: #E0A800; } .st-subj.o { border-color: rgba(128,128,128,.4); }
+.st-legend { margin: 10px 0 0; font-size: .8rem; color: var(--ink-soft); }
+.fleiss { margin: 10px 0 0; padding: 10px 12px; border-radius: 14px; background: #FFF4D6; color: #3A2A00; font-size: .95rem; }
+.fleiss b { color: #3A2A00; }
+.lu-old { display: none !important; }
+.yay-ov { position: fixed; inset: 0; z-index: 60; background: rgba(15,20,40,.55); display: grid; place-items: center; padding: 20px; }
+.yay-box { max-width: 380px; width: 100%; background: #FFFDF5; color: #1F2A44; border-radius: 24px; padding: 22px 20px; text-align: center; border: 3px solid #FFC928; box-shadow: 0 10px 40px rgba(0,0,0,.3); animation: yayPop .45s ease-out; }
+.yay-box .yay-emo { font-size: 3.2rem; line-height: 1; }
+.yay-box h2 { margin: 10px 0 6px; color: #1F2A44; font-size: 1.4rem; }
+.yay-box p { margin: 6px 0; color: #1F2A44; }
+.yay-box .yay-streak { font-weight: 800; font-size: 1.1rem; color: #B35C00; }
+.yay-box button { margin-top: 12px; font: inherit; font-weight: 800; font-size: 1.05rem; padding: 12px 22px; border-radius: 14px; border: 2.5px solid #1F2A44; background: #FFC928; color: #1F2A44; cursor: pointer; }
+.yay-conf { position: fixed; top: -40px; font-size: 1.6rem; z-index: 61; animation: yayFall 2.6s linear forwards; pointer-events: none; }
+@keyframes yayPop { from { transform: scale(.7); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes yayFall { to { transform: translateY(110vh) rotate(540deg); opacity: .9; } }
+@media (prefers-reduced-motion: reduce) { .yay-box, .yay-conf { animation: none; } .yay-conf { display: none; } }
 </style>
 
 <div class="app view-wrap" id="homeView">
@@ -1263,6 +1299,14 @@ button.nw-pathb { cursor: pointer; }
     <p class="plan-sum" id="planSum"></p>
     <ol class="plan-list" id="planList"></ol>
     <div class="plan-bonus" id="planBonus" hidden></div>
+    <p class="fleiss" id="fleissBox" hidden></p>
+  </section>
+
+  <section class="stand" id="standBox" aria-label="Dein Lernstand">
+    <h2>📊 Dein Lernstand</h2>
+    <p class="st-sub">So viel klappt schon – Thema für Thema. Tippe auf ein Thema, um es direkt zu üben.</p>
+    <div id="standList"></div>
+    <p class="st-legend">Grün ab 80 % (sitzt), Gelb ab 50 % (wird), Orange: noch üben. „neu“ = noch nicht geübt. Gezählt werden deine letzten Antworten – so zeigt die Zahl immer den aktuellen Stand.</p>
   </section>
 
   <section class="ka-wrap" aria-label="Countdown Klassenarbeiten">
@@ -1335,7 +1379,7 @@ button.nw-pathb { cursor: pointer; }
     <div class="subj" id="subjMath">
       <div class="subj-top">
         <svg viewBox="0 0 110 140" aria-hidden="true"><g transform="rotate(-6 55 66)"><rect class="m-body" x="28" y="6" width="54" height="118" rx="10"></rect><path class="m-tick" d="M28 20 H 39 M28 32 H 34 M28 44 H 39 M28 56 H 34 M28 68 H 39 M28 80 H 34 M28 92 H 39 M28 104 H 34 M28 116 H 39"></path><circle class="m-eye" cx="52" cy="44" r="5"></circle><circle class="m-eye" cx="68" cy="44" r="5"></circle><circle class="m-cheek" cx="46" cy="57" r="4.5"></circle><circle class="m-cheek" cx="74" cy="57" r="4.5"></circle><path class="m-smile" d="M52 57 Q 60 65, 68 57"></path></g></svg>
-        <span><span class="subj-name">Mathe</span><br><span class="subj-what">Klassenarbeit 25.11.: Maßstab, natürliche Zahlen, Vorrangregeln &amp; die 3 Rechengesetze · 4 Probe-Klassenarbeiten</span><span class="subj-ka" id="mathKa"></span></span>
+        <span><span class="subj-name">Mathe</span><br><span class="subj-what">Neu: Potenzieren (Buch S. 72–73) · schriftlich rechnen · Mathe-Fit-Mix</span><span class="subj-ka" id="mathKa"></span></span>
       </div>
       <span class="goalbar" id="mathBar"><i></i><span class="mark" id="mathMark"></span></span>
       <span class="subj-status"><b id="mathMin">0 Min</b><span id="mathState">noch nicht geübt</span></span>
@@ -1344,7 +1388,7 @@ button.nw-pathb { cursor: pointer; }
     <div class="subj en" id="subjEn">
       <div class="subj-top">
         <svg viewBox="0 0 110 140" aria-hidden="true"><use href="#pennyArt"></use></svg>
-        <span><span class="subj-name">Englisch</span><br><span class="subj-what">Access 1 · Vokabeln und Grammatik</span><span class="subj-ka" id="enKa"></span></span>
+        <span><span class="subj-name">Englisch</span><br><span class="subj-what">Vokabeln Unit 1 + 2 · Grammatik aus dem Heft: have/has, simple present, the time, imperative, word order</span><span class="subj-ka" id="enKa"></span></span>
       </div>
       <span class="goalbar" id="enBar"><i></i><span class="mark" id="enMark"></span></span>
       <span class="subj-status"><b id="enMin">0 Min</b><span id="enState">noch nicht geübt</span></span>
@@ -1367,7 +1411,7 @@ button.nw-pathb { cursor: pointer; }
     <div class="subj deu" id="deTile">
       <div class="subj-top">
         <svg viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="22" cy="20" rx="11" ry="8" fill="#DFF1FF" stroke="#1F2A44" stroke-width="2.5" transform="rotate(-25 22 20)"/><ellipse cx="40" cy="18" rx="11" ry="8" fill="#DFF1FF" stroke="#1F2A44" stroke-width="2.5" transform="rotate(20 40 18)"/><ellipse cx="32" cy="38" rx="20" ry="16" fill="#FFC928" stroke="#1F2A44" stroke-width="2.5"/><path d="M26 23.5 Q24 38 26 53 M36 23 Q38 38 36 53.5" stroke="#1F2A44" stroke-width="5" fill="none"/><circle cx="45" cy="35" r="2.6" fill="#1F2A44"/><path d="M42 43 Q46 46 49 42" stroke="#1F2A44" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M48 25 Q52 18 56 17 M44 24 Q46 16 50 14" stroke="#1F2A44" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
-        <span><span class="subj-name">Deutsch</span><br><span class="subj-what">Lange Vokale · Merksätze · 6 Probe-HÜs · 6 Übungsdiktate</span><span class="subj-ka" id="deKa"></span></span>
+        <span><span class="subj-name">Deutsch</span><br><span class="subj-what">Neu: Umgang mit Sachtexten · Rechtschreibung (kurze/lange Vokale)</span><span class="subj-ka" id="deKa"></span></span>
       </div>
       <span class="subj-status"><b id="deMin">0 Min</b><span id="deTileState"></span></span>
       <div class="subj-acts"><button type="button" class="subj-go" data-go="de">Deutsch üben</button></div>
@@ -1870,7 +1914,7 @@ button.nw-pathb { cursor: pointer; }
     </svg>
     <div class="brand">
       <h1>Mathe mit Lina</h1>
-      <p>Klassenarbeit am 25. November: Maßstab, natürliche Zahlen, Vorrangregeln &amp; die 3 Rechengesetze</p>
+      <p>Neu: Potenzieren (Buch S. 72–73) · schriftlich rechnen · ältere Themen zum Wiederholen</p>
     </div>
     <div class="stars" title="Alle gesammelten Sterne">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path class="star-fill" d="M12 2.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.3l-5.8 3.1 1.1-6.5L2.6 9.3l6.5-.9z"></path></svg>
@@ -1949,7 +1993,13 @@ button.nw-pathb { cursor: pointer; }
     <h2 class="pick-title" id="mathPickTitle">Was möchtest du üben?</h2>
     <button type="button" class="pick-field" aria-expanded="false" aria-controls="mathTopics"><span class="pf-v" id="mathTopicBtnLabel">Maßstab gemischt</span><span class="pf-ch" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span></button>
   <nav class="topics" id="mathTopics" aria-label="Thema wählen" hidden>
-    <button type="button" class="chip pro" data-topic="hue" aria-pressed="false">HÜ: Vorrang &amp; Klammern</button>
+    <button type="button" class="chip pro" data-topic="pot" aria-pressed="false">Potenzieren (neu)</button>
+    <button type="button" class="chip" data-topic="potv" aria-pressed="false">Vorrang mit Potenzen</button>
+    <button type="button" class="chip" data-topic="potq" aria-pressed="false">Quadratzahlen</button>
+    <button type="button" class="chip" data-topic="pot10" aria-pressed="false">Zehnerpotenzen</button>
+    <button type="button" class="chip pro" data-topic="schrift" aria-pressed="false">Schriftlich rechnen</button>
+    <button type="button" class="chip pro" data-topic="mfit" aria-pressed="false">Mathe-Fit (Mix)</button>
+    <button type="button" class="chip" data-topic="hue" aria-pressed="false">Vorrang &amp; Klammern</button>
     <button type="button" class="chip" data-topic="vrg" aria-pressed="false">Vorrangregeln</button>
     <button type="button" class="chip" data-topic="eck" aria-pressed="false">Eckige Klammern</button>
     <button type="button" class="chip" data-topic="baum" aria-pressed="false">Rechenbaum</button>
@@ -3308,23 +3358,125 @@ window.LU5 = (function () {
   }
   GEN.vrg = genVrg; GEN.eck = genEck; GEN.stolper = genStolper; GEN.kl = genKl; GEN.baum = genBaum; GEN.tterm = genTterm; GEN.raetsel = genRaetsel; GEN.sach2 = genSach2;
   var HUE = ['regel', 'vrg', 'vrg', 'eck', 'stolper', 'kl', 'baum', 'tterm', 'raetsel', 'sach2'];
+  /* ---------- Potenzieren (Buch S. 72–73, Dez. 2026) ---------- */
+  function sp(e) { return '<sup>' + e + '</sup>'; }
+  function pw(b, e) { return b + sp(e); }
+  function potShow(expr) { return String(expr).replace(/(\d+)\^(\d+)/g, function (m, b, e) { return b + '<sup>' + e + '</sup>'; }); }
+  function potStep(expr) { return String(expr).replace(/(\d+)\^(\d+)/g, function (m, b, e) { return String(Math.pow(+b, +e)); }); }
+  function genPotP() {
+    var k = rnd(0, 3), b, e;
+    if (k === 0) {
+      b = pick([3, 4, 5, 6, 7, 9, 10, 12]); e = rnd(3, b >= 10 ? 4 : 5);
+      var prod = []; for (var i = 0; i < e; i++) prod.push(b);
+      return { type: 'potp', key: 'pp0-' + b + '-' + e, q: 'Schreibe als Potenz:<br>' + big(prod.join(' · ')), opts: opts(pw(b, e), [pw(e, b), b + ' · ' + e, String(b * e)]), ex: 'Der Faktor <b>' + b + '</b> (Basis) kommt <b>' + e + '-mal</b> vor (Exponent): ' + prod.join(' · ') + ' = ' + pw(b, e) + '.' };
+    }
+    if (k === 1) {
+      b = pick([2, 3, 4, 5, 6, 7, 8, 10]); e = b === 2 ? rnd(3, 6) : b >= 7 ? rnd(2, 3) : rnd(2, 4);
+      var pr = []; for (var j = 0; j < e; j++) pr.push(b);
+      var v = Math.pow(b, e), steps = [], acc = b;
+      for (var s = 1; s < e; s++) { var rest = pr.slice(s + 1); acc *= b; steps.push(fmt(acc) + (rest.length ? ' · ' + rest.join(' · ') : '')); }
+      return { type: 'potp', key: 'pp1-' + b + '-' + e, ans: v, unit: '', way: pr.join(' · '), wayTerm: true, wayN: Math.max(1, e - 1),
+        q: 'Schreibe ' + big(pw(b, e)) + ' als Produkt und berechne dann den Wert.', hint: 'Die Basis ' + b + ' ist der Faktor, der Exponent ' + e + ' sagt, wie oft er vorkommt. Dann von links nach rechts multiplizieren.',
+        sol: [pw(b, e) + ' = ' + pr.join(' · ') + ' = ' + steps.map(function (x, i) { return i === steps.length - 1 ? '<b>' + x + '</b>' : x; }).join(' = ')], vis: null, p: {} };
+    }
+    if (k === 2) {
+      b = rnd(2, 9); e = rnd(2, 5);
+      var p2 = []; for (var q = 0; q < e; q++) p2.push(b);
+      return { type: 'potp', key: 'pp2-' + b + '-' + e, q: 'Was bedeutet ' + big(pw(b, e)) + '?', opts: opts(p2.join(' · '), [b + ' · ' + e, Array(b + 1).join(e + ' · ').slice(0, -3), p2.join(' + ')]), ex: 'Die Basis ' + b + ' wird <b>' + e + '-mal mit sich selbst malgenommen</b>: ' + pw(b, e) + ' = ' + p2.join(' · ') + ' = ' + fmt(Math.pow(b, e)) + '. Nicht ' + b + ' · ' + e + '!' };
+    }
+    b = pick([2, 3, 4, 5, 10]); e = rnd(2, 5); var w = 'Basis', x = b;
+    if (Math.random() < 0.5) { w = 'Exponent'; x = e; }
+    return { type: 'potp', key: 'pp3-' + b + '-' + e + w, ans: x, unit: '', q: 'Bei ' + big(pw(b, e)) + ': Wie heißt die Zahl für den <b>' + w + 'en</b>?', hint: 'Die Basis (Grundzahl) steht unten, sie ist der Faktor. Der Exponent (Hochzahl) steht oben klein und sagt, wie oft der Faktor vorkommt.', sol: ['Basis = ' + b + ' (unten), Exponent = ' + e + ' (oben)'], vis: null };
+  }
+  function genPotB() {
+    var k = rnd(0, 4), b, e, v;
+    if (k === 0) { b = rnd(2, 9); e = b <= 3 ? rnd(3, 5) : rnd(2, 3); v = Math.pow(b, e);
+      return { type: 'potb', key: 'pb0-' + b + e, ans: v, unit: '', q: 'Die Basis ist <b>' + b + '</b>, der Exponent ist <b>' + e + '</b>. Berechne den Wert der Potenz.', hint: 'Schreib ' + pw(b, e) + ' als Produkt: ' + b + ' kommt ' + e + '-mal vor.', sol: [pw(b, e) + ' = ' + Array(e + 1).join(b + ' · ').slice(0, -3) + ' = <b>' + fmt(v) + '</b>'], vis: null }; }
+    if (k === 1) { var c = pick([[5, 4], [2, 6], [3, 4], [2, 5], [10, 4], [4, 3], [3, 5], [6, 3], [2, 7]]); b = c[0]; e = c[1]; v = Math.pow(b, e);
+      return { type: 'potb', key: 'pb1-' + b + e, ans: e, unit: '', q: 'Die Basis ist <b>' + b + '</b>, der Wert der Potenz ist <b>' + fmt(v) + '</b>. Bestimme den Exponenten.<br>' + big(b + '<sup>■</sup> = ' + fmt(v)), hint: 'Multipliziere ' + b + ' immer wieder mit ' + b + ' und zähle mit: ' + b + ', ' + b * b + ', ' + b * b * b + ' …', sol: [Array(e + 1).join(b + ' · ').slice(0, -3) + ' = ' + fmt(v) + ' → ' + b + ' kommt ' + e + '-mal vor → Exponent <b>' + e + '</b>'], vis: null }; }
+    if (k === 2) { var c2 = pick([[20, 3], [3, 3], [5, 3], [10, 3], [4, 3], [30, 2], [12, 2], [15, 2], [2, 4], [40, 2]]); b = c2[0]; e = c2[1]; v = Math.pow(b, e);
+      return { type: 'potb', key: 'pb2-' + b + e, ans: b, unit: '', q: 'Der Exponent ist <b>' + e + '</b>, der Wert der Potenz ist <b>' + fmt(v) + '</b>. Bestimme die Basis.<br>' + big('■' + sp(e) + ' = ' + fmt(v)), hint: 'Welche Zahl ' + e + '-mal mit sich selbst malgenommen ergibt ' + fmt(v) + '? Probier aus! Tipp bei vielen Nullen: Rechne erst ohne die Nullen.', sol: [Array(e + 1).join(b + ' · ').slice(0, -3) + ' = ' + fmt(v) + ' → Basis <b>' + b + '</b>'], vis: null }; }
+    if (k === 3) { b = rnd(2, 99); e = pick([0, 1]);
+      return { type: 'potb', key: 'pb3-' + b + e, ans: e === 0 ? 1 : b, unit: '', q: 'Berechne: ' + big(pw(b, e)), hint: 'Merke aus dem Buch: a' + sp(0) + ' = 1 und a' + sp(1) + ' = a – für jede Zahl a.', sol: [e === 0 ? pw(b, 0) + ' = <b>1</b> (hoch 0 ergibt immer 1 – wie beim Papier: ungefaltet 1 Lage)' : pw(b, 1) + ' = <b>' + b + '</b> (hoch 1 ist die Zahl selbst)'], vis: null }; }
+    var f = rnd(1, 6);
+    return { type: 'potb', key: 'pb4-' + f, ans: Math.pow(2, f), unit: 'Lagen', q: 'Du faltest ein Blatt Papier <b>' + f + '-mal</b> in der Mitte. Wie viele Lagen Papier liegen dann übereinander?', hint: 'Mit jedem Falten verdoppeln sich die Lagen: 1, 2, 4, 8 … Das ist 2 hoch Anzahl der Faltungen.', sol: ['2' + sp(f) + ' = ' + Array(f + 1).join('2 · ').slice(0, -3) + ' = <b>' + Math.pow(2, f) + ' Lagen</b>'], vis: null };
+  }
+  var POTV_TPL = [
+    function () { var a = rnd(2, 9), b = rnd(2, 3), e = b === 2 ? rnd(2, 5) : rnd(2, 3), c = rnd(2, 40); return a + ' · ' + b + '^' + e + ' + ' + c; },
+    function () { var b = rnd(3, 9), c = rnd(2, b * b - 1); return b + '^2 − ' + c; },
+    function () { var a = rnd(2, 30), b = rnd(2, 5); return a + ' + ' + b + '^3'; },
+    function () { var b = rnd(2, 4), e = b === 2 ? 4 : 3, d = pick([2, 4, 8]); var v = Math.pow(b, e); if (v % d) d = b; return rnd(10, 150) + ' − ' + b + '^' + e + ' : ' + d; },
+    function () { var b = rnd(2, 6), c = rnd(2, 6); return b + '^2 · ' + c + '^2'; },
+    function () { var a = rnd(2, 6), b = rnd(2, 5); return '(' + a + ' + ' + b + ')^2'; },
+    function () { var a = rnd(3, 9); return a + '^2 + ' + (a - 1) + '^2'; },
+    function () { var e = rnd(2, 4), c = pick([2, 3, 5, 7]); return '10^' + e + ' · ' + c; },
+    function () { var b = rnd(2, 3), e = 3, a = rnd(2, 6), c = rnd(2, 9); return '(' + a + ' + ' + c + ') · ' + b + '^' + e; },
+    function () { var c = rnd(2, 9), b = rnd(2, 5); return '150 − ' + c + ' · ' + b + '^2'; }
+  ];
+  function genPotV() {
+    var ex, v;
+    for (var g = 0; g < 60; g++) { ex = pick(POTV_TPL)(); var tr = wParse(ex); v = tr ? wVal(tr) : null; if (v !== null && v >= 0 && v <= 20000 && v === Math.floor(v)) break; }
+    var s1 = potStep(ex), rest = rSteps(s1);
+    if (/^\(\d+ \+ \d+\)\^2$/.test(ex)) { var inner = ex.match(/\((\d+) \+ (\d+)\)/), sum = +inner[1] + +inner[2]; s1 = sum + '^2'; rest = [String(sum * sum)]; }
+    var line = potShow(ex) + ' = ' + potShow(s1) + (rest.length ? ' = ' + rest.map(function (x, i) { return i === rest.length - 1 ? '<b>' + x + '</b>' : x; }).join(' = ') : '');
+    return { type: 'potv', key: 'pv-' + ex, ans: v, unit: '', way: ex, q: 'Berechne. Achte auf die Vorrangregeln!<br>' + big(potShow(ex)), hint: 'Klammern zuerst. Dann die <b>Potenzen</b>. Dann Punkt vor Strich. Du kannst eine Potenz als 2^3 tippen – oder gleich den Wert hinschreiben.', sol: [line], vis: null, p: {} };
+  }
+  function genPot10() {
+    var k = rnd(0, 3);
+    if (k === 0) { var a = pick([5, 7, 3, 72, 12, 84, 4, 9, 16, 25]), e = rnd(2, 5), n = a * Math.pow(10, e);
+      return { type: 'pot10', key: 'p10a-' + n, ans: e, unit: '', q: 'Schreibe mithilfe von Zehnerpotenzen:<br>' + big(fmt(n) + ' = ' + a + ' · 10<sup>■</sup>'), hint: 'Zähle die Nullen hinter ' + a + '. So viele Nullen = so groß ist der Exponent bei 10.', sol: [fmt(n) + ' = ' + a + ' · ' + fmt(Math.pow(10, e)) + ' = ' + a + ' · 10' + sp(e) + ' → Exponent <b>' + e + '</b>'], vis: null }; }
+    if (k === 1) { var b = pick([8, 4, 7, 9, 16, 37, 23, 5]), f = rnd(2, 7), m = b * Math.pow(10, f);
+      return { type: 'pot10', key: 'p10b-' + m, ans: m, unit: '', q: 'Schreibe ohne Zehnerpotenz:<br>' + big(b + ' · 10' + sp(f)), hint: '10' + sp(f) + ' ist eine 1 mit ' + f + ' Nullen. Hänge die Nullen an ' + b + ' an.', sol: [b + ' · 10' + sp(f) + ' = ' + b + ' · ' + fmt(Math.pow(10, f)) + ' = <b>' + fmt(m) + '</b>'], vis: null }; }
+    if (k === 2) { var g = rnd(2, 6);
+      return { type: 'pot10', key: 'p10c-' + g, ans: Math.pow(10, g), unit: '', q: 'Berechne: ' + big('10' + sp(g)), hint: 'Bei Zehnerpotenzen sagt der Exponent, wie viele Nullen hinter der 1 stehen.', sol: ['10' + sp(g) + ' = <b>' + fmt(Math.pow(10, g)) + '</b> (eine 1 mit ' + g + ' Nullen)'], vis: null }; }
+    var c = pick([500, 3000, 700000, 12000, 840000, 7200, 50000, 60]), z = String(c).match(/0+$/)[0].length, front = c / Math.pow(10, z);
+    return { type: 'pot10', key: 'p10d-' + c, q: 'Welche Schreibweise ist richtig?<br>' + big(fmt(c)), opts: opts(front + ' · 10' + sp(z), [front + ' · 10' + sp(z + 1), (front * 10) + ' · 10' + sp(z), front + ' · ' + z + sp(10)]), ex: fmt(c) + ' hat hinter der ' + front + ' genau <b>' + z + ' Nullen</b> → ' + front + ' · 10' + sp(z) + '. (Auch ' + (front * 10) + ' · 10' + sp(z - 1) + ' wäre richtig – aber nicht ' + (front * 10) + ' · 10' + sp(z) + '.)' };
+  }
+  function genPotQ() {
+    var k = rnd(0, 2), n = rnd(2, 20);
+    if (k === 0) return { type: 'potq', key: 'pq0-' + n, ans: n * n, unit: '', q: 'Quadratzahl: ' + big(pw(n, 2)), hint: n + sp(2) + ' = ' + n + ' · ' + n + '. Die Quadratzahlen bis 20' + sp(2) + ' sollst du auswendig können.', sol: [n + sp(2) + ' = ' + n + ' · ' + n + ' = <b>' + n * n + '</b>'], vis: null };
+    if (k === 1) return { type: 'potq', key: 'pq1-' + n, ans: n, unit: '', q: 'Welche Zahl hoch 2 ergibt <b>' + n * n + '</b>?<br>' + big('■' + sp(2) + ' = ' + n * n), hint: 'Denk an die Quadratzahlen: 1, 4, 9, 16, 25, 36, 49, 64, 81, 100, 121, 144, 169, 196, 225 …', sol: [n + ' · ' + n + ' = ' + n * n + ' → <b>' + n + '</b>'], vis: null };
+    var cand = pick([[265, false], [128, false], [200, false], [60, false], [169, true], [196, true], [225, true], [144, true], [250, false], [361, true]]);
+    var r = Math.round(Math.sqrt(cand[0]));
+    return { type: 'potq', key: 'pq2-' + cand[0], q: 'Ist <b>' + cand[0] + '</b> eine Quadratzahl?', opts: opts(cand[1] ? 'Ja, ' + cand[0] + ' = ' + r + sp(2) : 'Nein', cand[1] ? ['Nein', 'Ja, ' + cand[0] + ' = ' + (r + 1) + sp(2)] : ['Ja, ' + cand[0] + ' = ' + r + sp(2), 'Ja, ' + cand[0] + ' = ' + (r - 1) + sp(2)]), ex: cand[1] ? r + ' · ' + r + ' = ' + cand[0] + ', also ist ' + cand[0] + ' = ' + r + sp(2) + ' eine Quadratzahl.' : r + sp(2) + ' = ' + r * r + ' und ' + (Math.floor(Math.sqrt(cand[0]))) + sp(2) + ' = ' + Math.pow(Math.floor(Math.sqrt(cand[0])), 2) + ' – ' + cand[0] + ' liegt dazwischen oder daneben, ist also <b>keine</b> Quadratzahl.' + (cand[0] === 128 ? ' (Aber 128 = 2' + sp(7) + '.)' : cand[0] === 200 || cand[0] === 250 || cand[0] === 60 ? '' : '') };
+  }
+  var POTF = [
+    ['Anton sagt: „2<sup>4</sup> = 4<sup>2</sup>, also darf man Basis und Exponent immer vertauschen.“ Stimmt das?', 'Nein. Das klappt nur zufällig bei 2 und 4. Zum Beispiel 2<sup>3</sup> = 8, aber 3<sup>2</sup> = 9.', ['Ja, das gilt immer – wie bei 3 · 4 = 4 · 3.', 'Ja, aber nur bei geraden Zahlen.'], 'Gegenbeispiel genügt: 2' + '<sup>3</sup> = 2 · 2 · 2 = 8, 3<sup>2</sup> = 3 · 3 = 9. Also darf man Basis und Exponent <b>nicht</b> vertauschen.'],
+    ['Lisa rechnet: 3<sup>4</sup> = 12. Was ist falsch?', 'Sie hat 3 · 4 gerechnet. Richtig: 3 · 3 · 3 · 3 = 81.', ['Nichts, 3<sup>4</sup> ist 12.', 'Richtig wäre 3 + 3 + 3 + 3 = 12.'], '3<sup>4</sup> heißt: die 3 viermal als <b>Faktor</b>. 3 · 3 · 3 · 3 = 9 · 3 · 3 = 27 · 3 = <b>81</b>.'],
+    ['Was ist größer: 2<sup>5</sup> oder 5<sup>2</sup>?', '2<sup>5</sup> = 32 ist größer als 5<sup>2</sup> = 25.', ['5<sup>2</sup> ist größer.', 'Beide sind gleich groß.'], '2<sup>5</sup> = 2 · 2 · 2 · 2 · 2 = <b>32</b>, 5<sup>2</sup> = 5 · 5 = <b>25</b>.'],
+    ['Warum heißen 1, 4, 9, 16 … <b>Quadratzahlen</b>?', 'Man kann sie als Quadrat aus Kästchen legen: 3<sup>2</sup> = 9 Kästchen, 3 lang und 3 breit.', ['Weil sie alle gerade sind.', 'Weil man sie durch 4 teilen kann.'], 'Ein Quadrat mit der Seitenlänge n besteht aus n · n = n<sup>2</sup> Kästchen. Darum heißen die Zahlen mit Exponent 2 <b>Quadratzahlen</b>.'],
+    ['Was wird bei <b>2 + 3<sup>2</sup></b> zuerst gerechnet?', 'Die Potenz: 3<sup>2</sup> = 9, dann 2 + 9 = 11.', ['Das Plus: 2 + 3 = 5, dann 5<sup>2</sup> = 25.', 'Von links nach rechts: 2 + 3, dann hoch 2.'], '<b>Potenzrechnung geht vor Punkt- und Strichrechnung.</b> 2 + 3<sup>2</sup> = 2 + 9 = <b>11</b>. Nur mit Klammer: (2 + 3)<sup>2</sup> = 25.'],
+    ['Was ist <b>7<sup>0</sup></b>?', '1', ['0', '7'], 'Es gilt immer: a<sup>0</sup> = 1. Also 7<sup>0</sup> = <b>1</b>. (Und a<sup>1</sup> = a, also 7<sup>1</sup> = 7.)'],
+    ['Wie schreibt man 2 + 2 + 2 + 2 kürzer?', '4 · 2', ['2<sup>4</sup>', '4<sup>2</sup>'], 'Gleiche <b>Summanden</b> → Multiplikation: 2 + 2 + 2 + 2 = 4 · 2 = 8. Gleiche <b>Faktoren</b> → Potenz: 2 · 2 · 2 · 2 = 2<sup>4</sup> = 16.'],
+    ['Was wird bei <b>5 · 2<sup>3</sup></b> zuerst gerechnet?', 'Die Potenz: 2<sup>3</sup> = 8, dann 5 · 8 = 40.', ['Das Mal: 5 · 2 = 10, dann 10<sup>3</sup> = 1 000.', 'Egal, es kommt dasselbe heraus.'], 'Potenz zuerst! 5 · 2<sup>3</sup> = 5 · 8 = <b>40</b>. Die Hochzahl gehört nur zur 2.'],
+    ['Welche Zahl lässt sich <b>nicht</b> als Potenz mit Exponent 2, 3 oder 4 schreiben?', '60', ['64', '81'], '64 = 8<sup>2</sup> = 4<sup>3</sup> = 2<sup>6</sup>, 81 = 9<sup>2</sup> = 3<sup>4</sup>. Aber 60 ist keine Quadrat-, Kubik- oder Hoch-4-Zahl.']
+  ];
+  function genPotF() { var i = rnd(0, POTF.length - 1), f = POTF[i]; return { type: 'potf', key: 'pf-' + i, q: f[0], opts: opts(f[1], f[2]), ex: f[3] }; }
+  GEN.potp = genPotP; GEN.potb = genPotB; GEN.potv = genPotV; GEN.pot10 = genPot10; GEN.potq = genPotQ; GEN.potf = genPotF;
+  var POT = ['potp', 'potp', 'potb', 'potb', 'potv', 'potv', 'pot10', 'potq', 'potf', 'potv'];
+  var SCHRIFT = ['add', 'sub', 'sub', 'mul', 'mul', 'mul', 'div', 'div', 'div', 'rund'];
+  /* Mathe-Fit nach den Ferien: Potenzen + schriftliches Rechnen + ein bisschen Vorrang */
+  function fitMix() { return shuffle(shuffle(['potp', 'potb', 'potv', 'pot10', 'potq', 'potf']).slice(0, 4).concat(shuffle(['add', 'sub', 'mul', 'div']).slice(0, 3)).concat(shuffle(['regel', 'vrg', 'tterm', 'sach2', 'gesch']).slice(0, 2)).concat(['potv'])); }
+
   /* ---------- Rechenweg prüfen (Üben und Probe-HÜs) ----------
      Jede Zeile muss richtig aus der Zeile davor folgen. Man darf beliebig viele
      Rechnungen in einem Schritt zusammenfassen (z. B. eine ganze Klammer auf einmal),
      nur ganz ohne Zwischenschritt direkt zum Ergebnis springen geht bei gemischten Aufgaben nicht. */
   function wNorm(s) {
-    return String(s == null ? '' : s).replace(/[*×⋅•∙xX]/g, '·').replace(/[\/÷]/g, ':').replace(/[-–—]/g, '−')
+    return String(s == null ? '' : s).replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, function (m) { return '^' + m.split('').map(function (c) { return '⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(c); }).join(''); }).replace(/\*\*/g, '^').replace(/[*×⋅•∙xX]/g, '·').replace(/[\/÷]/g, ':').replace(/[-–—]/g, '−')
       .replace(/[\[{]/g, '(').replace(/[\]}]/g, ')').replace(/(\d)[.'’](?=\d{3}(\D|$))/g, '$1').replace(/\s+/g, '');
   }
   function wParse(s) {
-    var t = wNorm(s).match(/\d+|[+−·:()]/g), i = 0;
+    var t = wNorm(s).match(/\d+|[+−·:()^]/g), i = 0;
     if (!t || t.join('') !== wNorm(s)) return null;
-    function fac() { var c = t[i]; if (c === '(') { i++; var v = sum(); if (t[i] !== ')') throw 0; i++; return v; } if (!/^\d+$/.test(c || '')) throw 0; i++; return { n: Number(c) }; }
+    function atom() { var c = t[i]; if (c === '(') { i++; var v = sum(); if (t[i] !== ')') throw 0; i++; return v; } if (!/^\d+$/.test(c || '')) throw 0; i++; return { n: Number(c) }; }
+    /* Potenzen (Dez. 2026): 2^3 bzw. 2³ – wird vor Punkt und Strich gerechnet */
+    function fac() { var b = atom(); if (t[i] === '^') { i++; var e = t[i]; if (!/^\d+$/.test(e || '')) throw 0; i++; return { op: '^', l: b, r: { n: Number(e) } }; } return b; }
     function prod() { var v = fac(); while (t[i] === '·' || t[i] === ':') { var o = t[i++]; v = { op: o, l: v, r: fac() }; } return v; }
     function sum() { var v = prod(); while (t[i] === '+' || t[i] === '−') { var o = t[i++]; v = { op: o, l: v, r: prod() }; } return v; }
     try { var v = sum(); return i === t.length ? v : null; } catch (e) { return null; }
   }
-  function wVal(nd) { if (nd.n !== undefined) return nd.n; var a = wVal(nd.l), b = wVal(nd.r); return nd.op === '+' ? a + b : nd.op === '−' ? a - b : nd.op === '·' ? a * b : a / b; }
+  function wVal(nd) { if (nd.n !== undefined) return nd.n; var a = wVal(nd.l), b = wVal(nd.r); return nd.op === '+' ? a + b : nd.op === '−' ? a - b : nd.op === '·' ? a * b : nd.op === '^' ? Math.pow(a, b) : a / b; }
   function wKey(nd) { return nd.n !== undefined ? String(nd.n) : '(' + wKey(nd.l) + nd.op + wKey(nd.r) + ')'; }
   function wShape(nd) { return nd.n !== undefined ? '#' : '(' + wShape(nd.l) + nd.op + wShape(nd.r) + ')'; }
   function wLeaves(nd, a) { a = a || []; if (nd.n !== undefined) a.push(nd.n); else { wLeaves(nd.l, a); wLeaves(nd.r, a); } return a; }
@@ -3339,7 +3491,7 @@ window.LU5 = (function () {
   }
   /* alles, was man irgendwann richtig hinschreiben könnte */
   function wAll(nd, acc) { acc = acc || {}; wNext(nd).forEach(function (x) { var k = wKey(x); if (!acc[k]) { acc[k] = 1; wAll(x, acc); } }); return acc; }
-  function wOneClass(nd) { var c = {}; (function go(x) { if (x.n !== undefined) return; c[x.op === '+' || x.op === '−' ? 's' : 'p'] = 1; go(x.l); go(x.r); })(nd); return Object.keys(c).length <= 1; }
+  function wOneClass(nd) { var c = {}; (function go(x) { if (x.n !== undefined) return; c[x.op === '+' || x.op === '−' ? 's' : x.op === '^' ? 'q' : 'p'] = 1; go(x.l); go(x.r); })(nd); return Object.keys(c).length <= 1; }
   /* start: Aufgabe; lines: eingetragene Zwischenschritte (leere werden übersprungen).
      Ergebnis: { need, ok, first, marks[], bad, msg } */
   function wayCheck(start, lines) {
@@ -3373,7 +3525,7 @@ window.LU5 = (function () {
         var sh = wShape(tr), lv = wLeaves(tr);
         var reach = []; (function go(x) { wNext(x).forEach(function (y) { if (reach.length < 400) { reach.push(y); go(y); } }); })(prev);
         if (reach.some(function (x) { if (wShape(x) !== sh) return false; var xl = wLeaves(x), d = 0; xl.forEach(function (v, q) { if (v !== lv[q]) d++; }); return d === 1; })) return fail(i, 'Schritt ' + (i + 1) + ': Die Reihenfolge stimmt, aber du hast dich verrechnet.');
-        return fail(i, 'Schritt ' + (i + 1) + ': Hier stimmt die Reihenfolge nicht. Erst Klammern, dann Punkt vor Strich, sonst von links nach rechts.');
+        return fail(i, 'Schritt ' + (i + 1) + ': Hier stimmt die Reihenfolge nicht. Erst Klammern, ' + (/\^/.test(wNorm(start)) ? 'dann <b>Potenzen</b>, dann ' : 'dann ') + 'Punkt vor Strich, sonst von links nach rechts.');
       }
       prev = tr;
     }
@@ -3451,7 +3603,7 @@ window.LU5 = (function () {
     return out.concat(kaMix().slice(0, 10 - n));
   }
   function buildRound(topic, stats) {
-    var types = (topic === 'mix' ? MIX : topic === 'profi' ? PROFI : topic === 'heft' ? HEFT : topic === 'nat' ? NATR : topic === 'natplus' ? NATPLUS : topic === 'gesetz' ? shuffle(GESETZ) : topic === 'hue' ? HUE : topic === 'mka' ? kaMix() : topic === 'comeback' ? COMEBACK : topic === 'fokus' ? fokusRound(stats) : [topic, topic, topic, topic, topic, topic, topic, topic, topic, topic]).slice();
+    var types = (topic === 'mix' ? MIX : topic === 'profi' ? PROFI : topic === 'heft' ? HEFT : topic === 'nat' ? NATR : topic === 'natplus' ? NATPLUS : topic === 'gesetz' ? shuffle(GESETZ) : topic === 'hue' ? HUE : topic === 'pot' ? shuffle(POT) : topic === 'schrift' ? shuffle(SCHRIFT) : topic === 'mfit' ? fitMix() : topic === 'mka' ? kaMix() : topic === 'comeback' ? COMEBACK : topic === 'fokus' ? fokusRound(stats) : [topic, topic, topic, topic, topic, topic, topic, topic, topic, topic]).slice();
     LV = window.LU5 ? LU5.get('m', topic) : 2;
     var focus = (topic === 'mix' || topic === 'profi' || topic === 'heft' || topic === 'nat' || topic === 'natplus' || topic === 'gesetz' || topic === 'mka' || topic === 'hue') ? adapt(types, stats || {}) : [];
     if (LV === 3 && (topic === 'mix' || topic === 'heft' || topic === 'nat' || topic === 'natplus' || topic === 'gesetz' || topic === 'mka' || topic === 'hue')) {
@@ -3668,7 +3820,7 @@ window.LU5 = (function () {
   }
 
   /* ---------- State ---------- */
-  var TOPIC_LABEL = { fokus: 'Meine Baustellen', comeback: 'Maßstab-Comeback', mix: 'Gemischt', concept: 'Verstehen', k2w: 'Karte → echt', w2k: 'echt → Karte', find: 'Maßstab finden', zoom: 'Vergrößern', units: 'Einheiten', heft: 'Bild & Original', profi: 'Profi', nat: 'Natürliche Zahlen', natplus: 'Große Zahlen & schriftlich', mka: 'Klassenarbeit-Mix', hue: 'HÜ: Vorrang & Klammern', vrg: 'Vorrangregeln', eck: 'Eckige Klammern', baum: 'Rechenbaum', tterm: 'Text → Aufgabe', raetsel: 'Zahlenrätsel', stolper: 'Stolperstellen', sach2: 'Sachaufgaben', dist: 'Distributivgesetz', gesetz: 'Rechengesetze' };
+  var TOPIC_LABEL = { fokus: 'Meine Baustellen', comeback: 'Maßstab-Comeback', mix: 'Gemischt', concept: 'Verstehen', k2w: 'Karte → echt', w2k: 'echt → Karte', find: 'Maßstab finden', zoom: 'Vergrößern', units: 'Einheiten', heft: 'Bild & Original', profi: 'Profi', nat: 'Natürliche Zahlen', natplus: 'Große Zahlen & schriftlich', mka: 'Klassenarbeit-Mix', hue: 'HÜ: Vorrang & Klammern', vrg: 'Vorrangregeln', eck: 'Eckige Klammern', baum: 'Rechenbaum', tterm: 'Text → Aufgabe', raetsel: 'Zahlenrätsel', stolper: 'Stolperstellen', sach2: 'Sachaufgaben', dist: 'Distributivgesetz', gesetz: 'Rechengesetze', pot: 'Potenzieren', potv: 'Vorrang mit Potenzen', potq: 'Quadratzahlen', pot10: 'Zehnerpotenzen', schrift: 'Schriftlich rechnen', mfit: 'Mathe-Fit (Mix)', potp: 'Potenz ↔ Produkt', potb: 'Basis & Exponent', potf: 'Potenz-Stolperstellen', add: 'Schriftlich addieren', sub: 'Schriftlich subtrahieren', mul: 'Schriftlich multiplizieren', div: 'Schriftlich dividieren' };
   if (window.LU5) LU5.labels.m = TOPIC_LABEL;
   var MLESSON = {"gk": "<p><b>Großer Maßstab</b> = Reinzoomen: Die Dinge erscheinen <b>größer</b>, man sieht viele Einzelheiten. Die Maßstabszahl ist <b>klein</b>, z.&nbsp;B. 1&nbsp;:&nbsp;5&nbsp;000. Beispiel: <b>Stadtplan</b>.</p><p><b>Kleiner Maßstab</b> = Rauszoomen: Die Dinge erscheinen <b>kleiner</b>, dafür passt ein riesiges Gebiet drauf. Die Maßstabszahl ist <b>groß</b>, z.&nbsp;B. 1&nbsp;:&nbsp;100&nbsp;000&nbsp;000. Beispiel: <b>Weltkarte</b>.</p><p class=\"trick\"><b>Merke:</b> Großer Maßstab – großes Bild – kleine Zahl. Großer Maßstab heißt <b>nicht</b> große Zahl!</p>", "plaus": "<p>Bevor du ein Ergebnis hinschreibst, frag dich: <b>Kann das stimmen?</b></p><p>Stadtplan Speyer 1&nbsp;:&nbsp;20&nbsp;000, 10&nbsp;cm von der Gedächtniskirche zum Dom: 10&nbsp;·&nbsp;20&nbsp;000&nbsp;=&nbsp;200&nbsp;000&nbsp;cm&nbsp;=&nbsp;<b>2&nbsp;km</b>. Passt, ein Spaziergang durch die Innenstadt. 20&nbsp;m wären nur ein paar Schritte, das kann nicht sein.</p><p class=\"trick\"><b>Merke:</b> Karte → Wirklichkeit: immer <b>mal</b>. Und immer mit Einheit: 1&nbsp;cm&nbsp;→&nbsp;20&nbsp;000&nbsp;<b>cm</b>.</p>", "k2wbig": "<p>Beispiel: Weltkarte <b>1&nbsp;:&nbsp;100&nbsp;000&nbsp;000</b>, auf der Karte <b class=\"k\">8&nbsp;cm</b>.</p><p>1. Mal rechnen: 8 · 1 = 8, dann alle 8 Nullen anhängen: <b>800&nbsp;000&nbsp;000&nbsp;cm</b><br>2. : 100 → 8&nbsp;000&nbsp;000&nbsp;m<br>3. : 1&nbsp;000 → <b class=\"w\">8&nbsp;000&nbsp;km</b></p><p class=\"trick\"><b>Merke:</b> Keine Angst vor vielen Nullen! Zähl sie, schreib sie in Dreiergruppen und streich sie beim Umrechnen weg: 2 Nullen weg = m, noch 3 weg = km.</p>", "stelle": "<p>Jede Ziffer hat einen Platz in der Stellenwerttafel. Von rechts: Einer, Zehner, Hunderter, Tausender …</p><table><tr><th>Mio</th><th>HT</th><th>ZT</th><th>T</th><th>H</th><th>Z</th><th>E</th></tr><tr><td>3</td><td>4</td><td>8</td><td>2</td><td>1</td><td>0</td><td>5</td></tr></table><p>Das ist die Zahl <b>3&nbsp;482&nbsp;105</b>. An der Tausender-Stelle (T) steht die <b>2</b>.</p><p class=\"trick\"><b>Merke:</b> Wo nichts steht, schreibst du eine <b>0</b>.</p>", "rund": "<p>Beispiel: Runde <b>34&nbsp;768</b> auf <b>Tausender</b>.</p><p>1. Finde die Tausender-Stelle: 3<b>4</b> 768.<br>2. Schau auf die Ziffer <b>rechts daneben</b>: 34 <b>7</b>68.<br>3. Die 7 ist 5 oder mehr → aufrunden: <b>35&nbsp;000</b>.</p><p class=\"trick\"><b>Merke:</b> 0, 1, 2, 3, 4 → abrunden. 5, 6, 7, 8, 9 → aufrunden. Alles rechts davon wird zu 0.</p>", "add": "<p>Beispiel: <b>4&nbsp;568&nbsp;+&nbsp;2&nbsp;375</b></p><p>Schreibe die Zahlen genau untereinander, Einer unter Einer. Fang rechts an:</p><p>E: 8 + 5 = 13 → schreibe 3, Übertrag 1<br>Z: 6 + 7 + 1 = 14 → schreibe 4, Übertrag 1<br>H: 5 + 3 + 1 = 9<br>T: 4 + 2 = 6</p><p>Ergebnis: <b>6&nbsp;943</b>. Überschlag: 5&nbsp;000&nbsp;+&nbsp;2&nbsp;000&nbsp;=&nbsp;7&nbsp;000, passt!</p><p class=\"trick\"><b>Merke:</b> Den Übertrag klein über die nächste Stelle schreiben, dann vergisst du ihn nicht.</p>", "sub": "<p>Beispiel: <b>7&nbsp;302&nbsp;−&nbsp;2&nbsp;458</b>. Wir rechnen mit Ergänzen, von rechts:</p><p>E: 8 + ? = 12 → <b>4</b>, Übertrag 1<br>Z: 5 + 1 = 6, 6 + ? = 10 → <b>4</b>, Übertrag 1<br>H: 4 + 1 = 5, 5 + ? = 13 → <b>8</b>, Übertrag 1<br>T: 2 + 1 = 3, 3 + ? = 7 → <b>4</b></p><p>Ergebnis: <b>4&nbsp;844</b>. Probe: 4&nbsp;844&nbsp;+&nbsp;2&nbsp;458&nbsp;=&nbsp;7&nbsp;302 ✓</p><p class=\"trick\"><b>Merke:</b> Mit der Probe (Ergebnis + abgezogene Zahl) findest du jeden Fehler.</p>", "mul": "<p>Beispiel: <b>324&nbsp;·&nbsp;23</b></p><p>Zerlege die 23 in 20 und 3:<br>324&nbsp;·&nbsp;20&nbsp;=&nbsp;6&nbsp;480<br>324&nbsp;·&nbsp;3&nbsp;=&nbsp;972<br>Zusammen: 6&nbsp;480&nbsp;+&nbsp;972&nbsp;=&nbsp;<b>7&nbsp;452</b></p><p>Mit Nullen: 45&nbsp;·&nbsp;300 → rechne 45&nbsp;·&nbsp;3&nbsp;=&nbsp;135 und hänge die zwei Nullen an: <b>13&nbsp;500</b>.</p><p class=\"trick\"><b>Merke:</b> Beim schriftlichen Rechnen rückt die zweite Zeile eine Stelle nach links.</p>", "div": "<p>Beispiel: <b>2&nbsp;736&nbsp;:&nbsp;4</b>, von links:</p><p>27 : 4 = <b>6</b>, Rest 3 → hole die 3 runter: 33<br>33 : 4 = <b>8</b>, Rest 1 → hole die 6 runter: 16<br>16 : 4 = <b>4</b>, Rest 0</p><p>Ergebnis: <b>684</b>. Probe: 684&nbsp;·&nbsp;4&nbsp;=&nbsp;2&nbsp;736 ✓</p><p class=\"trick\"><b>Merke:</b> Passt die Zahl nicht einmal hinein, schreibst du eine <b>0</b> ins Ergebnis und holst die nächste Ziffer.</p>", "regel": "<p>Die Reihenfolge ist fest:</p><p>1. <b>Klammern</b> zuerst<br>2. <b>Punkt vor Strich</b>: erst · und :, dann + und −<br>3. Sonst von links nach rechts</p><p><b>5 + 3 · 4</b> = 5 + 12 = <b>17</b> (nicht 32!)<br><b>(5 + 3) · 4</b> = 8 · 4 = <b>32</b></p><p class=\"trick\"><b>Merke:</b> Klammer – Punkt – Strich.</p>", "gesch": "<p>Bei + und · darfst du die Reihenfolge tauschen. Suche Partner, die eine runde Zahl ergeben.</p><p><b>25 · 17 · 4</b> → 25 · 4 = 100 → 100 · 17 = <b>1&nbsp;700</b><br><b>37 + 58 + 63</b> → 37 + 63 = 100 → 100 + 58 = <b>158</b></p><p class=\"trick\"><b>Merke:</b> Gute Partner: 25 · 4 = 100, 2 · 50 = 100, 20 · 5 = 100.</p>", "concept": "<p>Der Maßstab <b>1&nbsp;:&nbsp;100</b> heißt: <b class=\"k\">1&nbsp;cm&nbsp;auf&nbsp;der&nbsp;Karte</b> ist <b class=\"w\">100&nbsp;cm&nbsp;=&nbsp;1&nbsp;m&nbsp;in&nbsp;echt</b>.</p><p>Steht die große Zahl <b>hinten</b> (1 : 100), ist es eine <b>Verkleinerung</b>.<br>Steht sie <b>vorne</b> (10 : 1), ist es eine <b>Vergrößerung</b>.</p><p>Je <b>kleiner</b> die Zahl hinten, desto größer ist alles gezeichnet. Je <b>größer</b> die Zahl hinten, desto mehr Gebiet passt auf die Karte.</p><p class=\"trick\"><b>Merke:</b> Vorne Karte/Bild, hinten echt.</p>", "k2w": "<p>Beispiel: Maßstab <b>1&nbsp;:&nbsp;25&nbsp;000</b>, auf der Karte <b class=\"k\">4&nbsp;cm</b>.</p><p>1. Rechne <b>mal</b>: 4&nbsp;cm&nbsp;·&nbsp;25&nbsp;000&nbsp;=&nbsp;100&nbsp;000&nbsp;cm<br>2. Umwandeln: 100&nbsp;000&nbsp;cm&nbsp;=&nbsp;1&nbsp;000&nbsp;m = <b class=\"w\">1&nbsp;km</b></p><p class=\"trick\"><b>Merke:</b> Karte → echt: <b>mal</b> die Zahl hinten. Das Ergebnis ist zuerst in cm.</p>", "w2k": "<p>Beispiel: Maßstab <b>1&nbsp;:&nbsp;50&nbsp;000</b>, in echt <b class=\"w\">3&nbsp;km</b>.</p><p>1. Erst in cm umwandeln: 3&nbsp;km&nbsp;=&nbsp;3&nbsp;000&nbsp;m&nbsp;=&nbsp;300&nbsp;000&nbsp;cm<br>2. Rechne <b>geteilt</b>: 300&nbsp;000&nbsp;:&nbsp;50&nbsp;000 = <b class=\"k\">6&nbsp;cm</b></p><p class=\"trick\"><b>Merke:</b> Echt → Karte: erst in cm, dann <b>geteilt</b> durch die Zahl hinten.</p>", "find": "<p>Beispiel: Karte <b class=\"k\">5&nbsp;cm</b>, in echt <b class=\"w\">1&nbsp;km</b>.</p><p>1. Beide Längen in cm: 1&nbsp;km&nbsp;=&nbsp;100&nbsp;000&nbsp;cm<br>2. Echt geteilt durch Karte: 100&nbsp;000&nbsp;:&nbsp;5&nbsp;=&nbsp;20&nbsp;000<br>3. Maßstab: <b>1&nbsp;:&nbsp;20&nbsp;000</b></p><p class=\"trick\"><b>Merke:</b> Maßstab finden: echte Länge (in cm) <b>geteilt</b> durch die Länge auf der Karte.</p>", "zoom": "<p>Bei einer Vergrößerung steht die große Zahl vorne, z. B. <b>5 : 1</b>: Das Bild ist 5-mal so groß wie in echt.</p><p>Eine Ameise ist in echt <b class=\"w\">4&nbsp;mm</b> → im Bild 4&nbsp;·&nbsp;5 = <b class=\"k\">20&nbsp;mm</b>.<br>Im Bild <b class=\"k\">30&nbsp;mm</b> → in echt 30&nbsp;:&nbsp;5 = <b class=\"w\">6&nbsp;mm</b>.</p><p class=\"trick\"><b>Merke:</b> Echt → Bild: <b>mal</b>. Bild → echt: <b>geteilt</b>.</p>", "units": "<p>Stell dir eine Treppe vor:</p><p><b>km</b> →(· 1&nbsp;000)→ <b>m</b> →(· 10)→ <b>dm</b> →(· 10)→ <b>cm</b> →(· 10)→ <b>mm</b></p><p>Runter zu kleineren Einheiten: <b>mal</b>. Rauf zu größeren: <b>geteilt</b>.<br>3&nbsp;m&nbsp;=&nbsp;300&nbsp;cm · 7&nbsp;000&nbsp;m&nbsp;=&nbsp;7&nbsp;km · 50&nbsp;mm&nbsp;=&nbsp;5&nbsp;cm</p><p class=\"trick\"><b>Merke:</b> 1 m = 100 cm, 1&nbsp;km&nbsp;=&nbsp;1&nbsp;000&nbsp;m&nbsp;=&nbsp;100&nbsp;000&nbsp;cm.</p>", "pic": "<p>Zähle beim <b class=\"w\">Original</b> und beim <b class=\"k\">Bild</b> die Kästchen einer Seite.</p><p>Original 2 Kästchen, Bild 6 Kästchen → das Bild ist 3-mal so groß → <b>Vergrößerung 3 : 1</b>.<br>Original 8 Kästchen, Bild 2 Kästchen → das Bild ist 4-mal so klein → <b>Verkleinerung 1 : 4</b>.</p><p class=\"trick\"><b>Merke:</b> Beim Maßstab steht das Bild immer vorne: <b>Bild : Original</b>.</p>", "ratio": "<p>Bringe zuerst beide Längen in <b>dieselbe Einheit</b>.</p><p>Bild <b class=\"k\">2&nbsp;cm</b>, Original <b class=\"w\">10&nbsp;m&nbsp;=&nbsp;1&nbsp;000&nbsp;cm</b> → 1&nbsp;000&nbsp;:&nbsp;2&nbsp;=&nbsp;500 → <b>1&nbsp;:&nbsp;500</b><br>Bild <b class=\"k\">30&nbsp;mm</b>, Original <b class=\"w\">5&nbsp;mm</b> → 30&nbsp;:&nbsp;5&nbsp;=&nbsp;6 → <b>6 : 1</b></p><p class=\"trick\"><b>Merke:</b> Ist das Bild kleiner: <b>1 : …</b>. Ist das Bild größer: <b>… : 1</b>.</p>", "tab": "<p>Beispiel: Maßstab <b>1&nbsp;:&nbsp;200</b>. Im <b class=\"k\">Bild&nbsp;3&nbsp;cm</b>.</p><p>Bild → Wirklichkeit: <b>mal</b> 200 → 3&nbsp;cm&nbsp;·&nbsp;200&nbsp;=&nbsp;600&nbsp;cm = <b class=\"w\">6&nbsp;m</b><br>Wirklichkeit → Bild: <b>geteilt</b> durch 200.</p><p class=\"trick\"><b>Merke:</b> Achte auf die Einheit, in der das Ergebnis stehen soll. Wandle am Ende um.</p>", "model": "<p>Ein Modell ist eine Verkleinerung, z. B. <b>1&nbsp;:&nbsp;50</b>.</p><p>Ein Haus ist in echt <b class=\"w\">10&nbsp;m</b> hoch. 10&nbsp;m&nbsp;=&nbsp;1&nbsp;000&nbsp;cm → 1&nbsp;000&nbsp;:&nbsp;50 = <b class=\"k\">20&nbsp;cm</b> am Modell.<br>Am Modell <b class=\"k\">20&nbsp;cm</b> → 20&nbsp;·&nbsp;50&nbsp;=&nbsp;1&nbsp;000&nbsp;cm = <b class=\"w\">10&nbsp;m</b> in echt.</p><p class=\"trick\"><b>Merke:</b> Echt → Modell: <b>geteilt</b>. Modell → echt: <b>mal</b>.</p>", "fit": "<p>Ein DIN-A4-Blatt ist etwa 29&nbsp;cm&nbsp;×&nbsp;21&nbsp;cm. Rechne für jeden Maßstab aus, wie groß die Zeichnung wird.</p><p>Ein Fußballfeld ist etwa <b class=\"w\">100&nbsp;m&nbsp;=&nbsp;10&nbsp;000&nbsp;cm</b> lang.<br>Mit 1&nbsp;:&nbsp;100: 10&nbsp;000&nbsp;:&nbsp;100&nbsp;=&nbsp;100&nbsp;cm → passt <b>nicht</b>.<br>Mit 1&nbsp;:&nbsp;500: 10&nbsp;000&nbsp;:&nbsp;500&nbsp;=&nbsp;20&nbsp;cm → <b>passt</b>.</p><p class=\"trick\"><b>Merke:</b> Wähle den Maßstab, bei dem die Zeichnung möglichst groß ist, aber noch aufs Blatt passt.</p>", "bar": "<p>Eine Maßstabsleiste zeigt: ein Stück auf der Karte steht für eine echte Länge.</p><p>Ein Stück ist <b class=\"k\">1&nbsp;cm</b> und steht für <b class=\"w\">500&nbsp;m</b>.<br>Maßstab: 500&nbsp;m&nbsp;=&nbsp;50&nbsp;000&nbsp;cm → <b>1&nbsp;:&nbsp;50&nbsp;000</b><br><b class=\"w\">2&nbsp;km</b> sind 4 Stücke → <b class=\"k\">4&nbsp;cm</b> auf der Karte.</p><p class=\"trick\"><b>Merke:</b> Wandle die Länge eines Stücks in cm um, dann hast du den Maßstab.</p>", "time": "<p>Beispiel: Karte 1&nbsp;:&nbsp;25&nbsp;000, Weg <b class=\"k\">8&nbsp;cm</b>, 1 km dauert 15 Minuten.</p><p>1. Echte Länge: 8&nbsp;cm&nbsp;·&nbsp;25&nbsp;000&nbsp;=&nbsp;200&nbsp;000&nbsp;cm = <b class=\"w\">2&nbsp;km</b><br>2. Zeit: 2 · 15 Minuten = <b>30 Minuten</b></p><p class=\"trick\"><b>Merke:</b> Erst die echte Länge in km, dann die Zeit pro km.</p>", "sum": "<p>Beispiel: Stadtplan 1&nbsp;:&nbsp;10&nbsp;000, Teile <b class=\"k\">2&nbsp;cm</b>, <b class=\"k\">3&nbsp;cm</b> und <b class=\"k\">1&nbsp;cm</b>.</p><p>1. Zusammenzählen: 2 + 3 + 1 = <b class=\"k\">6&nbsp;cm</b><br>2. Mal den Maßstab: 6&nbsp;cm&nbsp;·&nbsp;10&nbsp;000&nbsp;=&nbsp;60&nbsp;000&nbsp;cm = <b class=\"w\">600&nbsp;m</b></p><p class=\"trick\"><b>Merke:</b> Hin und zurück heißt: den Weg <b>zweimal</b> rechnen.</p>", "compare": "<p>Beispiel: Auf Karte A (1&nbsp;:&nbsp;25&nbsp;000) ist ein Weg <b class=\"k\">4&nbsp;cm</b>. Wie lang auf Karte B (1&nbsp;:&nbsp;50&nbsp;000)?</p><p>1. Echte Länge: 4&nbsp;·&nbsp;25&nbsp;000&nbsp;=&nbsp;100&nbsp;000&nbsp;cm<br>2. Auf Karte B: 100&nbsp;000&nbsp;:&nbsp;50&nbsp;000 = <b class=\"k\">2&nbsp;cm</b></p><p class=\"trick\"><b>Merke:</b> Immer über die echte Länge gehen: erst mal, dann geteilt.</p>", "mixed": "<p>Bei Angaben wie <b>3 km 500 m</b> machst du zuerst <b>eine</b> Einheit daraus.</p><p>3&nbsp;km&nbsp;500&nbsp;m&nbsp;=&nbsp;3&nbsp;500&nbsp;m&nbsp;=&nbsp;350&nbsp;000&nbsp;cm<br>Mit 1&nbsp;:&nbsp;50&nbsp;000: 350&nbsp;000&nbsp;:&nbsp;50&nbsp;000 = <b class=\"k\">7&nbsp;cm</b></p><p class=\"trick\"><b>Merke:</b> Erst alles in m, dann in cm, dann rechnen.</p>", "reason": "<p>Prüfe die Aussage wie ein Detektiv: Rechne selbst nach, bevor du antwortest.</p><p>Typische Fehler: <b>mal und geteilt vertauscht</b>, <b>Einheit vergessen</b> (cm statt m) oder gedacht, eine größere Zahl hinten bedeutet „größer gezeichnet“.</p><p>Beispiel: „Bei 1&nbsp;:&nbsp;1&nbsp;000 ist alles größer gezeichnet als bei 1&nbsp;:&nbsp;100.“ → <b>Stimmt nicht</b>, bei 1 : 100 ist alles größer.</p><p class=\"trick\"><b>Merke:</b> Bei Profi-Aufgaben lohnt es sich, kurz auf einem Zettel mitzurechnen.</p>"};
 
@@ -3694,7 +3846,14 @@ window.LU5 = (function () {
   MLESSON.tterm = '<table><tr><th>Wort</th><th>Zeichen</th></tr><tr><td>Summe, addieren</td><td>+</td></tr><tr><td>Differenz, subtrahieren</td><td>−</td></tr><tr><td>Produkt, multiplizieren</td><td>·</td></tr><tr><td>Quotient, dividieren</td><td>:</td></tr></table><p>„Dividiere die <b>Summe</b> aus 5 und 22 durch 3“ → <b>(5 + 22) : 3</b> = 27 : 3 = 9<br>„Subtrahiere den Quotienten aus 78 und 13 <b>von</b> 20“ → <b>20 − 78 : 13</b> = 20 − 6 = 14</p><p class="trick"><b>Achtung:</b> „Subtrahiere A <b>von</b> B“ heißt B − A.</p>';
   MLESSON.raetsel = '<p>„Welche Zahl muss man zur Differenz aus 113 und 79 addieren, um den Quotienten aus 175 und 5 zu erhalten?“</p><p>1. Differenz: 113 − 79 = 34<br>2. Quotient: 175 : 5 = 35<br>3. 34 + ■ = 35 → ■ = <b>1</b></p><p class="trick"><b>Merke:</b> Erst ausrechnen, was du kennst. Dann mit der Umkehraufgabe die fehlende Zahl finden.</p>';
   MLESSON.sach2 = '<p>Schreib <b>einen</b> Rechenausdruck für die ganze Aufgabe:</p><p>Hose 49 €, Shirt 19 €, Jacke 9 €, bezahlt mit 100 €:<br><b>100 − (49 + 19 + 9)</b> = 100 − 77 = <b>23 €</b></p><p>6 Zweibettzimmer und 4 Einbettzimmer pro Etage, 3 Etagen:<br><b>3 · (6 · 2 + 4)</b> = 3 · 16 = <b>48 Betten</b></p><p class="trick"><b>Merke:</b> Was zusammengehört, kommt in Klammern. Antwortsatz nicht vergessen.</p>';
-  var TYPE_LABEL = { gk: 'Großer oder kleiner Maßstab?', plaus: 'Kann das stimmen?', k2wbig: 'Große Karten: Karte → echt', kopf: 'Kopfrechnen', platz: 'Kästchen-Aufgaben', wort: 'Rechnen mit Worten', begriff: 'Fachbegriffe & Null', probe: 'Probe', zeichen: 'Rechenzeichen einsetzen', schlange: 'Rechenschlange & Mauer', sach: 'Sachaufgaben', zahlwort: 'Zahlwörter & Zählen', stelle: 'Stellenwerte', rund: 'Runden', add: 'Schriftlich addieren', sub: 'Schriftlich subtrahieren', mul: 'Multiplizieren', div: 'Dividieren', regel: 'Klammer & Punkt vor Strich', gesch: 'Geschickt rechnen', gadd: 'Geschickt addieren', gmul: 'Geschickt multiplizieren', gname: 'Rechengesetze erkennen', glueck: 'Rechengesetze: Kästchen', pic: 'Bild & Original vergleichen', ratio: 'Maßstab aus Bild und Original', tab: 'Bild ↔ Wirklichkeit (Einheiten)', model: 'Modelle', fit: 'Passt aufs Blatt?', concept: 'Verstehen', k2w: 'Karte → Wirklichkeit', w2k: 'Wirklichkeit → Karte', find: 'Maßstab finden', zoom: 'Vergrößerung', units: 'Einheiten umrechnen', bar: 'Profi: Maßstabsleiste', time: 'Profi: Wie lange?', sum: 'Profi: Wegstrecken', compare: 'Profi: Karten vergleichen', mixed: 'Profi: km und m', reason: 'Profi: Stimmt das?', vrg: 'Vorrangregeln', eck: 'Eckige Klammern', stolper: 'Stolperstelle: Fehler finden', kl: 'Klammern setzen', baum: 'Rechenbaum', tterm: 'Text → Rechenausdruck', raetsel: 'Zahlenrätsel', sach2: 'Sachaufgabe mit Rechenausdruck', dist: 'Distributivgesetz' };
+
+  MLESSON.potp = '<p>Ein Produkt mit lauter <b>gleichen Faktoren</b> schreibt man kürzer als <b>Potenz</b>:</p><p>2 · 2 · 2 · 2 = 2<sup>4</sup> = 16<br>Die <b>Basis</b> (Grundzahl) 2 ist der Faktor. Der <b>Exponent</b> (Hochzahl) 4 sagt, wie oft er vorkommt. Man liest: „2 hoch 4“.</p><p>Ausrechnen von links nach rechts: 2<sup>5</sup> = 2 · 2 · 2 · 2 · 2 = 4 · 2 · 2 · 2 = 8 · 2 · 2 = 16 · 2 = <b>32</b></p><p class="trick"><b>Achtung:</b> 2 + 2 + 2 + 2 = 4 · 2 (Mal), aber 2 · 2 · 2 · 2 = 2<sup>4</sup> (Potenz).</p>';
+  MLESSON.potb = '<p><b>Basis</b> unten, <b>Exponent</b> oben: 6<sup>3</sup> = 6 · 6 · 6 = <b>216</b></p><p>Exponent gesucht: 5<sup>■</sup> = 625 → 5 · 5 = 25, · 5 = 125, · 5 = 625 → <b>4</b><br>Basis gesucht: ■<sup>3</sup> = 8 000 → 20 · 20 · 20 = 8 000 → <b>20</b></p><p class="trick"><b>Merke:</b> a<sup>0</sup> = 1 und a<sup>1</sup> = a. Papier falten: 0-mal = 1 Lage, 1-mal = 2 Lagen, 2-mal = 4, 3-mal = 8.</p>';
+  MLESSON.potv = '<p>Wo keine Klammern stehen, werden <b>Potenzen zuerst</b> berechnet: <b>Potenz vor Punkt vor Strich</b>.</p><p>5 · 2<sup>3</sup> + 14<br>= 5 · 8 + 14<br>= 40 + 14 = <b>54</b></p><p>Mit Klammer: (2 + 3)<sup>2</sup> = 5<sup>2</sup> = <b>25</b>, aber 2 + 3<sup>2</sup> = 2 + 9 = <b>11</b>.</p><p class="trick"><b>Reihenfolge:</b> Klammer – Potenz – Punkt – Strich. Eine Potenz tippst du als <b>2^3</b> oder du schreibst gleich den Wert.</p>';
+  MLESSON.pot10 = '<p>Bei <b>Zehnerpotenzen</b> sagt der Exponent, wie viele Nullen hinter der 1 stehen: 10<sup>4</sup> = 10 000.</p><p>50 000 = 5 · 10 000 = <b>5 · 10<sup>4</sup></b><br>37 · 10<sup>4</sup> = 37 · 10 000 = <b>370 000</b></p><p class="trick"><b>Trick:</b> Nullen zählen! 7 200 = 72 · 10<sup>2</sup>.</p>';
+  MLESSON.potq = '<p>Potenzen mit dem Exponenten 2 heißen <b>Quadratzahlen</b>, weil man sie als Quadrat aus Kästchen legen kann: 3<sup>2</sup> = 3 · 3 = 9 Kästchen.</p><p>1, 4, 9, 16, 25, 36, 49, 64, 81, 100, 121, 144, 169, 196, 225, 256, 289, 324, 361, 400</p><p class="trick"><b>Merke:</b> Die Quadratzahlen von 1 bis 20 lernst du auswendig – wie das Einmaleins.</p>';
+  MLESSON.potf = '<p><b>Stolperstellen beim Potenzieren:</b></p><p>✗ 3<sup>4</sup> = 12 → das wäre 3 · 4. Richtig: 3 · 3 · 3 · 3 = <b>81</b><br>✗ 2<sup>3</sup> = 3<sup>2</sup>? Nein: 8 ≠ 9. Basis und Exponent darf man <b>nicht</b> vertauschen (2<sup>4</sup> = 4<sup>2</sup> ist nur Zufall).<br>✗ 2 + 3<sup>2</sup> = 25? Nein: Potenz zuerst → 2 + 9 = <b>11</b></p><p class="trick"><b>Merke:</b> a<sup>0</sup> = 1, a<sup>1</sup> = a.</p>';
+  var TYPE_LABEL = { gk: 'Großer oder kleiner Maßstab?', plaus: 'Kann das stimmen?', k2wbig: 'Große Karten: Karte → echt', kopf: 'Kopfrechnen', platz: 'Kästchen-Aufgaben', wort: 'Rechnen mit Worten', begriff: 'Fachbegriffe & Null', probe: 'Probe', zeichen: 'Rechenzeichen einsetzen', schlange: 'Rechenschlange & Mauer', sach: 'Sachaufgaben', zahlwort: 'Zahlwörter & Zählen', stelle: 'Stellenwerte', rund: 'Runden', add: 'Schriftlich addieren', sub: 'Schriftlich subtrahieren', mul: 'Multiplizieren', div: 'Dividieren', regel: 'Klammer & Punkt vor Strich', gesch: 'Geschickt rechnen', gadd: 'Geschickt addieren', gmul: 'Geschickt multiplizieren', gname: 'Rechengesetze erkennen', glueck: 'Rechengesetze: Kästchen', pic: 'Bild & Original vergleichen', ratio: 'Maßstab aus Bild und Original', tab: 'Bild ↔ Wirklichkeit (Einheiten)', model: 'Modelle', fit: 'Passt aufs Blatt?', concept: 'Verstehen', k2w: 'Karte → Wirklichkeit', w2k: 'Wirklichkeit → Karte', find: 'Maßstab finden', zoom: 'Vergrößerung', units: 'Einheiten umrechnen', bar: 'Profi: Maßstabsleiste', time: 'Profi: Wie lange?', sum: 'Profi: Wegstrecken', compare: 'Profi: Karten vergleichen', mixed: 'Profi: km und m', reason: 'Profi: Stimmt das?', potp: 'Potenz ↔ Produkt', potb: 'Basis & Exponent', potv: 'Vorrang mit Potenzen', pot10: 'Zehnerpotenzen', potq: 'Quadratzahlen', potf: 'Potenz-Stolperstellen', vrg: 'Vorrangregeln', eck: 'Eckige Klammern', stolper: 'Stolperstelle: Fehler finden', kl: 'Klammern setzen', baum: 'Rechenbaum', tterm: 'Text → Rechenausdruck', raetsel: 'Zahlenrätsel', sach2: 'Sachaufgabe mit Rechenausdruck', dist: 'Distributivgesetz' };
   var PRAISE = ['Super!', 'Richtig!', 'Klasse!', 'Genau!', 'Stark gemacht!', 'Prima!'];
   var state = null;
 
@@ -3800,7 +3959,7 @@ window.LU5 = (function () {
     else if (t.type === 'gadd' || t.type === 'gmul') h += '<p class="way-note">Schreib deinen Rechenweg auf – wie im Heft. Du darfst vertauschen und Klammern setzen, z. B. <b>' + (t.type === 'gadd' ? '(15 + 25) + 18 = 40 + 18' : '7 · (25 · 4) = 7 · 100') + '</b>.</p>'
     else h += '<p class="way-note">Schreib jeden Rechenschritt auf – wie im Heft. Wenn zwei Rechnungen gleichzeitig dran sind, darfst du beide in einem Schritt rechnen.</p>' + (t.type === 'stolper' ? '<div class="way-start">' + t.way + '</div>' : '');
     for (var j = 0; j < n; j++) h += inp(String(j), (j + 1) + '. Schritt', '<b>=</b>');
-    if (!state.resolved) h += '<div class="way-keys" aria-label="Rechenzeichen">' + ['·', ':', '+', '−', '(', ')', '[', ']'].map(function (k) { return '<button type="button" data-key="' + k + '" tabindex="-1">' + k + '</button>'; }).join('') + '</div>';
+    if (!state.resolved) h += '<div class="way-keys" aria-label="Rechenzeichen">' + ['·', ':', '+', '−', '(', ')', '[', ']'].concat(/\^/.test(t.way || '') ? ['²', '³', '^'] : []).map(function (k) { return '<button type="button" data-key="' + k + '" tabindex="-1">' + k + '</button>'; }).join('') + '</div>';
     h += '<p class="way-res">= Ergebnis:</p>';
     box.innerHTML = h;
     box.hidden = false;
@@ -3866,6 +4025,7 @@ window.LU5 = (function () {
 
   function renderEnd() {
     var right = countRight();
+    try { var dd = new Date(); localStorage.setItem('m-round-day', JSON.stringify({ day: dd.getFullYear() + '-' + String(dd.getMonth() + 1).padStart(2, '0') + '-' + String(dd.getDate()).padStart(2, '0'), topic: state.topic })); } catch (e) {}
     var second = state.results.filter(function (r) { return r === 'second'; }).length;
     var rh = document.getElementById('rateHost');
     if (rh && window.LU5) {
@@ -3877,7 +4037,7 @@ window.LU5 = (function () {
     el.endScore.textContent = right + ' von 10 beim ersten Versuch richtig · +' + right + ' Sterne';
     el.endNews.innerHTML = state.endNews ? state.endNews.replace(/<div class="fb-badge">/g, '<li class="fb-badge">').replace(/<\/span><\/div>/g, '</span></li>') : '';
     el.endNews.hidden = !state.endNews;
-    var msg = right === 10 ? 'Wahnsinn, alles richtig! Du bist ein Maßstab-Profi.'
+    var msg = right === 10 ? (/^pot/.test(state.topic) ? 'Wahnsinn, alles richtig! Du bist ein Potenz-Profi.' : /^(schrift|mfit)$/.test(state.topic) ? 'Wahnsinn, alles richtig! Rechenprofi!' : 'Wahnsinn, alles richtig! Du bist ein Maßstab-Profi.')
       : right >= 8 ? 'Super gemacht! Fast alles richtig.'
       : right >= 5 ? 'Gut gemacht! Mit etwas Übung klappt es noch besser.'
       : 'Dranbleiben! Schau dir die Tipps an und probier es gleich nochmal.';
@@ -4347,8 +4507,20 @@ window.LU5 = (function () {
     newRound(topic);
     render();
   }
-  window.LU5Math = { topic: function (t) { if (!GEN[t] && ['fokus', 'comeback', 'hue', 'mka', 'nat', 'natplus', 'gesetz', 'mix', 'profi', 'heft'].indexOf(t) < 0) t = 'hue'; startTopic(t); window.scrollTo(0, 0); },
-    weakNames: function () { return weakFocus(loadStats()).map(function (t) { return TYPE_LABEL[t] || t; }); } };
+  window.LU5Math = { topic: function (t) { if (!GEN[t] && ['fokus', 'comeback', 'hue', 'mka', 'nat', 'natplus', 'gesetz', 'mix', 'profi', 'heft', 'pot', 'schrift', 'mfit'].indexOf(t) < 0) t = 'pot'; startTopic(t); window.scrollTo(0, 0); },
+    weakNames: function () { return weakFocus(loadStats()).map(function (t) { return TYPE_LABEL[t] || t; }); },
+    /* Lernstand je Thema in % (Übungsrunden: letzte 6 je Aufgabentyp; Probe-HÜs/-Arbeiten der letzten 60 Tage zählen doppelt) */
+    stand: function () {
+      var S = loadStats(), R = {}; try { var kd = JSON.parse(localStorage.getItem('ka-tablet') || 'null'); R = (kd && kd.res) || {}; } catch (e) {}
+      var probe = {}; Object.keys(R).forEach(function (id) { if (!/^[am]\d/.test(id) || !R[id].length) return; var last = R[id][R[id].length - 1]; if (!last.tp || Date.now() - last.d > 60 * 86400000) return; Object.keys(last.tp).forEach(function (t) { var v = last.tp[t]; if (v && v[1] > 0) { probe[t] = probe[t] || [0, 0]; probe[t][0] += v[0]; probe[t][1] += v[1]; } }); });
+      function p(types) { var s = 0, w = 0; types.forEach(function (t) { var q = scoreOf(S[t]); if (q !== null) { s += q; w += 1; } if (probe[t]) { s += 2 * probe[t][0] / probe[t][1]; w += 2; } }); return w ? Math.round(s / w * 100) : null; }
+      var G = [
+        ['pot', 'Potenzieren', ['potp', 'potb', 'potv', 'pot10', 'potq', 'potf'], 0], ['potp', '· Potenz ↔ Produkt', ['potp'], 0], ['potb', '· Basis & Exponent', ['potb'], 0], ['potv', '· Vorrang mit Potenzen', ['potv'], 0], ['pot10', '· Zehnerpotenzen', ['pot10'], 0], ['potq', '· Quadratzahlen', ['potq'], 0],
+        ['schrift', 'Schriftlich addieren & subtrahieren', ['add', 'sub'], 0], ['schrift', 'Schriftlich multiplizieren & dividieren', ['mul', 'div'], 0],
+        ['hue', 'Vorrangregeln & Klammern', ['regel', 'vrg', 'eck', 'stolper', 'kl', 'baum', 'tterm', 'raetsel', 'sach2'], 1], ['gesetz', 'Rechengesetze', ['gadd', 'gmul', 'dist', 'gname', 'glueck', 'gesch'], 1],
+        ['nat', 'Natürliche Zahlen & Kopfrechnen', ['stelle', 'rund', 'kopf', 'platz', 'wort', 'begriff', 'probe', 'zeichen', 'schlange', 'sach', 'zahlwort'], 1], ['mix', 'Maßstab', ['k2w', 'w2k', 'find', 'zoom', 'units', 'concept', 'pic', 'ratio', 'tab', 'model', 'fit', 'gk', 'plaus', 'k2wbig', 'bar', 'time', 'sum', 'compare', 'mixed', 'reason'], 1]];
+      return G.map(function (g) { return { go: g[0], name: g[1], p: p(g[2]), old: !!g[3], sub: g[1].charAt(0) === '·' }; });
+    } };
 
   function bind() {
     el.card = document.getElementById('card');
@@ -4652,6 +4824,8 @@ window.LU5 = (function () {
     if ($('muMin')) $('muMin').textContent = minText(secs(k, 'mu')) + ' heute';
     if (window.LU5Mu) window.LU5Mu.home();
     renderPlan();
+    renderStand();
+    fleissLine();
   }
 
   /* ================= Tagesplan ================= */
@@ -4698,6 +4872,22 @@ window.LU5 = (function () {
     if (subj !== 'voc') x.bump = function () { set(x.min + 10); };
     return x;
   }
+  /* ---------- Ferien, freie Tage und der feste Wochenrhythmus (ab 12.12.2026) ----------
+     Schulwochen (ca. 30 Min): jeden Tag Englisch (Vokabeln Unit 1+2 + Grammatik), dazu im Wechsel
+     Mathe (Mo, Do, Sa) oder Deutsch-Sachtexte (Di, Fr, So). Mittwoch frei (Schule bis 15:30).
+     Weihnachtsferien 23.12.–8.1. (ca. 15 Min): Vokabeln + abwechselnd Grammatik oder Sachtexte,
+     Mathe nur als Bonus – am 7. und 8.1. ein kurzes Mathe-Aufwärmen für den Schulstart.
+     Frei: 24., 25., 26., 31.12. und 1.1. */
+  var FERIEN = [['2026-12-23', '2027-01-08']], FREE = ['2026-12-24', '2026-12-25', '2026-12-26', '2026-12-31', '2027-01-01'], MATH_WARM = ['2027-01-07', '2027-01-08'];
+  function isFerien(k) { return FERIEN.some(function (f) { return k >= f[0] && k <= f[1]; }); }
+  function isFree(k) { return FREE.indexOf(k) !== -1; }
+  function routineFor(d) {
+    var k = dayKey(d), wd = d.getDay();
+    if (isFree(k)) return { free: true };
+    if (isFerien(k)) { var n = Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(2026, 11, 23)) / 864e5); var warm = MATH_WARM.indexOf(k) !== -1; return { ferien: true, fit: !warm && n % 2 === 0, de: !warm && n % 2 === 1, math: warm }; }
+    return { math: wd === 1 || wd === 4 || wd === 6, de: wd === 2 || wd === 5 || wd === 0, fit: wd !== 6 };
+  }
+  window.LU5Day = { ferien: isFerien, free: isFree, routine: routineFor };
   function renderPlan() {
     var box = $('planList'); if (!box) return;
     var now = new Date(), k = dayKey(now), st = settings(), L = logCache[k] || {};
@@ -4708,6 +4898,7 @@ window.LU5 = (function () {
     var items = [], bonus = [], extraFit = null, mathProbe = false;
     function near(s) { return D[s] !== null && D[s] >= 1; }
     var busy = focus && focus.d <= 3;
+    var RT = routineFor(now), calmPeriod = !up.some(function (t) { return t.d <= 14; });
     /* Fächer in der Reihenfolge der nächsten Termine */
     var order = up.map(function (t) { return t.s; });
     ['voc', 'en', 'math', 'de', 'dik', 'ek', 'mh', 'nw', 'mu'].forEach(function (s) { if (order.indexOf(s) < 0) order.push(s); });
@@ -4809,6 +5000,12 @@ window.LU5 = (function () {
             items = items.concat(probeItems('math', d, k).map(function (x) { x.keep = true; return x; }));
             bonus.push(['Klassenarbeit-Mix', 'math']);
           } else items.push(minItem('math', 'Mathe: Klassenarbeit-Mix', d <= 7 ? 'Jetzt jeden Tag, die Arbeit kommt bald' : 'Schon mal anfangen, ganz entspannt', mm, L.math || 0, function () { go('math'); }));
+        } else if (calmPeriod && RT.math && window.LU5Math) {
+          /* Wochenrhythmus: erst Potenzieren, bis es zu ca. 80 % sitzt – danach der Mathe-Fit-Mix (Potenzen + schriftlich + Vorrang) */
+          var mst = LU5Math.stand ? LU5Math.stand() : [], potP = mst.length ? mst[0].p : null, potTopic = potP === null || potP < 80 ? 'pot' : 'mfit';
+          var mIt = minItem('math', RT.ferien ? 'Mathe: kurz aufwärmen für den Schulstart' : potTopic === 'pot' ? 'Mathe: Potenzieren' : 'Mathe-Fit: Potenzen & schriftlich', (potTopic === 'pot' ? 'Buch S. 72–73 · klappt schon ' + (potP === null ? '0' : potP) + ' %' : 'Gemischt, mit Rechenweg') + '', RT.ferien ? 5 : 10, L.math || 0, function () { go('math'); if (window.LU5Math) LU5Math.topic(potTopic); });
+          var mrd = store('m-round-day'); if (mrd && mrd.day === k && /^(pot|mfit|potv|potq|pot10|schrift)$/.test(mrd.topic)) { mIt.done = true; mIt.btn = 'Nochmal'; }
+          mIt.keep = true; items.push(mIt);
         } else bonus.push(['Mathe', 'math']);
       } else if (s === 'voc') {
         /* Englisch-Vokabeln: EIN Eintrag pro Tag. Darin nacheinander: fällige Wörter → (kurz vor dem Test) Generalprobe → Wackelwörter festigen → ruhige Tage: alte Wörter.
@@ -4818,7 +5015,7 @@ window.LU5 = (function () {
         var calmE = !up.some(function (t) { return t.d >= 0 && t.d <= 4 && t.s !== 'voc'; });
         var vp = LU5Voc.plan({ testIn: near('voc') ? d : null, weekend: wkE, calm: calmE });
         /* Vor dem Vokabeltest: solange neue Wörter dazukommen (bis 6 Tage vorher) und am Wochenende 20 Min, danach 15 Min festigen */
-        var vMin = near('voc') ? (wkE || d >= 6 ? 20 : 15) : (wkE || calmE ? 15 : 10);
+        var vMin = near('voc') ? (wkE || d >= 6 ? 20 : 15) : RT.ferien ? 10 : (wkE || calmE ? 15 : 10);
         var vIt = minItem('voc', vp.title, vp.sub, vMin, vs, function () { go('voc'); if (vp.go) vp.go(); });
         if (vp.done) { vIt.done = true; vIt.btn = 'Nochmal'; }
         vIt.keep = true;
@@ -4828,16 +5025,22 @@ window.LU5 = (function () {
         if (window.LU5Fit && !near('en')) {
           var fit = LU5Fit.today(), wd = now.getDay(), tomorrow = up.some(function (t) { return t.d === 1; }), testWeek = up.some(function (t) { return t.d <= 7; });
           var fIt = { subj: 'en', title: 'Englisch: Grammatik-Fit', sub: fit.name + ' · 6 Aufgaben · ca. 5 Min', min: 5, done: fit.done, keep: true, btn: fit.done ? 'Nochmal' : 'Los', act: function () { if (window.LU5) LU5.startEn('fit'); } };
-          if (fit.done || (!tomorrow && !testWeek && !mathProbe && (wd >= 1 && wd <= 5 || !up.some(function (t) { return t.d >= 0 && t.d <= 4; })))) items.push(fIt); else extraFit = fIt;
+          if (calmPeriod && !fit.done) { if (RT.fit) items.push(fIt); else extraFit = fIt; }
+          else if (fit.done || (!tomorrow && !testWeek && !mathProbe && (wd >= 1 && wd <= 5 || !up.some(function (t) { return t.d >= 0 && t.d <= 4; })))) items.push(fIt); else extraFit = fIt;
         }
         if (near('en') && d <= PROBES.en.from) items = items.concat(probeItems('en', d, k));
         else if (near('en') && d <= 14) items.push(minItem('en', 'Englisch üben', 'Grammatik und Sätze', 10, Math.max(0, (L.en || 0) - (L.voc || 0)), function () { go('en'); }));
       }
     }
+    /* Deutsch im Wochenrhythmus: Sachtexte (neu aus dem Heft) */
+    if (calmPeriod && RT.de && window.LU5Sach && !(D.de !== null && D.de >= 0) && !(D.dik !== null && D.dik >= 0)) {
+      var sp = LU5Sach.plan();
+      items.push({ subj: 'de', ts: 'de', title: sp.title, sub: sp.sub, min: RT.ferien ? 8 : sp.min, done: sp.done, keep: true, btn: sp.btn, act: function () { go('de'); sp.go(); } });
+    }
     /* ---------- Aufhol-Modus (Wunsch 9.12.2026) ----------
        Bis 5 Tage vor einem Test vergleicht die App den Lernstand mit dem Soll (am Tag vorher 90 %, pro Tag früher 10 % weniger; Vokabeln 95 %).
        Liegt er deutlich darunter, kommen Extra-Runden dazu – fest im Plan und mit Erklärung. Mittwochs (Schule bis 15:30) bleibt es beim Ruhetag. */
-    var catchMsg = [], restDay0 = now.getDay() === 3 && ['2026-12-02'].indexOf(k) === -1;
+    var catchMsg = [], restDay0 = (now.getDay() === 3 && ['2026-12-02'].indexOf(k) === -1 && !isFerien(k)) || isFree(k);
     function catchTxt(name, ist, soll, d, n, m) { return '<b>' + name + '</b>: klappt erst zu ' + ist + ' % – ' + (d === 1 ? 'morgen' : 'in ' + d + ' Tagen') + ' ist der Test, da sollten es schon ' + soll + ' % sein. Darum heute ' + (n === 1 ? '1 Extra-Runde' : n + ' Extra-Runden') + ' (ca. ' + m + ' Min mehr).'; }
     if (!restDay0 && window.LU5Nw && LU5Nw.fitCount && near('nw') && D.nw <= 5) {
       var nIst = LU5Nw.pct(), nSoll = Math.max(50, 90 - (D.nw - 1) * 10), nGap = nSoll - nIst;
@@ -4855,17 +5058,17 @@ window.LU5 = (function () {
         catchMsg.push(catchTxt('Vokabeln', vIst, vSoll, D.voc, vN, vN * 5));
       }
     }
-    if (!near('de')) bonus.push(['Deutsch', 'de']);
+    if (!near('de') && !(calmPeriod && RT.de)) bonus.push(['Deutsch', 'de']);
     /* Lernzeit nach Terminlage: je näher und je mehr Arbeiten, desto mehr Zeit; ruhige Tage kürzer, Wochenende vor Arbeiten länger */
     var load = 0;
     up.forEach(function (t) { var w = (t.s === 'math' || t.s === 'en') ? 2 : 1, u = t.d <= 2 ? 3 : t.d <= 4 ? 2 : t.d <= 7 ? 1 : t.d <= 14 ? 0.4 : 0; load += w * u; });
     var wkend = now.getDay() === 0 || now.getDay() === 6;
-    var budget = load < 1 ? 20 : load < 3 ? 30 : load < 6 ? 35 : 45;
+    var budget = load < 1 ? (RT.ferien ? 20 : 30) : load < 3 ? 30 : load < 6 ? 35 : 45;
     if (wkend && load >= 1) budget += 10;
     /* Mittwoch: normalerweise Schule bis 15:30 – Ausnahmen (kein Nachmittagsunterricht) zählen als normaler Lerntag */
     var NO_REST = ['2026-12-02'];
-    var restDay = now.getDay() === 3 && NO_REST.indexOf(k) === -1;
-    var why = load < 1 ? 'Ruhiger Tag: kurz und knackig reicht.' : wkend && load >= 3 ? 'Wochenende vor den Arbeiten: heute etwas mehr.' : load >= 6 ? 'Viele Arbeiten stehen an: heute etwas mehr.' : '';
+    var restDay = (now.getDay() === 3 && NO_REST.indexOf(k) === -1 && !isFerien(k)) || isFree(k);
+    var why = load < 1 ? (RT.ferien ? '🎄 Ferien-Plan: kurz und gemütlich – so bleibt alles im Kopf.' : 'Dein Wochenrhythmus: ca. 30 Minuten, jeden Tag ein bisschen.') : wkend && load >= 3 ? 'Wochenende vor den Arbeiten: heute etwas mehr.' : load >= 6 ? 'Viele Arbeiten stehen an: heute etwas mehr.' : '';
     /* Was nicht mehr in die Zeit passt, wird Bonus – die Vokabeln und das Wichtigste bleiben immer */
     var keep = [], used = 0, extra = [];
     items.forEach(function (x, i) {
@@ -4965,7 +5168,7 @@ window.LU5 = (function () {
     var all = items.length && done === items.length;
     $('planBox').classList.toggle('all', !!all);
     if (restDay && !items.length) { $('planCount').textContent = '🌙'; $('planRing').style.setProperty('--p', 100); $('planRing').querySelector('span').textContent = 'frei'; }
-    $('planSum').innerHTML = restDay && !items.length ? 'Mittwoch: Schule bis 15:30 und Hausaufgaben – heute gibt es kein Zusatz-Lernen. Erhol dich gut!' + (optSug.length ? '<span class="plan-opt-wed">🌙 <b>Ganz freiwillig' + esc(kidName(', ')) + ':</b> Wenn du heute Abend noch Lust und Energie hast, wäre das ein schöner Extra-Schub für ' + (optSug.length > 1 ? 'die nächsten Tage' : 'morgen') + ' – muss aber nicht sein!<span class="plan-opt-btns">' + extra.map(function (x, j) { return x.opt ? '<button type="button" class="plan-opt-btn" data-plan="' + (items.length + j) + '"><b>' + esc(x.title) + '</b><small>' + esc(x.sub) + '</small></button>' : ''; }).join('') + '</span></span>' : '') : all ? '' : items.length + ' Aufgaben · noch etwa ' + mins + ' Minuten. Die erste ist am wichtigsten.' + (why ? ' <span class="plan-why">' + why + '</span>' : '') + (catchMsg.length ? '<span class="plan-catch">🚀 <b>Aufhol-Modus' + esc(kidName(', ')) + ':</b> ' + catchMsg.join(' ') + ' Was nicht so dringend ist, wandert dafür in den Bonus. Du packst das – jede Runde bringt dich näher an die 1!</span>' : '') + (canSwap ? ' <span class="plan-why">🔄 Dein Joker: Eine Aufgabe darfst du heute gegen eine andere tauschen – tippe auf ⇄.</span>' : swapInfo ? ' <span class="plan-why">' + esc(swapInfo) + (swap.undo !== false ? ' <button type="button" class="linkbtn" id="swapUndo">Rückgängig</button>' : '') + '</span>' : '');
+    $('planSum').innerHTML = restDay && !items.length ? (isFree(k) ? '🎄 <b>Heute ist frei' + esc(kidName(', ')) + '!</b> ' + (k === '2026-12-31' ? 'Guten Rutsch ins neue Jahr!' : k === '2027-01-01' ? 'Frohes neues Jahr – du warst 2026 so fleißig!' : 'Frohe Weihnachten! Genieß die Tage mit deiner Familie.') + ' Dein Lernplan macht Pause – deine Fleiß-Serie läuft trotzdem weiter.' : 'Mittwoch: Schule bis 15:30 und Hausaufgaben – heute gibt es kein Zusatz-Lernen. Erhol dich gut!') + (optSug.length ? '<span class="plan-opt-wed">🌙 <b>Ganz freiwillig' + esc(kidName(', ')) + ':</b> Wenn du heute Abend noch Lust und Energie hast, wäre das ein schöner Extra-Schub für ' + (optSug.length > 1 ? 'die nächsten Tage' : 'morgen') + ' – muss aber nicht sein!<span class="plan-opt-btns">' + extra.map(function (x, j) { return x.opt ? '<button type="button" class="plan-opt-btn" data-plan="' + (items.length + j) + '"><b>' + esc(x.title) + '</b><small>' + esc(x.sub) + '</small></button>' : ''; }).join('') + '</span></span>' : '') : all ? '' : items.length + (items.length === 1 ? ' Aufgabe' : ' Aufgaben') + ' · noch etwa ' + mins + ' Minuten. Die erste ist am wichtigsten.' + (why ? ' <span class="plan-why">' + why + '</span>' : '') + (catchMsg.length ? '<span class="plan-catch">🚀 <b>Aufhol-Modus' + esc(kidName(', ')) + ':</b> ' + catchMsg.join(' ') + ' Was nicht so dringend ist, wandert dafür in den Bonus. Du packst das – jede Runde bringt dich näher an die 1!</span>' : '') + (canSwap ? ' <span class="plan-why">🔄 Dein Joker: Eine Aufgabe darfst du heute gegen eine andere tauschen – tippe auf ⇄.</span>' : swapInfo ? ' <span class="plan-why">' + esc(swapInfo) + (swap.undo !== false ? ' <button type="button" class="linkbtn" id="swapUndo">Rückgängig</button>' : '') + '</span>' : '');
     $('planSum').hidden = !!all && !restDay;
     planActs = items.map(function (x) { return x.act; });
     extra.forEach(function (x) { planActs.push(x.act); });
@@ -4986,7 +5189,7 @@ window.LU5 = (function () {
     var bl = extra.map(function (x, j) { if (x.opt) return ''; return '<button type="button" class="linkbtn" data-plan="' + (items.length + j) + '">' + esc(x.title) + '</button>'; }).filter(Boolean).concat(bonus.map(function (b) { return '<button type="button" class="linkbtn" data-go="' + b[1] + '">' + b[0] + '</button>'; }));
     if (bl.length) bh += '<span>Bonus, wenn du noch Lust hast: ' + bl.join(' · ') + '</span>';
     $('planBonus').innerHTML = bh; $('planBonus').hidden = !bh;
-    if (all && !L.plan) { L.plan = 1; logCache[k] = L; flushLog(); toast('⭐ Tagesplan geschafft! Super' + kidName(', ') + '!'); renderWeek(); }
+    if (all && !L.plan && window.LU5Voc && window.LU5Fit && window.LU5Sach) { L.plan = 1; logCache[k] = L; flushLog(); renderWeek(); celebrate(); }
     /* Fächer-Karten: Termin-Hinweis und Reihenfolge */
     var cards = { math: 'subjMath', en: 'subjEn', de: 'deTile', ek: 'ekTile', nw: 'nwTile', rel: 'relTile', mu: 'muTile' }, chips = { math: 'mathKa', en: 'enKa', de: 'deKa', ek: 'ekKa', nw: 'nwKa', rel: 'relKa', mu: 'muKa' };
     order.forEach(function (s, i) {
@@ -5003,7 +5206,7 @@ window.LU5 = (function () {
       ch.classList.toggle('soon', t.d <= 4);
     });
   }
-  window.LU5Plan = function () { if (view === 'home') renderPlan(); };
+  window.LU5Plan = function () { if (view === 'home') { renderStand(); fleissLine(); } if (view === 'home') renderPlan(); };
   var swapOpen = null, swapChoices = [], swapItemsRef = [];
   document.addEventListener('click', function (e) {
     var t = e.target.closest && e.target.closest('[data-swap],[data-swapto],[data-swapclose]'); if (!t) return;
@@ -5028,6 +5231,107 @@ window.LU5 = (function () {
     var b = e.target.closest && e.target.closest('[data-plan]'); if (!b) return;
     var f = planActs[Number(b.getAttribute('data-plan'))]; if (f) f();
   });
+
+  /* ================= Lernstand-Übersicht (Wunsch 12.12.2026: zu jedem Thema der aktuelle Stand in %) ================= */
+  function standRow(r, act) {
+    var p = r.p, cls = p === null ? '' : p >= 80 ? '' : p >= 50 ? ' mid' : ' low';
+    return '<li class="' + (r.sub ? 'st-sub2' : '') + '"><span>' + (act ? '<button type="button" data-stand="' + act + '">' + esc(r.name) + '</button>' : esc(r.name)) + (r.note ? ' <small>' + esc(r.note) + '</small>' : '') + '</span><span class="st-bar' + cls + '"><i style="width:' + (p || 0) + '%"></i></span><b>' + (p === null ? 'neu' : p + ' %') + '</b></li>';
+  }
+  function avgP(rows) { var a = rows.filter(function (r) { return r.p !== null && !r.sub; }); return a.length ? Math.round(a.reduce(function (s, r) { return s + r.p; }, 0) / rows.filter(function (r) { return !r.sub; }).length) : 0; }
+  var standActs = {};
+  function renderStand() {
+    var box = $('standList'); if (!box) return;
+    standActs = {}; var n = 0;
+    function act(fn) { var id = 's' + (n++); standActs[id] = fn; return id; }
+    function block(cls, name, cur, old, openIt) {
+      var sure = cur.filter(function (r) { return !r.sub && r.p !== null && r.p >= 80; }).length, tot = cur.filter(function (r) { return !r.sub; }).length;
+      return '<details class="st-subj ' + cls + '"' + (openIt ? ' open' : '') + '><summary><span><b>' + name + '</b><small>' + sure + ' von ' + tot + ' Themen sitzen sicher</small></span><span class="st-pill">' + avgP(cur) + ' %</span></summary><ul class="st-list">' +
+        cur.map(function (r) { return standRow(r, r.go ? act(r.go) : null); }).join('') + '</ul>' +
+        (old.length ? '<details class="st-old"><summary>Ältere Themen (zum Wiederholen)</summary><ul class="st-list">' + old.map(function (r) { return standRow(r, r.go ? act(r.go) : null); }).join('') + '</ul></details>' : '') + '</details>';
+    }
+    var h = '';
+    /* Englisch */
+    if (window.LU5Voc && window.LU5Fit) {
+      var v = LU5Voc.stand ? LU5Voc.stand() : [], f = LU5Fit.stand ? LU5Fit.stand() : [], NEWG = ['have', 'pres', 'neg', 'spell3', 'svopt', 'time', 'imp', 'thereq'];
+      var ecur = v.filter(function (r) { return !r.old; }).map(function (r) { return { name: r.name, p: r.p, note: r.sub, go: function () { go('voc'); } }; })
+        .concat(f.filter(function (r) { return NEWG.indexOf(r.id) !== -1; }).map(function (r) { return { name: r.name, p: r.p, go: function () { go('en'); startTopic(r.id); } }; }));
+      var eold = v.filter(function (r) { return r.old; }).map(function (r) { return { name: r.name, p: r.p, go: function () { go('voc'); } }; })
+        .concat(f.filter(function (r) { return NEWG.indexOf(r.id) === -1; }).map(function (r) { return { name: r.name, p: r.p, go: function () { go('en'); startTopic(r.id); } }; }));
+      h += block('e', '🇬🇧 Englisch', ecur, eold, true);
+    }
+    /* Mathe */
+    if (window.LU5Math && LU5Math.stand) {
+      var m = LU5Math.stand().map(function (r) { var t = r.go; return { name: r.name.replace(/^· /, ''), p: r.p, sub: r.sub, old: r.old, go: function () { go('math'); LU5Math.topic(t); } }; });
+      h += block('m', '📐 Mathe', m.filter(function (r) { return !r.old; }), m.filter(function (r) { return r.old; }), true);
+    }
+    /* Deutsch */
+    if (window.LU5Sach) {
+      var d = LU5Sach.stand().map(function (r) { return { name: 'Sachtexte: ' + r.name, p: r.p, go: function () { go('de'); } }; });
+      var dold = window.LU5De && LU5De.stand ? [{ name: 'Rechtschreibung: kurze und lange Vokale', p: LU5De.stand(), go: function () { go('de'); } }] : [];
+      h += block('d', '🐝 Deutsch', d, dold, true);
+    }
+    /* Andere Fächer: letzte Themen */
+    var oth = [];
+    if (window.LU5Nw && LU5Nw.pct) oth.push({ name: 'NaWi: Mikroskop, Lupen und Linsen', p: LU5Nw.pct(), go: function () { go('nw'); } });
+    if (window.LU5Mu && LU5Mu.pct) oth.push({ name: 'Musik: Notenwerte und Takte', p: LU5Mu.pct(), go: function () { go('mu'); } });
+    if (window.LU5Ek && LU5Ek.stand) oth.push({ name: 'Erdkunde: Maßstab', p: LU5Ek.stand(), go: function () { go('ek'); } });
+    if (oth.length) h += block('o', '📚 Andere Fächer (letzte Themen)', oth, [], false);
+    box.innerHTML = h;
+  }
+  document.addEventListener('click', function (e) { var b = e.target.closest('[data-stand]'); if (!b) return; var fn = standActs[b.getAttribute('data-stand')]; if (fn) { fn(); window.scrollTo(0, 0); } });
+
+  /* ================= Fleiß-Serie & Lob (Wunsch 12.12.2026: jeden Tag ganz toll loben) =================
+     Gezählt werden Tage mit geschafftem Tagesplan. Mittwoche in der Schulzeit und freie Feiertage unterbrechen die Serie nicht. */
+  function pauseDay(d) { var k = dayKey(d); return (d.getDay() === 3 && !(window.LU5Day && LU5Day.ferien(k))) || (window.LU5Day && LU5Day.free(k)); }
+  function fleissStreak() {
+    var now = new Date(), s = 0, L = log();
+    for (var j = 0; j < 60; j++) {
+      var d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - j), k = dayKey(d);
+      if ((L[k] || {}).plan) s++;
+      else if (j === 0 || pauseDay(d)) continue;
+      else break;
+    }
+    return s;
+  }
+  function fleissTotal() { var f = store('lern-fleiss') || {}; return f.total || 0; }
+  var PRAISE_DAY = [
+    'Du hast heute wieder alles geschafft – darauf kannst du richtig stolz sein!',
+    'Wahnsinn, wie fleißig du bist! Genau so wird man richtig gut.',
+    'Jeden Tag ein Stück – und du ziehst das durch. Stark!',
+    'Dein Kopf hat heute wieder ordentlich trainiert. Super gemacht!',
+    'Das war spitze! Mit jedem Tag sitzt mehr.',
+    'Du bist eine echte Lern-Heldin – großartig!',
+    'Toll durchgehalten! Deine Mühe zahlt sich aus, versprochen.',
+    'Fleißig, konzentriert, geschafft – besser geht’s nicht!',
+    'Du kannst wirklich stolz auf dich sein. Mama bestimmt auch!',
+    'So geht Dranbleiben – wie beim Training: Jeder Tag zählt!'
+  ];
+  var MILE = { 2: 'Zwei Tage am Stück – der Anfang einer tollen Serie!', 3: '3 Tage in Folge! Du bist voll im Rhythmus.', 5: '5 Tage am Stück – das schaffen nur ganz Fleißige!', 7: 'Eine ganze Woche lang jeden Tag gelernt – Wahnsinn!', 10: '10 Tage in Folge! Du bist unaufhaltsam.', 14: 'Zwei Wochen am Stück – das ist Profi-Niveau!', 21: '21 Tage! Lernen ist jetzt eine echte Gewohnheit – genau wie Training.', 30: '30 Tage in Folge – ein ganzer Monat! Unglaublich stark!', 50: '50 Tage! Du bist eine Legende.', 75: '75 Tage – Respekt!', 100: '100 Tage in Folge!!! Absolute Spitze!' };
+  function fleissLine() {
+    var el = $('fleissBox'); if (!el) return;
+    var s = fleissStreak(), done = !!((log()[dayKey()] || {}).plan), tot = fleissTotal();
+    if (!s && !tot) { el.hidden = true; return; }
+    el.hidden = false;
+    el.innerHTML = done ? '🔥 <b>Fleiß-Serie: ' + s + (s === 1 ? ' Tag' : ' Tage') + '!</b> ' + (MILE[s] || PRAISE_DAY[(s + tot) % PRAISE_DAY.length]) + (tot > 1 ? ' · ⭐ Insgesamt schon ' + tot + ' Lerntage geschafft.' : '')
+      : s ? '🔥 <b>Du bist ' + s + (s === 1 ? ' Tag' : ' Tage') + ' am Stück dabei' + esc(kidName(', ')) + '!</b> Schaffst du heute Tag ' + (s + 1) + '? Du packst das!'
+      : '⭐ <b>Schon ' + tot + ' Lerntage geschafft!</b> Heute startet eine neue Serie – los geht’s!';
+  }
+  function celebrate() {
+    var f = store('lern-fleiss') || {}, k = dayKey();
+    if (f.last === k) return;
+    f.last = k; f.total = (f.total || 0) + 1; store('lern-fleiss', f);
+    var s = fleissStreak(), msg = PRAISE_DAY[Math.floor(Math.random() * PRAISE_DAY.length)];
+    var ov = document.createElement('div'); ov.className = 'yay-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
+    ov.innerHTML = '<div class="yay-box"><div class="yay-emo">' + (MILE[s] ? '🏆' : '🌟') + '</div><h2>Tagesplan geschafft' + esc(kidName(', ')) + '!</h2><p>' + msg + '</p>' +
+      (s >= 2 ? '<p class="yay-streak">🔥 ' + (MILE[s] || s + ' Tage am Stück!') + '</p>' : '') + ([10, 25, 50, 100, 150, 200].indexOf(f.total) !== -1 ? '<p class="yay-streak">⭐ Abzeichen: ' + f.total + ' Lerntage insgesamt!</p>' : '') +
+      '<button type="button">Danke! 😊</button></div>';
+    document.body.appendChild(ov);
+    ov.querySelector('button').onclick = function () { ov.remove(); };
+    ov.addEventListener('click', function (e) { if (e.target === ov) ov.remove(); });
+    var E = ['⭐', '🎉', '✨', '🌟', '🎊', '💛'];
+    for (var i = 0; i < 18; i++) (function (i) { var c = document.createElement('span'); c.className = 'yay-conf'; c.textContent = E[i % E.length]; c.style.left = (Math.random() * 95) + 'vw'; c.style.animationDelay = (Math.random() * 0.8) + 's'; document.body.appendChild(c); setTimeout(function () { c.remove(); }, 3600); })(i);
+  }
+
   function renderWeek() {
     var now = new Date(), goal = settings().goal * 60, row = '', streak = 0;
     for (var i = 6; i >= 0; i--) {
@@ -5036,10 +5340,7 @@ window.LU5 = (function () {
       row += '<div class="day' + (i === 0 ? ' today' : '') + '"><span>' + WD[dd.getDay()] + '</span><span class="star">' + (pl ? '⭐' : '') + '</span><span class="dots"><i class="' + (m >= goal ? 'm' : m > 0 ? 'm half' : '') + '"></i><i class="' + (e >= goal ? 'e' : e > 0 ? 'e half' : '') + '"></i></span></div>';
     }
     $('weekRow').innerHTML = row;
-    for (var j = 0; j < 60; j++) {
-      var d2 = dayKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() - j));
-      if ((log()[d2] || {}).plan) streak++; else if (j > 0 && new Date(d2 + 'T00:00:00').getDay() !== 3) break;
-    }
+    streak = fleissStreak(); fleissLine();
     $('streakText').textContent = streak > 1 ? streak + ' Tage am Stück den Tagesplan geschafft!' : streak === 1 ? 'Heute Tagesplan geschafft. Morgen weiter!' : 'Deine Lern-Woche';
   }
   $('dikDate').addEventListener('change', function () { var s = settings(); s.dikDate = this.value || null; store(SET_KEY, s); renderHome(); });
@@ -5054,8 +5355,13 @@ window.LU5 = (function () {
   $('kaDate').addEventListener('change', function () { var s = settings(); s.kaDate = this.value || null; store(SET_KEY, s); renderHome(); });
   $('goalMin').addEventListener('change', function () { var s = settings(); s.goal = Number(this.value) === 20 ? 20 : 15; store(SET_KEY, s); renderHome(); renderTimePills(); });
 
+  /* Probe-HÜs/-Arbeiten von Tests, die schon vorbei sind, ausblenden (sie bleiben im Code, falls ein neues Datum kommt) */
+  function hideOld() {
+    var st = settings(), t = dayKey();
+    [['mkaProbe', st.mkaDate], ['mhProbe', st.mhDate], ['deProbe', st.dkaDate], ['deDikt', st.dikDate], ['ekProbe', st.ekaDate], ['nwProbe', st.nwDate]].forEach(function (p) { var el = $(p[0]); if (el) el.classList.toggle('lu-old', !!p[1] && p[1] < t); });
+  }
   function go(v) {
-    flushLog();
+    flushLog(); hideOld();
     view = v;
     $('homeView').hidden = v !== 'home';
     $('mathView').hidden = v !== 'math';
@@ -5076,6 +5382,7 @@ window.LU5 = (function () {
     var katV = $('katView'); if (katV) katV.hidden = v !== 'kat';
     if (v === 'print' && window.LU5Ka) window.LU5Ka.cards();
     if (v === 'de' && window.LU5De) window.LU5De.open();
+    if (v === 'de' && window.LU5Sach) window.LU5Sach.open();
     if (v === 'de' && window.LU5Dikt) window.LU5Dikt.open();
     if (v === 'de' && window.LU5Ka) window.LU5Ka.cards();
     if (v === 'math' && window.LU5Ka) window.LU5Ka.cards();
@@ -6158,20 +6465,158 @@ window.LU5 = (function () {
     if (k === 'tens') return '<h3>-teen oder -ty?</h3><table><tr><td>13 thirteen</td><td>30 thirty</td></tr><tr><td>14 fourteen</td><td>40 <b>forty</b> (ohne u!)</td></tr><tr><td>15 <b>fifteen</b></td><td>50 <b>fifty</b></td></tr><tr><td>18 <b>eighteen</b></td><td>80 eighty</td></tr><tr><td>19 nineteen</td><td>90 ninety</td></tr></table><p class="trick"><b>Bindestrich:</b> 46 = forty-six · 75 = seventy-five · 91 = ninety-one</p>';
     return lessonFit(k);
   };
-  var FIT = ['pres', 'short', 'thereq', 'beqf', 'poss', 'tens'];
-  var FIT_NAME = { pres: 'simple present: he/she/it + s', short: 'Kurzformen: I’m, she’s, they’re', thereq: 'there is / Are there any …?', poss: 'my, your, its, their', beqf: 'Fragen mit be: Are your …?', tens: 'Zahlen: -teen oder -ty?', mix: 'Alles aus der Woche' };
+
+  /* ===== Neue Grammatik aus dem Heft (Nov./Dez. 2026): have/has, Schreibung 3. Person, Verneinung, Word order (S-V-O-P-T), The time, Imperativ ===== */
+  var HAV = [
+    ['I ___ a dog and two cats.', 'have'], ['My brother Jake ___ a new bike.', 'has'], ['He ___ a big room upstairs.', 'has'], ['We ___ English on Mondays.', 'have'],
+    ['It ___ a long tail.', 'has'], ['My parents ___ a red car.', 'have'], ['Our school ___ a big canteen.', 'has'], ['You ___ a nice smile.', 'have'],
+    ['Zane\'s dad ___ a café.', 'has'], ['They ___ lots of friends.', 'have'], ['Lily ___ a guinea pig.', 'has'], ['My grandma ___ a garden.', 'has'],
+    ['I ___ have a desk in my room.', 'don\'t'], ['She ___ have a sister.', 'doesn\'t'], ['We ___ have school on Sundays.', 'don\'t'], ['My cat ___ have a name yet.', 'doesn\'t'],
+    ['He doesn\'t ___ a phone.', 'have'], ['___ you have a pet? – Yes, I do.', 'Do'], ['___ your sister have a bike? – No, she doesn\'t.', 'Does'], ['Does Jake ___ a ruler? – Yes, he does.', 'have']
+  ];
+  G.have = function (i) {
+    var it = HAV[i], a = it[1], opts, mode = choiceOrType(0.55), hint;
+    if (a === 'have' || a === 'has') { opts = ['have', 'has', 'haves']; hint = 'he / she / it (oder ein Name, ein Tier, ein Ding) → <b>has</b>. I / you / we / they → <b>have</b>. Nach doesn’t / does steht immer <b>have</b>.'; }
+    else if (a === 'don\'t' || a === 'doesn\'t') { opts = ['don\'t', 'doesn\'t', 'hasn\'t']; hint = 'he / she / it → <b>doesn’t have</b> · I / you / we / they → <b>don’t have</b>'; }
+    else { opts = ['Do', 'Does', 'Has']; hint = 'he / she / it → <b>Does</b> … have …? · I / you / we / they → <b>Do</b> … have …?'; }
+    return { q: (mode === 'type' ? 'Schreib, was in die Lücke gehört.' : 'Was passt?') + '<br>§', sent: it[0], mode: mode, options: shuffle(opts), answer: [a], noExpand: true, say: it[0].replace('___', a).replace(/ \(.*\)$/, ''), explain: RULES.have, lesson: 'have', hints: [hint], hint: hint };
+  };
+  SKILLS.have = { name: 'have / has, don’t have / doesn’t have', cls: 's-gram' };
+  RULES.have = '<b>I / you / we / they have</b> · <b>he / she / it has</b> – das s muss mit! <span class="ex">Zane’s dad has a café.</span><br><b>nicht:</b> <span class="ex">I don’t have a desk.</span> <span class="ex">He doesn’t have a desk.</span> (nach doesn’t: <b>have</b>, nie has!) · <b>Frage:</b> <span class="ex">Do you have …?</span> <span class="ex">Does she have …?</span>';
+  SIZE.have = HAV.length;
+
+  var SP3 = [
+    ['Scout ___ to the pier every Monday. (fly)', 'flies', 'fly'], ['Jake ___ rugby for the school. (play)', 'plays', 'play'], ['Alice ___ to Varndean School. (go)', 'goes', 'go'],
+    ['He always ___ his homework. (do)', 'does', 'do'], ['My mum ___ me to school. (bring)', 'brings', 'bring'], ['She ___ to work by bus. (go)', 'goes', 'go'],
+    ['Emma ___ hard for the test. (study)', 'studies', 'study'], ['The baby ___ a lot. (cry)', 'cries', 'cry'], ['Tom ___ to help his sister. (try)', 'tries', 'try'],
+    ['My dad ___ "Good morning!" every day. (say)', 'says', 'say'], ['Our teacher ___ in Brighton. (stay)', 'stays', 'stay'], ['My sister ___ the bus at 7:30. (catch)', 'catches', 'catch'],
+    ['Ben ___ TV after school. (watch)', 'watches', 'watch'], ['Lily ___ her teeth every morning. (brush)', 'brushes', 'brush'], ['The lesson ___ at 3:30. (finish)', 'finishes', 'finish'],
+    ['Max ___ his bike in the garden. (fix)', 'fixes', 'fix'], ['Sunita ___ a lot of noise. (make)', 'makes', 'make'], ['My brother ___ a new phone. (want)', 'wants', 'want'],
+    ['The dog ___ in the park. (run)', 'runs', 'run'], ['Grandpa ___ the newspaper. (buy)', 'buys', 'buy']
+  ];
+  G.spell3 = function (i) {
+    var it = SP3[i], a = it[1], v = it[2], wrong = [v + 's', v + 'es', v, v.replace(/y$/, 'ies'), v.replace(/y$/, 'ys')].filter(function (x, k, arr) { return x !== a && arr.indexOf(x) === k; });
+    if (v === 'do') wrong = ['dos', 'do', 'dose']; if (v === 'go') wrong = ['gos', 'go', 'gose'];
+    var mode = choiceOrType(0.4), hint = 'Endet das Verb auf <b>Konsonant + y</b> (fly, study, try)? → <b>-ies</b>. <b>Vokal + y</b> (play, say, stay, buy) → einfach <b>-s</b>. Auf <b>-sh, -ch, -s, -x</b> und bei <b>go, do</b> → <b>-es</b>.';
+    return { q: (mode === 'type' ? 'Schreib die richtige Form (he/she/it – das s muss mit!). Achte auf die Schreibung.' : 'Welche Schreibweise ist richtig?') + '<br>§', sent: it[0], mode: mode, options: optsFrom(a, wrong, 3), answer: [a], say: it[0].replace('___', a).replace(/ \(.*\)$/, ''), explain: RULES.spell3, lesson: 'spell3', hints: [hint], hint: hint };
+  };
+  SKILLS.spell3 = { name: '3. Person: flies, plays, goes, does', cls: 's-gram' };
+  RULES.spell3 = '<b>Konsonant + y → -ies:</b> <span class="ex">fly → flies</span>, <span class="ex">try → tries</span>, <span class="ex">study → studies</span><br><b>Vokal + y bleibt:</b> <span class="ex">play → plays</span>, <span class="ex">say → says</span> (Aussprache: „sez“!)<br><b>-es:</b> <span class="ex">go → goes</span>, <span class="ex">do → does</span> (Aussprache: „das“), <span class="ex">watch → watches</span>, <span class="ex">finish → finishes</span><br><b>have → has</b>';
+  SIZE.spell3 = SP3.length;
+
+  var NEGS = [
+    ['I play rugby.', 'I ___ rugby.', 'don\'t play'], ['He likes cats.', 'He ___ cats.', 'doesn\'t like'], ['We live in Patcham.', 'We ___ in Patcham.', 'don\'t live'],
+    ['She goes to Varndean.', 'She ___ to Varndean.', 'doesn\'t go'], ['My mum brings me to school.', 'My mum ___ me to school.', 'doesn\'t bring'], ['They make a lot of noise.', 'They ___ a lot of noise.', 'don\'t make'],
+    ['Jake plays football.', 'Jake ___ football.', 'doesn\'t play'], ['You come early.', 'You ___ early.', 'don\'t come'], ['The bird flies to the pier.', 'The bird ___ to the pier.', 'doesn\'t fly'],
+    ['He does his homework.', 'He ___ his homework.', 'doesn\'t do'], ['I watch TV in the morning.', 'I ___ TV in the morning.', 'don\'t watch'], ['Our cat sleeps on my bed.', 'Our cat ___ on my bed.', 'doesn\'t sleep'],
+    ['My parents work on Saturdays.', 'My parents ___ on Saturdays.', 'don\'t work'], ['Lily has a dog.', 'Lily ___ a dog.', 'doesn\'t have'], ['We have music on Fridays.', 'We ___ music on Fridays.', 'don\'t have'],
+    ['Ben studies French.', 'Ben ___ French.', 'doesn\'t study']
+  ];
+  G.neg = function (i) {
+    var it = NEGS[i], a = it[2], p = a.split(' '), v = p[1], verbS = sForm(v);
+    var wrong = [p[0] + ' ' + verbS, (p[0] === 'don\'t' ? 'doesn\'t ' : 'don\'t ') + v, (p[0] === 'don\'t' ? 'doesn\'t ' : 'don\'t ') + verbS, 'not ' + verbS];
+    var mode = choiceOrType(0.45), hint = 'I / you / we / they → <b>don’t</b> + Verb · he / she / it → <b>doesn’t</b> + Verb. Das Verb steht in der <b>Grundform</b> (ohne s)!';
+    return { q: 'Verneine den Satz: <span class="de">„' + esc(it[0]) + '“</span><br>' + (mode === 'type' ? 'Schreib die zwei fehlenden Wörter.' : 'Was passt?') + '<br>§', sent: it[1], mode: mode, options: optsFrom(a, wrong, 3), answer: [a], noExpand: true, say: it[1].replace('___', a), explain: RULES.neg, lesson: 'neg', hints: [hint], hint: hint };
+  };
+  SKILLS.neg = { name: 'Verneinung: don’t / doesn’t + Verb', cls: 's-gram' };
+  RULES.neg = '<span class="ex">I <b>don’t</b> play rugby.</span> · <span class="ex">He <b>doesn’t</b> like cats.</span><br>Nach don’t / doesn’t steht das Verb in der <b>Grundform</b> (infinitive): <b>He doesn’t like</b> – nicht „likes“! Das s steckt schon in does.';
+  SIZE.neg = NEGS.length;
+
+  var SVO = [
+    'I play football in the park on Saturdays', 'My mum brings me to school every morning', 'We have English in Room 12 on Mondays', 'Jake plays rugby for the school',
+    'Alice reads a book in her room after school', 'The students eat lunch in the canteen at 12 o\'clock', 'My dad drinks coffee in the kitchen every morning', 'Scout flies to the pier every Monday',
+    'They watch a film at the cinema tonight', 'Lily meets her friends at the beach on Sundays', 'He does his homework at his desk in the afternoon', 'You make a lot of noise in the classroom'
+  ];
+  G.svopt = function (i) {
+    var s = SVO[i], words = s.split(' '), answer = s + '.', tiles = shuffle(words);
+    if (tiles.join(' ') === words.join(' ')) tiles = shuffle(tiles);
+    return { q: 'Bau den Satz in der richtigen Reihenfolge: <b>S – V – O – P – T</b> (Subjekt, Verb, Objekt, Ort, Zeit).', mode: 'order', tiles: tiles, answer: [answer], explain: RULES.svopt, lesson: 'svopt', say: answer, hint: 'Der Satz beginnt mit: „' + words[0] + '“. Am Ende: erst der <b>Ort</b> (place), dann die <b>Zeit</b> (time).' };
+  };
+  SKILLS.svopt = { name: 'Word order: S – V – O – P – T', cls: 's-gram' };
+  RULES.svopt = '<b>S – V – O – P – T:</b> Subject – Verb – Object – Place – Time. <span class="ex">I (S) play (V) football (O) in the park (P) on Saturdays (T).</span><br>Merke: <b>Ort vor Zeit</b> – wie im Alphabet: <b>P</b>lace kommt vor <b>T</b>ime.';
+  SIZE.svopt = SVO.length;
+
+  var NUMW = ['twelve', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
+  function timeWords(h, m) {
+    var h12 = h % 12, nx = (h + 1) % 12;
+    if (m === 0) return NUMW[h12] + ' o\'clock';
+    if (m === 15) return 'quarter past ' + NUMW[h12];
+    if (m === 30) return 'half past ' + NUMW[h12];
+    if (m === 45) return 'quarter to ' + NUMW[nx];
+    if (m < 30) return NUMW[m] + ' past ' + NUMW[h12];
+    return NUMW[60 - m] + ' to ' + NUMW[nx];
+  }
+  var TIMES = [[8, 0], [8, 5], [8, 10], [8, 15], [8, 30], [8, 45], [8, 55], [7, 20], [9, 25], [3, 15], [6, 30], [11, 45], [2, 50], [10, 40], [4, 5], [12, 35], [5, 30], [1, 15], [9, 0], [7, 45]];
+  var AMPM = [['19 Uhr (abends)', 'pm'], ['7 Uhr (morgens)', 'am'], ['15 Uhr (nachmittags)', 'pm'], ['10 Uhr (vormittags)', 'am'], ['22 Uhr (abends)', 'pm'], ['6 Uhr (früh)', 'am']];
+  G.time = function (i) {
+    if (i >= TIMES.length) {
+      var ap = AMPM[i - TIMES.length];
+      return { q: 'Es ist <b>' + ap[0] + '</b>. Wie sagt man das im Englischen?<br>§', sent: 'It\'s ' + (parseInt(ap[0], 10) % 12 || 12) + ' ___.', mode: 'choice', options: ['am', 'pm'], answer: [ap[1]], explain: RULES.time, lesson: 'time', hints: ['<b>am</b> = von 12 Uhr Mitternacht bis 12 Uhr mittags (Morgen/Vormittag). <b>pm</b> = ab 12 Uhr mittags (Nachmittag/Abend).'] };
+    }
+    var t = TIMES[i], h = t[0], m = t[1], w = timeWords(h, m), clock = String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0');
+    var nx = (h + 1) % 12, h12 = h % 12, wrong = [];
+    if (m === 15) wrong = ['quarter to ' + NUMW[h12], 'fifteen to ' + NUMW[nx]];
+    else if (m === 45) wrong = ['quarter past ' + NUMW[h12], 'quarter to ' + NUMW[h12]];
+    else if (m === 30) wrong = ['half past ' + NUMW[nx === 0 ? 12 : nx], 'half to ' + NUMW[nx]];
+    else if (m === 0) wrong = [NUMW[h12] + ' clock', NUMW[nx] + ' o\'clock'];
+    else if (m < 30) wrong = [NUMW[m] + ' to ' + NUMW[h12], NUMW[m] + ' past ' + NUMW[nx]];
+    else wrong = [NUMW[60 - m] + ' past ' + NUMW[h12], NUMW[60 - m] + ' to ' + NUMW[h12]];
+    var mode = choiceOrType(0.6), acc = [w]; if (/^quarter/.test(w)) acc.push('a ' + w); acc.push('it\'s ' + w, 'it is ' + w);
+    return { q: (mode === 'type' ? 'Schreib die Uhrzeit in Worten.' : 'Wie sagt man diese Uhrzeit?') + '<br><span class="anagram">' + clock + '</span>', mode: mode, options: optsFrom(w, wrong, 3), answer: acc, noExpand: true, say: 'It\'s ' + w, explain: RULES.time, lesson: 'time', hints: ['Bis :30 sagst du <b>past</b> (nach) + die Stunde. Ab :31 sagst du <b>to</b> (vor) + die <b>nächste</b> Stunde. :15 = quarter past, :30 = half past, :45 = quarter to.'] };
+  };
+  SKILLS.time = { name: 'The time: o’clock, past, to, am / pm', cls: 's-words' };
+  RULES.time = '<b>08:00</b> eight o’clock · <b>08:05</b> five past eight · <b>08:15</b> quarter past eight · <b>08:30</b> half past eight · <b>08:45</b> quarter to nine · <b>08:55</b> five to nine<br><b>Achtung:</b> half past eight = 8:30 (nicht „halb acht“!). <b>am</b> = morgens/vormittags, <b>pm</b> = ab 12 Uhr mittags.';
+  SIZE.time = TIMES.length + AMPM.length;
+
+  var IMPS = [
+    ['Sag deiner Klasse: „Seid leise!“', 'Be quiet!', ['You are quiet!', 'Quiet you be!', 'Are quiet!']],
+    ['Sag: „Setz dich!“', 'Sit down!', ['You sit down!', 'Sits down!', 'Sitting down!']],
+    ['Sag: „Hör auf zu reden!“', 'Stop talking!', ['You stop talking!', 'Stops talking!', 'Don\'t stop talking!']],
+    ['Sag höflich: „Mach bitte das Fenster zu.“', 'Close the window, please.', ['You close the window.', 'Closes the window, please.', 'Please you close the window.']],
+    ['Sag: „Rede nicht!“', 'Don\'t talk!', ['No talk!', 'Not talk!', 'Doesn\'t talk!']],
+    ['Sag: „Öffne das Fenster nicht!“', 'Don\'t open the window!', ['Not open the window!', 'Open not the window!', 'Doesn\'t open the window!']],
+    ['Sag: „Öffnet eure Englischbücher!“', 'Open your English books!', ['You open your English books!', 'Opens your English books!', 'Opening your English books!']],
+    ['Sag höflich: „Hilf mir bitte.“', 'Help me, please.', ['You help me.', 'Helps me, please.', 'Please you help me.']],
+    ['Sag: „Lauf nicht!“', 'Don\'t run!', ['No run!', 'Not run!', 'Don\'t runs!']],
+    ['Sag: „Hör zu!“', 'Listen!', ['You listen!', 'Listens!', 'Listening!']],
+    ['Sag höflich: „Gib mir bitte den Stift.“', 'Give me the pen, please.', ['You give me the pen.', 'Gives me the pen, please.', 'Please you give me the pen.']],
+    ['Sag: „Vergiss deine Hausaufgaben nicht!“', 'Don\'t forget your homework!', ['Not forget your homework!', 'Forget not your homework!', 'Doesn\'t forget your homework!']]
+  ];
+  G.imp = function (i) {
+    var it = IMPS[i], neg = /^Don't/.test(it[1]), mode = neg && Math.random() < 0.45 ? 'type' : 'choice';
+    if (mode === 'type') return { q: it[0] + '<br>Schreib den ganzen Befehl auf Englisch.', mode: 'type', answer: [it[1]], noExpand: true, loose: true, say: it[1], explain: RULES.imp, lesson: 'imp', hints: ['Verneinter Befehl: <b>Don’t</b> + Verb …! Ohne „you“.'], hint: 'Don’t + Verb' };
+    return { q: it[0] + '<br>Welcher Befehl ist richtig?', mode: 'choice', options: shuffle([it[1]].concat(it[2])), answer: [it[1]], say: it[1], explain: RULES.imp, lesson: 'imp', hints: ['Der Befehl (imperative) beginnt mit dem <b>Verb</b> – ohne „you“. Verneint: <b>Don’t</b> + Verb. Höflich: <b>please</b> am Ende.'] };
+  };
+  SKILLS.imp = { name: 'The imperative: Sit down! Don’t talk!', cls: 's-gram' };
+  RULES.imp = 'Die Befehlsform beginnt mit dem <b>Verb</b>: <span class="ex">Sit down!</span> <span class="ex">Open your English book!</span><br>Verneint: <b>Don’t</b> + Verb: <span class="ex">Don’t talk!</span><br>Höflicher mit <b>please</b> am Ende: <span class="ex">Close the window, please.</span>';
+  SIZE.imp = IMPS.length;
+
+  ['have', 'spell3', 'neg', 'svopt', 'time', 'imp'].forEach(function (x) { if (ORDER.indexOf(x) === -1) ORDER.unshift(x); });
+  var lessonHeft = lessonHtml;
+  lessonHtml = function (k) {
+    if (k === 'have') return '<h3>have / has</h3><table><tr><th></th><th>I / you / we / they</th><th>he / she / it</th></tr><tr><td>Aussage</td><td>I <b>have</b> a dog.</td><td>Jake <b>has</b> a dog.</td></tr><tr><td>nicht</td><td>I <b>don’t have</b> a desk.</td><td>He <b>doesn’t have</b> a desk.</td></tr><tr><td>Frage</td><td><b>Do</b> you <b>have</b> a pet?</td><td><b>Does</b> she <b>have</b> a pet?</td></tr></table><p class="trick"><b>He, she, it – das s muss mit!</b> have → has. Aber nach doesn’t / does wieder <b>have</b>.</p>';
+    if (k === 'spell3') return '<h3>3. Person Singular: Schreibung</h3><table><tr><th>Regel</th><th>Beispiele</th></tr><tr><td>Konsonant + y → <b>-ies</b></td><td>fly → fl<b>ies</b>, try → tr<b>ies</b>, study → stud<b>ies</b></td></tr><tr><td>Vokal + y → <b>-s</b></td><td>play → play<b>s</b>, say → say<b>s</b> (Aussprache!)</td></tr><tr><td>go, do, -sh, -ch, -s, -x → <b>-es</b></td><td>go<b>es</b>, do<b>es</b>, watch<b>es</b>, finish<b>es</b></td></tr><tr><td>besonders</td><td>have → <b>has</b></td></tr></table><p class="trick">Aussprache: says klingt wie „sez“, does wie „das“.</p>';
+    if (k === 'neg') return '<h3>simple present: Verneinung</h3><table><tr><th>Wer?</th><th>Verneinung</th></tr><tr><td>I / you / we / they</td><td>I <b>don’t play</b> rugby.</td></tr><tr><td>he / she / it</td><td>He <b>doesn’t like</b> cats.</td></tr></table><p class="trick"><b>don’t / doesn’t + Verb in der Grundform</b> (infinitive). Das s ist schon in doe<b>s</b>n’t – deshalb nie „doesn’t likes“!</p>';
+    if (k === 'svopt') return '<h3>Word order: S – V – O – P – T</h3><table><tr><th>S</th><th>V</th><th>O</th><th>P</th><th>T</th></tr><tr><td>subject</td><td>verb</td><td>object</td><td>place</td><td>time</td></tr><tr><td>I</td><td>play</td><td>football</td><td>in the park</td><td>on Saturdays.</td></tr><tr><td>My mum</td><td>brings</td><td>me</td><td>to school</td><td>every morning.</td></tr></table><p class="trick"><b>Ort vor Zeit!</b> P kommt im Alphabet vor T.</p>';
+    if (k === 'time') return '<h3>The time</h3><table><tr><th>Zahl</th><th>Worte</th></tr><tr><td>08:00</td><td>eight <b>o’clock</b></td></tr><tr><td>08:05</td><td>five <b>past</b> eight</td></tr><tr><td>08:15</td><td><b>quarter past</b> eight</td></tr><tr><td>08:30</td><td><b>half past</b> eight</td></tr><tr><td>08:45</td><td><b>quarter to</b> nine</td></tr><tr><td>08:55</td><td>five <b>to</b> nine</td></tr></table><p>In englischsprachigen Ländern gibt es die 12-Stunden-Uhr: <b>7 am</b> = 7 Uhr morgens, <b>7 pm</b> = 19 Uhr. am beginnt um 12 Uhr Mitternacht, pm um 12 Uhr mittags.</p><p class="trick"><b>Achtung:</b> half past eight = 8:30, nicht „halb acht“!</p>';
+    if (k === 'imp') return '<h3>The imperative – die Befehlsform</h3><p><span class="ex">Be quiet!</span> <span class="ex">Sit down!</span> <span class="ex">Stop talking!</span> <span class="ex">Open your English book!</span></p><p>Verneint: <span class="ex">Don’t talk!</span> <span class="ex">Don’t open the window!</span></p><p>Netter: <span class="ex">Close the window, please.</span></p><p class="trick">Die Befehlsform beginnt mit dem <b>Verb</b>. Bei der Verneinung mit <b>don’t + Verb</b>. Aus Höflichkeit am Ende <b>please</b>.</p>';
+    return lessonHeft(k);
+  };
+  var FIT = ['pres', 'have', 'neg', 'spell3', 'svopt', 'time', 'imp', 'thereq', 'short', 'beqf', 'poss', 'tens'];
+  var FIT_NAME = { have: 'have / has', neg: 'Verneinung: don’t / doesn’t', spell3: 'Schreibung: flies, plays, goes', svopt: 'Word order: S-V-O-P-T', time: 'The time: quarter past …', imp: 'Imperativ: Sit down! Don’t talk!', pres: 'simple present: he/she/it + s', short: 'Kurzformen: I’m, she’s, they’re', thereq: 'there is / Are there any …?', poss: 'my, your, its, their', beqf: 'Fragen mit be: Are your …?', tens: 'Zahlen: -teen oder -ty?', mix: 'Alles aus der Woche' };
   /* Mittwoch ist lernfrei. Neu (Dez. 2026): simple present Mo + Do, there is/are Di, Freitag reihum Kurzformen, Fragen mit be, my/your, Zahlen. */
-  var FIT_DAY = { 1: 'pres', 2: 'thereq', 4: 'pres' };
-  var FIT_FRI = ['short', 'beqf', 'poss', 'tens'];
-  function fitFocus(d) { d = d || new Date(); var wd = d.getDay(); if (wd === 5) { var wk = Math.floor((d - new Date(d.getFullYear(), 0, 1)) / 604800000); return FIT_FRI[wk % 4]; } return FIT_DAY[wd] || 'mix'; }
+  /* Ab 12.12.2026: jeden Tag ein Heft-Thema im Wechsel (Reihenfolge der Heftseiten), dazwischen ältere Themen. So kommt jedes Thema etwa alle 1–2 Wochen dran. */
+  var FIT_ROT = ['have', 'pres', 'time', 'neg', 'svopt', 'spell3', 'imp', 'thereq', 'have', 'neg', 'time', 'svopt', 'spell3', 'imp', 'pres', 'short', 'beqf', 'poss', 'tens'];
+  function fitFocus(d) { d = d || new Date(); var n = Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(2026, 11, 12)) / 864e5); return FIT_ROT[((n % FIT_ROT.length) + FIT_ROT.length) % FIT_ROT.length]; }
   function fitPct(sk) { var a = enStats()[sk]; return a && a.length ? Math.round(avg(a) * 100) : null; }
   window.LU5Fit = {
+    stand: function () { return FIT.map(function (sk) { return { id: sk, name: FIT_NAME[sk], p: fitPct(sk) }; }); },
     today: function () { var f = fitFocus(); return { focus: f, name: FIT_NAME[f], done: store('en-fit-day') === dayKey() }; },
     home: function () {
       var ul = $('fitList'); if (!ul) return;
       var t = this.today();
       $('fitToday').textContent = t.done ? 'heute geschafft ✓' : 'heute: ' + t.name;
-      ul.innerHTML = FIT.map(function (sk) {
+      ul.innerHTML = FIT.slice(0, 8).map(function (sk) {
         var p = fitPct(sk);
         return '<li><span>' + esc(FIT_NAME[sk]) + '</span><span class="goalbar voc-bar"><i style="width:' + (p || 0) + '%"></i></span><b>' + (p === null ? 'neu' : p + ' %') + '</b></li>';
       }).join('');
@@ -6205,6 +6650,7 @@ window.LU5 = (function () {
   function enStats() { return store(EST) || {}; }
   function avg(arr) { if (!arr || !arr.length) return null; return arr.reduce(function (a, b) { return a + b; }, 0) / arr.length; }
   var TOPICS = [
+    ['Neu aus dem Heft (Dez. 2026)', [['have', 'have / has'], ['neg', 'Verneinung: don’t / doesn’t'], ['spell3', 'flies, plays, goes, does'], ['svopt', 'Word order: S-V-O-P-T'], ['time', 'The time'], ['imp', 'Imperativ: Sit down!']]],
     ['Grammatik-Fit: Wiederholung nach der Klassenarbeit', [['fit', 'Grammatik-Fit von heute'], ['pres', 'simple present'], ['short', 'I’m, he’s, they’re …'], ['thereq', 'there is / Are there any?'], ['poss', 'my, your, its, their …'], ['beqf', 'Fragen mit be'], ['tens', 'Zahlen: -teen / -ty'], ['hisher', 'he ↔ his']]],
     ['Klassenarbeit 1 (3. November)', [['ka', 'KA-Training'], ['themen', 'Tiere, Zahlen, Schulsachen, Familie'], ['voc', 'Heft-Vokabeln'], ['hisher', 'he/she ↔ his/her/their'], ['qw', 'Fragewörter'], ['plur', 'Plural'], ['heft', 'Typische Fehler'], ['famsent', 'Familien-Sätze bauen'], ['family', 'Mein Familientext'], ['probe', 'Probe-Klassenarbeit']]],
     ['Welcome', [['welmix', 'Welcome-Mix'], ['be', 'am / is / are'], ['beneg', 'positiv ↔ negativ'], ['beq', 'Fragen & Kurzantworten'], ['pron', 'I, you, he …'], ['likes', 'Things I like'], ['wwords', 'Tage, Farben, Zahlen'], ['match', 'Paare finden'], ['fix', 'Fehler-Detektiv'], ['order', 'Hör-Puzzle: Sätze bauen'], ['wel', 'Welcome-Sätze']]],
@@ -6698,8 +7144,10 @@ window.LU5 = (function () {
 (function () {
   'use strict';
   var CARRY = []; /* Wochenlisten von letzter Woche, die noch nicht sitzen: bleiben mit drin */
-  /* Vokabeltest am Do 10.12.2026: S. 240–244 inkl. School subjects. Bis dahin zählen NUR diese Seiten. */
-  var WEEKS = ['u2w1', 'u2w2', 'u2s'].concat(CARRY), WEEK = WEEKS[0];
+  /* Ab 12.12.2026: Große Wiederholung – alle Wörter aus Unit 1 und Unit 2 (bis S. 244) werden noch einmal abgefragt.
+     Jeden Tag ein Päckchen (REV_DAY Wörter), damit es ohne Stress bis nach den Weihnachtsferien sitzt. */
+  var WEEKS = ['u1a1', 'u1a2', 'u1b1', 'u1c1', 'u1c2', 'u1c3', 'u2w1', 'u2w2', 'u2s'].concat(CARRY), WEEK = WEEKS[0];
+  var REV_ID = 'u12-2026-12', REV_DAY = 24;
   function dayIdx(ds) { var p = String(ds).split('-'); return Math.round(Date.UTC(+p[0], +p[1] - 1, +p[2]) / 864e5); }
   function testDate() { try { var x = JSON.parse(localStorage.getItem('lern-einstellungen') || 'null'); if (x && x.vocDate !== undefined) return x.vocDate; } catch (e) {} return '2026-12-10'; }
   var TD = testDate() ? dayIdx(testDate()) : null;
@@ -7039,12 +7487,26 @@ window.LU5 = (function () {
   function tonOn() { return db.ton !== false; }
   function st(id) { return db.w[id] || null; }
   function isGreen(id) { var s = st(id); return !!(s && s.l >= 2); }
-  function isDue(id) { var s = st(id); return !s || s.d <= today(); }
+  function isDue(id) { var s = st(id); return !s || s.d <= today() || revSlot(id); }
+  /* Große Wiederholung Unit 1 + 2: jedes schon bekannte Wort wird noch einmal abgefragt – pro Tag höchstens REV_DAY Stück */
+  function revDb() { if (!db.rev || db.rev.id !== REV_ID) { db.rev = { id: REV_ID, done: {}, day: today(), n: 0 }; save(); } if (db.rev.day !== today()) { db.rev.day = today(); db.rev.n = 0; save(); } return db.rev; }
+  var revCache = null;
+  function revSlots() {
+    var R = revDb(), key = R.day + ':' + R.n + ':' + Object.keys(R.done).length;
+    if (revCache && revCache.key === key) return revCache.set;
+    var left = Math.max(0, REV_DAY - R.n), set = {}, t = today();
+    idsOf(WEEKS).forEach(function (id) { var s = db.w[id]; if (left > 0 && s && !R.done[id] && s.d > t) { set[id] = 1; left--; } });
+    revCache = { key: key, set: set }; return set;
+  }
+  function revSlot(id) { return !!revSlots()[id]; }
+  function revInfo() { var R = revDb(), all = idsOf(WEEKS).filter(function (id) { return db.w[id]; }), done = all.filter(function (id) { return R.done[id]; }).length; return { done: done, n: all.length, today: R.n }; }
   function countGreen(lid) { return BYLIST[lid].filter(isGreen).length; }
 
   /* Ergebnis eintragen: 'clean' = ohne Hilfe richtig, 'near' = fast, 'help' = mit Hilfe */
   function record(id, kind, practice) {
-    var s = st(id) || { l: 0, d: today(), n: 0, f: today() }, t = today(), due = s.d <= t;
+    var wasRev = revSlot(id) || (db.rev && db.rev.id === REV_ID && st(id) && !db.rev.done[id] && WEEKS.indexOf(WORDS[id].list) !== -1);
+    var s = st(id) || { l: 0, d: today(), n: 0, f: today() }, t = today(), due = s.d <= t || wasRev;
+    if (wasRev) { var R0 = revDb(); R0.done[id] = 1; R0.n++; revCache = null; }
     if (kind === 'clean') {
       if (!practice && due && s.last !== t) {
         if (s.l === 0 && s.n === 0) { s.l = 1; s.d = t + 3; }
@@ -7177,6 +7639,7 @@ window.LU5 = (function () {
   function selLabel() {
     var S = sel();
     if (S.length === 1) { var L = listOf(S[0]); return isWeek(L.id) ? 'Diese Woche: ' + L.pages + ' (' + BYLIST[L.id].length + ' Wörter)' : L.name; }
+    if (S.length === WEEKS.length && S.every(isWeek) && !testMode()) return 'Große Wiederholung: Unit 1 + Unit 2 (' + idsOf(WEEKS).length + ' Wörter und Sätze)';
     if (S.length === WEEKS.length && S.every(isWeek)) return testMode() ? 'Vokabeltest: S. 240–244 (' + idsOf(WEEKS).filter(function (id) { return !WORDS[id].s; }).length + ' Wörter + ' + idsOf(WEEKS).filter(function (id) { return WORDS[id].s; }).length + ' Beispielsätze)' : 'Diese Woche: ' + listOf(WEEKS[0]).pages + (CARRY.length ? ' + Rest von letzter Woche' : '');
     var units = {}; S.forEach(function (id) { units[listOf(id).unit] = 1; });
     var u = Object.keys(units);
@@ -7187,12 +7650,12 @@ window.LU5 = (function () {
     var S = sel(), groups = [];
     LISTS.forEach(function (L) { var g = groups.filter(function (x) { return x.u === L.unit; })[0]; if (!g) { g = { u: L.unit, l: [] }; groups.unshift(g); } g.l.push(L); });
     $('vocPickLabel').textContent = selLabel();
-    $('vocPickList').innerHTML = '<p class="voc-pickhint">' + (testMode() ? 'Bis zum Vokabeltest übst du nur die Test-Seiten S. 240–244 – Wörter und die Beispielsätze aus der 3. Spalte. Danach kommen die anderen Listen wieder dazu.' : focus() ? 'Erst die neuen Wörter! Die anderen Listen kommen wieder dazu, sobald du jedes neue Wort einmal ohne Hilfe richtig geschrieben hast.' : 'Tipp auf eine Liste. Du kannst auch mehrere auswählen.') + '</p>' + groups.map(function (g) {
+    $('vocPickList').innerHTML = '<p class="voc-pickhint">' + (testMode() ? 'Bis zum Vokabeltest übst du nur die Test-Seiten S. 240–244 – Wörter und die Beispielsätze aus der 3. Spalte. Danach kommen die anderen Listen wieder dazu.' : focus() ? 'Große Wiederholung: Alle Wörter aus Unit 1 und Unit 2 kommen noch einmal dran – jeden Tag ein Päckchen von ' + REV_DAY + ' Wörtern. Bis nach den Weihnachtsferien sitzt alles!' : 'Tipp auf eine Liste. Du kannst auch mehrere auswählen.') + '</p>' + groups.map(function (g) {
       var all = g.l.every(function (L) { return S.indexOf(L.id) !== -1; });
       return '<div class="chip-group"><h3>' + esc(g.u) + (g.l.length > 1 ? ' <button type="button" class="voc-unit" data-vunit="' + esc(g.u) + '" aria-pressed="' + all + '">' + (all ? '✓ ganze Unit' : 'ganze Unit') + '</button>' : '') + '</h3><div class="voc-opts">' +
         g.l.slice().reverse().map(function (L) {
           var p = klappt([L.id]), on = S.indexOf(L.id) !== -1;
-          return '<button type="button" class="vopt" data-vlist="' + L.id + '" aria-pressed="' + on + '"><span class="vopt-top"><span class="vopt-box" aria-hidden="true">' + (on ? '✓' : '') + '</span><span class="vopt-name">' + esc(L.short) + (isWeek(L.id) ? ' <span class="vopt-star">' + (CARRY.indexOf(L.id) !== -1 ? 'noch von letzter Woche' : 'diese Woche') + '</span>' : '') + '</span><span class="vopt-pct">' + p + ' %</span></span>' +
+          return '<button type="button" class="vopt" data-vlist="' + L.id + '" aria-pressed="' + on + '"><span class="vopt-top"><span class="vopt-box" aria-hidden="true">' + (on ? '✓' : '') + '</span><span class="vopt-name">' + esc(L.short) + (isWeek(L.id) ? ' <span class="vopt-star">' + (CARRY.indexOf(L.id) !== -1 ? 'noch von letzter Woche' : 'Wiederholung') + '</span>' : '') + '</span><span class="vopt-pct">' + p + ' %</span></span>' +
             '<span class="goalbar voc-bar' + (p >= 100 ? ' done' : '') + '"><i style="width:' + p + '%"></i></span><span class="vopt-pages">' + esc(L.pages) + ' · ' + BYLIST[L.id].length + (L.sent ? ' Sätze' : ' Wörter') + '</span></button>';
         }).join('') + '</div></div>';
     }).join('') + '<button type="button" class="btn primary" id="vocPickDone">Fertig</button>';
@@ -7347,7 +7810,8 @@ window.LU5 = (function () {
   function homeTile() {
     var r = stats(idsOf(WEEKS)), due = dueCount();
     var el = $('vocTile'); if (!el) return;
-    $('vocTileWhat').textContent = testMode() ? 'Vokabeltest ' + (testIn() === 1 ? 'morgen' : 'in ' + testIn() + ' Tagen') + ': S. 240–244' : 'Diese Woche: S. 240–244';
+    var ri = revInfo();
+    $('vocTileWhat').textContent = testMode() ? 'Vokabeltest ' + (testIn() === 1 ? 'morgen' : 'in ' + testIn() + ' Tagen') + ': S. 240–244' : 'Große Wiederholung Unit 1 + 2 · ' + ri.done + ' von ' + ri.n + ' schon abgefragt';
     $('vocTileBar').querySelector('i').style.width = r.p + '%';
     $('vocTileBar').classList.toggle('done', r.p >= 100);
     $('vocTileNum').textContent = r.p + ' % klappen · insgesamt ' + stats(idsOf(ORDER)).sure + ' Wörter sicher 🏆';
@@ -7372,14 +7836,25 @@ window.LU5 = (function () {
   }
   window.LU5Voc = { open: function () { if (!run) renderOverview(); }, home: homeTile, due: function () { return dueCount(); },
     week: function () { var r = stats(idsOf(WEEKS)); return { p: r.p, n: r.n, weak: weakWeek().length }; },
+    /* Lernstand für die Übersicht: % „klappt schon“ je Unit + Fortschritt der großen Wiederholung */
+    stand: function () {
+      function u(name) { return LISTS.filter(function (L) { return L.unit === name; }).map(function (L) { return L.id; }); }
+      var ri = revInfo();
+      return [
+        { name: 'Vokabeln Unit 1', p: stats(idsOf(u('Unit 1'))).p, sub: idsOf(u('Unit 1')).length + ' Wörter' },
+        { name: 'Vokabeln Unit 2 (bis S. 244)', p: stats(idsOf(u('Unit 2'))).p, sub: idsOf(u('Unit 2')).length + ' Wörter und Sätze' },
+        { name: 'Große Wiederholung', p: ri.n ? Math.round(ri.done / ri.n * 100) : 0, sub: ri.done + ' von ' + ri.n + ' schon wieder abgefragt' },
+        { name: 'Vokabeln Welcome', p: stats(idsOf(u('Welcome'))).p, sub: 'zum Wiederholen', old: true }
+      ];
+    },
     extraDone: function (kind) { return extraState()[kind] || 0; },
     extra: startExtra,
     /* Tagesplan: EIN Englisch-Vokabel-Eintrag mit dem nächsten sinnvollen Schritt */
     plan: function (o) {
       o = o || {};
       var due = dueCount(), r = stats(idsOf(WEEKS)), weak = weakWeek().length, xs = extraState(), ti = testMode() ? testIn() : null;
-      var head = ti !== null ? 'Englisch: Vokabeltest S. 240–244' : 'Englisch: Vokabel-Check';
-      var tail = r.p + ' % klappen schon' + (ti !== null ? ' · Test ' + (ti === 1 ? 'morgen' : 'in ' + ti + ' Tagen') : '');
+      var head = ti !== null ? 'Englisch: Vokabeltest S. 240–244' : 'Englisch: Vokabeln Unit 1 + 2', ri = revInfo();
+      var tail = r.p + ' % klappen schon' + (ti !== null ? ' · Test ' + (ti === 1 ? 'morgen' : 'in ' + ti + ' Tagen') : ' · Wiederholung ' + ri.done + '/' + ri.n);
       if (due > 0) return { step: 'due', title: head, sub: due + ' Wörter heute dran · ' + tail, go: null };
       if (ti !== null && ti <= 3 && !(xs.gp > 0)) return { step: 'gp', title: head, sub: 'Generalprobe mit Note · 20 Wörter · ' + tail, go: function () { closePick(); startRun(buildPractice(), true); } };
       var need = o.weekend ? 2 : 1;
@@ -7848,7 +8323,7 @@ window.LU5 = (function () {
   });
   document.addEventListener('submit', function (e) { if (e.target && e.target.id === 'deForm') { e.preventDefault(); onType($('deIn').value); } });
 
-  window.LU5De = { open: function () { if (!run) overview(); }, topic: function (t) { if (SIZE[t]) start('topic', t); else overview(); }, home: homeTile, _t: { G: G, SIZE: SIZE, make: make, gap: gap, DIKT: DIKT, TOPICS: TOPICS } };
+  window.LU5De = { stand: function () { var all = []; TOPICS.forEach(function (t) { all = all.concat(db.st[t[0]] || []); }); return all.length ? Math.round(all.reduce(function (x, y) { return x + y; }, 0) / all.length * 100) : null; }, open: function () { if (!run) overview(); }, topic: function (t) { if (SIZE[t]) start('topic', t); else overview(); }, home: homeTile, _t: { G: G, SIZE: SIZE, make: make, gap: gap, DIKT: DIKT, TOPICS: TOPICS } };
   homeTile();
 })();
 </script>
@@ -8314,7 +8789,7 @@ window.LU5 = (function () {
   document.addEventListener('keydown', function (e) { if (e.target && e.target.id === 'ekFlip' && (e.key === 'Enter' || e.key === ' ') && run && run.cards && !run.back) { e.preventDefault(); run.back = true; renderCard(); } });
   document.addEventListener('submit', function (e) { if (e.target && e.target.id === 'ekForm') { e.preventDefault(); onNum($('ekIn').value); } });
 
-  window.LU5Ek = { open: function () { if (!run) overview(); }, home: homeTile, _t: { G: G, make: make, parseNum: parseNum, TOPICS: TOPICS, CARDS: CARDS, WRITE: WRITE, normTxt: normTxt } };
+  window.LU5Ek = { stand: function () { var all = []; TOPICS.forEach(function (t) { all = all.concat(db.st[t[0]] || []); }); return all.length ? Math.round(all.reduce(function (x, y) { return x + y; }, 0) / all.length * 100) : null; }, open: function () { if (!run) overview(); }, home: homeTile, _t: { G: G, make: make, parseNum: parseNum, TOPICS: TOPICS, CARDS: CARDS, WRITE: WRITE, normTxt: normTxt } };
   homeTile();
 })();
 </script>
@@ -8329,6 +8804,7 @@ window.LU5 = (function () {
 <script src="klassenarbeiten/ka-tablet.js?v=7"></script>
 <script src="klassenarbeiten/nw.js?v=5"></script>
 <script src="klassenarbeiten/rel.js?v=1"></script>
+<script src="klassenarbeiten/sachtext.js?v=1"></script>
 <script src="klassenarbeiten/mu.js?v=2"></script>
 <script src="klassenarbeiten/morgen.js?v=1"></script>
 <script>
