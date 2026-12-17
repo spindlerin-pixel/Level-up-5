@@ -7300,9 +7300,12 @@ window.LU5 = (function () {
 (function () {
   'use strict';
   var CARRY = []; /* Wochenlisten von letzter Woche, die noch nicht sitzen: bleiben mit drin */
-  /* Ab 12.12.2026: Große Wiederholung – alle Wörter aus Unit 1 und Unit 2 (bis S. 244) werden noch einmal abgefragt.
-     Jeden Tag ein Päckchen (REV_DAY Wörter), damit es ohne Stress bis nach den Weihnachtsferien sitzt. */
-  var WEEKS = ['u1a1', 'u1a2', 'u1b1', 'u1c1', 'u1c2', 'u1c3', 'u2w1', 'u2w2', 'u2s'].concat(CARRY), WEEK = WEEKS[0];
+  /* Ab 17.12.2026: neue Wochenliste S. 245 hat Vorrang (Fokus-Phase). Sobald jedes Wort einmal ohne Hilfe richtig war,
+     läuft die große Wiederholung (alle Wörter aus Unit 1 und Unit 2 bis S. 244, REV_LISTS) automatisch weiter –
+     jeden Tag ein Päckchen (REV_DAY Wörter), damit es ohne Stress bis nach den Weihnachtsferien sitzt. */
+  var WEEKS = ['u2w3'].concat(CARRY), WEEK = WEEKS[0];
+  var REV_LISTS = ['u1a1', 'u1a2', 'u1b1', 'u1c1', 'u1c2', 'u1c3', 'u2w1', 'u2w2', 'u2s'];
+  function isRevList(lid) { return REV_LISTS.indexOf(lid) !== -1; }
   var REV_ID = 'u12-2026-12', REV_DAY = 24;
   function dayIdx(ds) { var p = String(ds).split('-'); return Math.round(Date.UTC(+p[0], +p[1] - 1, +p[2]) / 864e5); }
   function testDate() { try { var x = JSON.parse(localStorage.getItem('lern-einstellungen') || 'null'); if (x && x.vocDate !== undefined) return x.vocDate; } catch (e) {} return '2026-12-10'; }
@@ -7526,6 +7529,15 @@ window.LU5 = (function () {
       'activity|die Aktivität', 'activities|die Aktivitäten (Plural von activity)', 'percent|das Prozent (%)|per cent',
       'full|voll', 'part|der Teil'
     ] },
+    { id: 'u2w3', unit: 'Unit 2', short: 'S. 245 · Part B (Ende) & Part C', name: 'S. 245 · Unit 2 Part B (Ende) & Part C', pages: 'S. 245', words: [
+      'against|gegen', 'buy|kaufen', 'give|geben',
+      'information|die Information(en) – im Englischen kein Plural!|information about;information on',
+      'concert|das Konzert', 'exam|die Prüfung', 'loud|laut',
+      'I\'m finished.|Ich bin fertig.|I am finished.;I\'m finished', 'polite|höflich', 'scene|die Szene',
+      'salad|der Salat (als Gericht oder Beilage)', 'those …|die … dort; jene … (Plural von that)|those',
+      'over|über; vorbei', 'over there|da drüben, dort drüben', 'huge|riesig',
+      'cook|der Koch, die Köchin', 'him|ihn; ihm (Can you see ___? Let\'s help ___.)'
+    ] },
     /* 3. Spalte (Beispielsätze, Gegenteile, Hinweise) aus dem Buch S. 240–244 – als Lückensätze. Format: Satz mit ___ | Lösung | deutscher Tipp | weitere richtige Lösungen */
     { id: 'u2s', unit: 'Unit 2', sent: true, short: 'S. 240–244 · Beispielsätze (3. Spalte)', name: 'S. 240–244 · Beispielsätze (3. Spalte)', pages: 'S. 240–244', words: [
       'Gegenteil: (to) answer ◄► (to) ___|ask|fragen',
@@ -7648,19 +7660,20 @@ window.LU5 = (function () {
   function revDb() { if (!db.rev || db.rev.id !== REV_ID) { db.rev = { id: REV_ID, done: {}, day: today(), n: 0 }; save(); } if (db.rev.day !== today()) { db.rev.day = today(); db.rev.n = 0; save(); } return db.rev; }
   var revCache = null;
   function revSlots() {
+    if (focus()) return {}; /* erst die neue Wochenliste, dann geht die Wiederholung weiter */
     var R = revDb(), key = R.day + ':' + R.n + ':' + Object.keys(R.done).length;
     if (revCache && revCache.key === key) return revCache.set;
     var left = Math.max(0, REV_DAY - R.n), set = {}, t = today();
-    idsOf(WEEKS).forEach(function (id) { var s = db.w[id]; if (left > 0 && s && !R.done[id] && s.d > t) { set[id] = 1; left--; } });
+    idsOf(REV_LISTS).forEach(function (id) { var s = db.w[id]; if (left > 0 && s && !R.done[id] && s.d > t) { set[id] = 1; left--; } });
     revCache = { key: key, set: set }; return set;
   }
   function revSlot(id) { return !!revSlots()[id]; }
-  function revInfo() { var R = revDb(), all = idsOf(WEEKS).filter(function (id) { return db.w[id]; }), done = all.filter(function (id) { return R.done[id]; }).length; return { done: done, n: all.length, today: R.n }; }
+  function revInfo() { var R = revDb(), all = idsOf(REV_LISTS).filter(function (id) { return db.w[id]; }), done = all.filter(function (id) { return R.done[id]; }).length; return { done: done, n: all.length, today: R.n }; }
   function countGreen(lid) { return BYLIST[lid].filter(isGreen).length; }
 
   /* Ergebnis eintragen: 'clean' = ohne Hilfe richtig, 'near' = fast, 'help' = mit Hilfe */
   function record(id, kind, practice) {
-    var wasRev = revSlot(id) || (db.rev && db.rev.id === REV_ID && st(id) && !db.rev.done[id] && WEEKS.indexOf(WORDS[id].list) !== -1);
+    var wasRev = revSlot(id) || (db.rev && db.rev.id === REV_ID && st(id) && !db.rev.done[id] && isRevList(WORDS[id].list) && !focus());
     var s = st(id) || { l: 0, d: today(), n: 0, f: today() }, t = today(), due = s.d <= t || wasRev;
     if (wasRev) { var R0 = revDb(); R0.done[id] = 1; R0.n++; revCache = null; }
     if (kind === 'clean') {
@@ -7696,7 +7709,7 @@ window.LU5 = (function () {
     return { seen: seen, fresh: fresh };
   }
   /* Neue Wochenliste: Auswahl einmalig auf die neue Liste setzen */
-  if (db.week !== WEEKS.join(',')) { db.week = WEEKS.join(','); db.sel = WEEKS.slice(); save(); }
+  if (db.week !== WEEKS.join(',')) { db.week = WEEKS.join(','); db.sel = WEEKS.concat(REV_LISTS); save(); }
   /* Fokus-Phase: erst wenn jedes neue Wort einmal ohne Hilfe richtig war, kommen alte Listen wieder dazu */
   function focus() { if (testMode()) return true; return idsOf(WEEKS).some(function (id) { var s = st(id); return !(s && s.l >= 1); }); }
   function sel() {
@@ -7795,7 +7808,7 @@ window.LU5 = (function () {
   function selLabel() {
     var S = sel();
     if (S.length === 1) { var L = listOf(S[0]); return isWeek(L.id) ? 'Diese Woche: ' + L.pages + ' (' + BYLIST[L.id].length + ' Wörter)' : L.name; }
-    if (S.length === WEEKS.length && S.every(isWeek) && !testMode()) return 'Große Wiederholung: Unit 1 + Unit 2 (' + idsOf(WEEKS).length + ' Wörter und Sätze)';
+    if (S.length === WEEKS.length + REV_LISTS.length && S.every(function (l) { return isWeek(l) || isRevList(l); })) return 'Neue Liste ' + listOf(WEEKS[0]).pages + ' + große Wiederholung Unit 1 + 2';
     if (S.length === WEEKS.length && S.every(isWeek)) return testMode() ? 'Vokabeltest: S. 240–244 (' + idsOf(WEEKS).filter(function (id) { return !WORDS[id].s; }).length + ' Wörter + ' + idsOf(WEEKS).filter(function (id) { return WORDS[id].s; }).length + ' Beispielsätze)' : 'Diese Woche: ' + listOf(WEEKS[0]).pages + (CARRY.length ? ' + Rest von letzter Woche' : '');
     var units = {}; S.forEach(function (id) { units[listOf(id).unit] = 1; });
     var u = Object.keys(units);
@@ -7806,12 +7819,12 @@ window.LU5 = (function () {
     var S = sel(), groups = [];
     LISTS.forEach(function (L) { var g = groups.filter(function (x) { return x.u === L.unit; })[0]; if (!g) { g = { u: L.unit, l: [] }; groups.unshift(g); } g.l.push(L); });
     $('vocPickLabel').textContent = selLabel();
-    $('vocPickList').innerHTML = '<p class="voc-pickhint">' + (testMode() ? 'Bis zum Vokabeltest übst du nur die Test-Seiten S. 240–244 – Wörter und die Beispielsätze aus der 3. Spalte. Danach kommen die anderen Listen wieder dazu.' : focus() ? 'Große Wiederholung: Alle Wörter aus Unit 1 und Unit 2 kommen noch einmal dran – jeden Tag ein Päckchen von ' + REV_DAY + ' Wörtern. Bis nach den Weihnachtsferien sitzt alles!' : 'Tipp auf eine Liste. Du kannst auch mehrere auswählen.') + '</p>' + groups.map(function (g) {
+    $('vocPickList').innerHTML = '<p class="voc-pickhint">' + (testMode() ? 'Bis zum Vokabeltest übst du nur die Test-Seiten S. 240–244 – Wörter und die Beispielsätze aus der 3. Spalte. Danach kommen die anderen Listen wieder dazu.' : focus() ? 'Neue Liste zuerst: ' + listOf(WEEKS[0]).pages + '. Sobald jedes Wort einmal ohne Hilfe geklappt hat, geht die große Wiederholung von Unit 1 + 2 automatisch weiter.' : 'Die neue Liste klappt! Jetzt läuft die große Wiederholung von Unit 1 + 2 weiter – jeden Tag ein Päckchen von ' + REV_DAY + ' Wörtern. Du kannst auch einzelne Listen antippen.') + '</p>' + groups.map(function (g) {
       var all = g.l.every(function (L) { return S.indexOf(L.id) !== -1; });
       return '<div class="chip-group"><h3>' + esc(g.u) + (g.l.length > 1 ? ' <button type="button" class="voc-unit" data-vunit="' + esc(g.u) + '" aria-pressed="' + all + '">' + (all ? '✓ ganze Unit' : 'ganze Unit') + '</button>' : '') + '</h3><div class="voc-opts">' +
         g.l.slice().reverse().map(function (L) {
           var p = klappt([L.id]), on = S.indexOf(L.id) !== -1;
-          return '<button type="button" class="vopt" data-vlist="' + L.id + '" aria-pressed="' + on + '"><span class="vopt-top"><span class="vopt-box" aria-hidden="true">' + (on ? '✓' : '') + '</span><span class="vopt-name">' + esc(L.short) + (isWeek(L.id) ? ' <span class="vopt-star">' + (CARRY.indexOf(L.id) !== -1 ? 'noch von letzter Woche' : 'Wiederholung') + '</span>' : '') + '</span><span class="vopt-pct">' + p + ' %</span></span>' +
+          return '<button type="button" class="vopt" data-vlist="' + L.id + '" aria-pressed="' + on + '"><span class="vopt-top"><span class="vopt-box" aria-hidden="true">' + (on ? '✓' : '') + '</span><span class="vopt-name">' + esc(L.short) + (isRevList(L.id) ? ' <span class="vopt-star">Wiederholung</span>' : '') + (isWeek(L.id) ? ' <span class="vopt-star">' + (CARRY.indexOf(L.id) !== -1 ? 'noch von letzter Woche' : 'neu diese Woche') + '</span>' : '') + '</span><span class="vopt-pct">' + p + ' %</span></span>' +
             '<span class="goalbar voc-bar' + (p >= 100 ? ' done' : '') + '"><i style="width:' + p + '%"></i></span><span class="vopt-pages">' + esc(L.pages) + ' · ' + BYLIST[L.id].length + (L.sent ? ' Sätze' : ' Wörter') + '</span></button>';
         }).join('') + '</div></div>';
     }).join('') + '<button type="button" class="btn primary" id="vocPickDone">Fertig</button>';
@@ -7967,7 +7980,7 @@ window.LU5 = (function () {
     var r = stats(idsOf(WEEKS)), due = dueCount();
     var el = $('vocTile'); if (!el) return;
     var ri = revInfo();
-    $('vocTileWhat').textContent = testMode() ? 'Vokabeltest ' + (testIn() === 1 ? 'morgen' : 'in ' + testIn() + ' Tagen') + ': S. 240–244' : 'Große Wiederholung Unit 1 + 2 · ' + ri.done + ' von ' + ri.n + ' schon abgefragt';
+    $('vocTileWhat').textContent = testMode() ? 'Vokabeltest ' + (testIn() === 1 ? 'morgen' : 'in ' + testIn() + ' Tagen') + ': S. 240–244' : focus() ? 'Neue Liste ' + listOf(WEEKS[0]).pages + ' zuerst · danach geht die Wiederholung weiter' : listOf(WEEKS[0]).pages + ' klappt ✓ · Wiederholung Unit 1 + 2 · ' + ri.done + ' von ' + ri.n + ' schon abgefragt';
     $('vocTileBar').querySelector('i').style.width = r.p + '%';
     $('vocTileBar').classList.toggle('done', r.p >= 100);
     $('vocTileNum').textContent = r.p + ' % klappen · insgesamt ' + stats(idsOf(ORDER)).sure + ' Wörter sicher 🏆';
@@ -7998,7 +8011,7 @@ window.LU5 = (function () {
       var ri = revInfo();
       return [
         { name: 'Vokabeln Unit 1', p: stats(idsOf(u('Unit 1'))).p, sub: idsOf(u('Unit 1')).length + ' Wörter' },
-        { name: 'Vokabeln Unit 2 (bis S. 244)', p: stats(idsOf(u('Unit 2'))).p, sub: idsOf(u('Unit 2')).length + ' Wörter und Sätze' },
+        { name: 'Vokabeln Unit 2 (bis S. 245)', p: stats(idsOf(u('Unit 2'))).p, sub: idsOf(u('Unit 2')).length + ' Wörter und Sätze' },
         { name: 'Große Wiederholung', p: ri.n ? Math.round(ri.done / ri.n * 100) : 0, sub: ri.done + ' von ' + ri.n + ' schon wieder abgefragt' },
         { name: 'Vokabeln Welcome', p: stats(idsOf(u('Welcome'))).p, sub: 'zum Wiederholen', old: true }
       ];
@@ -8009,8 +8022,8 @@ window.LU5 = (function () {
     plan: function (o) {
       o = o || {};
       var due = dueCount(), r = stats(idsOf(WEEKS)), weak = weakWeek().length, xs = extraState(), ti = testMode() ? testIn() : null;
-      var head = ti !== null ? 'Englisch: Vokabeltest S. 240–244' : 'Englisch: Vokabeln Unit 1 + 2', ri = revInfo();
-      var tail = r.p + ' % klappen schon' + (ti !== null ? ' · Test ' + (ti === 1 ? 'morgen' : 'in ' + ti + ' Tagen') : ' · Wiederholung ' + ri.done + '/' + ri.n);
+      var head = ti !== null ? 'Englisch: Vokabeltest S. 240–244' : focus() ? 'Englisch: neue Vokabeln ' + listOf(WEEKS[0]).pages : 'Englisch: Vokabeln ' + listOf(WEEKS[0]).pages + ' + Wiederholung', ri = revInfo();
+      var tail = r.p + ' % klappen schon' + (ti !== null ? ' · Test ' + (ti === 1 ? 'morgen' : 'in ' + ti + ' Tagen') : focus() ? ' · danach geht die Wiederholung weiter' : ' · Wiederholung ' + ri.done + '/' + ri.n);
       if (due > 0) return { step: 'due', title: head, sub: due + ' Wörter heute dran · ' + tail, go: null };
       if (ti !== null && ti <= 3 && !(xs.gp > 0)) return { step: 'gp', title: head, sub: 'Generalprobe mit Note · 20 Wörter · ' + tail, go: function () { closePick(); startRun(buildPractice(), true); } };
       var need = o.weekend ? 2 : 1;
